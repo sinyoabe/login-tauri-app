@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login BBM - Port 3366</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>*{box-sizing:border-box;margin:0;padding:0}body{color:#fff;background-color:#0000;background-image:linear-gradient(#0a0f1933,#0a0f1952),url(./bg-proyek.jpeg);background-position:0 0,50%;background-repeat:repeat,no-repeat;background-size:cover;background-attachment:scroll,fixed;background-origin:padding-box,padding-box;background-clip:border-box,border-box;justify-content:center;align-items:center;min-height:100vh;font-family:Lora,Georgia,serif;display:flex;position:relative;overflow:hidden}.road-scene{pointer-events:none;z-index:2;position:fixed;inset:0;overflow:hidden}.truck-path{z-index:2;opacity:0;will-change:transform, opacity;transform-origin:100% 100%;width:56vw;min-width:500px;max-width:800px;position:absolute;bottom:-14px;right:-10px}.truck-path.truck-ready{animation:4.8s cubic-bezier(.25,.85,.35,1) forwards highwayCurveApproach}.truck-suspension{transform-origin:bottom;filter:contrast(1.06)saturate(1.12)sepia(.08);width:100%;animation:4.8s ease-out forwards brakePitch,.14s ease-in-out infinite alternate engineIdleRumble;position:relative}#truck-canvas{z-index:2;width:100%;height:auto;display:block;position:relative}.ground-shadow{z-index:1;filter:blur(8px);background:radial-gradient(#000000d9 0%,#00000073 55%,#0000 78%);width:86%;height:12%;position:absolute;bottom:3.5%;left:8%;transform:rotate(-6deg)skew(-20deg)}.drum-rotation-effect{z-index:3;mix-blend-mode:overlay;opacity:.92;pointer-events:none;position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}.drum-rotation-effect:before{content:"";background:repeating-linear-gradient(-32deg,#fff0 0,#ffffff73 14px,#0f172a47 28px,#fff0 42px);width:65%;height:115%;animation:1.6s linear infinite spinDrumBands;position:absolute;top:-25%;left:45%}@keyframes spinDrumBands{0%{transform:translate(0)}to{transform:translate(-22px,35px)}}.headlight-glow{z-index:4;pointer-events:none;background:radial-gradient(circle,#fffde1f5 0%,#ffee9b6b 40%,#0000 72%);border-radius:50%;width:95px;height:65px;animation:2.2s ease-in-out infinite alternate headlampPulse;position:absolute}.beam-left{bottom:24%;left:2.2%}.beam-right{bottom:22.5%;left:25.8%}.exhaust-smoke{z-index:1;background:radial-gradient(circle,#dce1eb66,#0000 70%);border-radius:50%;width:22px;height:22px;animation:1.5s ease-out infinite puffSmoke;position:absolute;bottom:13%;right:11%}@keyframes puffSmoke{0%{opacity:.5;transform:translate(0)scale(.6)}to{opacity:0;transform:translate(45px,-24px)scale(2.4)}}@keyframes headlampPulse{0%{opacity:.72;transform:scale(.95)}to{opacity:1;transform:scale(1.06)}}@keyframes highwayCurveApproach{0%{opacity:0;transform:translate(18%,-35%)scale(.18)rotate(5deg)}15%{opacity:1;transform:translate(16%,-29%)scale(.3)rotate(4deg)}45%{opacity:1;transform:translate(12%,-18%)scale(.55)rotate(2.5deg)}75%{opacity:1;transform:translate(4%,-5%)scale(.86)rotate(.8deg)}to{opacity:1;transform:translate(0%,0%)scale(1)rotate(0)}}@keyframes brakePitch{0%,78%{transform:rotate(0)translateY(0)}88%{transform:rotate(-1.6deg)translateY(5px)}95%{transform:rotate(.5deg)translateY(-2px)}to{transform:rotate(0)translateY(0)}}@keyframes engineIdleRumble{0%{margin-top:0}to{margin-top:1.2px}}.top-right-nav{z-index:10;text-shadow:0 1px 4px #000000bf;align-items:center;gap:14px;font-size:.9rem;display:flex;position:absolute;top:24px;right:36px}.create-account-btn{color:#fff;background:#0f172a73;border:1px solid #fffc;border-radius:999px;padding:8px 18px;text-decoration:none;transition:all .25s}.create-account-btn:hover{background:#ffffff40;border-color:#fff}.login-card{z-index:10;background:#0f172a94;border:1px solid #ffffff52;border-radius:10px;width:100%;max-width:430px;margin-right:24vw;padding:38px 40px 34px;position:relative;box-shadow:0 24px 60px #0009}@media (width<=1024px){.login-card{margin-right:0}}.login-card h1{text-align:center;letter-spacing:.5px;text-shadow:0 2px 6px #00000080;margin-bottom:24px;font-size:2.2rem;font-weight:500}.form-group{margin-bottom:18px}.label-row{justify-content:space-between;align-items:center;margin-bottom:8px;display:flex}label{text-shadow:0 1px 3px #0009;font-size:.95rem;font-weight:500}.forgot-link{color:#ffffffe6;font-size:.85rem;text-decoration:none}.forgot-link:hover{text-decoration:underline}input{color:#1e293b;background:#fffffff5;border:none;border-radius:4px;outline:none;width:100%;padding:13px 16px;font-family:Lora,Georgia,serif;font-size:.95rem;box-shadow:0 2px 8px #00000040}input::placeholder{color:#9ca3af}.submit-row{justify-content:flex-end;margin-top:22px;margin-bottom:28px;display:flex}.btn-login{color:#fff;letter-spacing:.8px;cursor:pointer;background-color:#f5b418;border:none;border-radius:999px;padding:12px 38px;font-family:Poppins,sans-serif;font-size:.85rem;font-weight:700;transition:transform .15s,background-color .2s;box-shadow:0 6px 18px #f5b41873}.btn-login:hover{background-color:#e0a10d;transform:translateY(-1px)}.social-row{gap:16px;display:flex}.social-btn{color:#fff;cursor:pointer;background:#0f1219b8;border:1px solid #ffffff2e;border-radius:999px;flex:1;justify-content:center;align-items:center;gap:10px;padding:11px 16px;font-family:Poppins,sans-serif;font-size:.8rem;font-weight:500;transition:background .2s;display:flex}.social-btn:hover{background:#0f1219e6}.social-icon{font-size:.95rem;font-weight:700}#status{text-align:center;min-height:20px;margin-top:16px;font-family:Poppins,sans-serif;font-size:.85rem;font-weight:500}.success{color:#4ade80;background:#000000b3;border-radius:6px;padding:8px 12px}.error{color:#fca5a5;background:#7f1d1dcc;border-radius:6px;padding:8px 12px}.bottom-brand{z-index:10;color:#fff;background:#0f172a99;border:1px solid #fff3;border-radius:999px;padding:6px 14px;font-family:Poppins,sans-serif;font-size:.85rem;font-weight:600;position:absolute;bottom:18px;left:26px}#mud-screen-canvas{pointer-events:none;z-index:25;width:100vw;height:100vh;position:fixed;inset:0}#sunset-sun-aura{pointer-events:none;z-index:1;opacity:0;will-change:opacity, transform;width:560px;height:560px;transition:opacity 2s ease-out,transform 2.2s ease-out;position:fixed;bottom:22%;right:12%;transform:translate(25%,20%)scale(.92)}#sunset-sun-aura.sun-active{opacity:1;transform:translate(25%,20%)scale(1)}.sun-core-glow{will-change:transform, opacity;background:radial-gradient(circle,#ffe0a06b 0%,#ffa03e42 30%,#ff761c1a 58%,#ff5f0f00 76%);border-radius:50%;animation:7s ease-in-out infinite alternate sunWarmPulse;position:absolute;inset:8%}.sun-rotating-rays{will-change:transform;background:repeating-conic-gradient(#ffb45224 0deg 10deg,#ff822300 10deg 25deg,#ff9e3817 25deg 32deg,#ff781900 32deg 45deg);border-radius:50%;animation:45s linear infinite sunRaysSpin;position:absolute;inset:0;-webkit-mask-image:radial-gradient(circle,#000000e6 10%,#0006 48%,#0000 70%);mask-image:radial-gradient(circle,#000000e6 10%,#0006 48%,#0000 70%)}@keyframes sunRaysSpin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes sunWarmPulse{0%{opacity:.88;transform:scale(.97)}to{opacity:1;transform:scale(1.04)}}</style>
+    <script type="module" crossorigin src="/login-tauri-app/assets/index-Bkmj_wIE.js"></script>
+  </head>
+  <body>
+    <!-- Truk Molen Realistis dengan Presisi Efek Drum, Lampu & Asap -->
+    <div class="road-scene">
+        <!-- Cahaya matahari oranye berputar halus di belakang truk -->
+  <div id="sunset-sun-aura" aria-hidden="true">
+    <div class="sun-core-glow"></div>
+    <div class="sun-rotating-rays"></div>
+  </div>
+
+<div class="truck-path" id="truck-path">
+        <div class="truck-suspension">
+          <div class="ground-shadow"></div>
+          <div class="exhaust-smoke"></div>
+          <canvas id="truck-canvas"></canvas>
+          <div class="drum-rotation-effect"></div>
+          <div class="headlight-glow beam-left"></div>
+          <div class="headlight-glow beam-right"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-right-nav">
+      <span>Don't have an account?</span>
+      <a href="#" class="create-account-btn" onclick="return false;">Create your account</a>
+    </div>
+
+    <div class="login-card">
+      <h1>Login</h1>
+      <form id="login-form">
+        <div class="form-group">
+          <div class="label-row">
+            <label for="username">Username / Email Address</label>
+          </div>
+          <input type="text" id="username" placeholder="bbm" required />
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="password">Password</label>
+            <a href="#" class="forgot-link" onclick="return false;">Forgot Password?</a>
+          </div>
+          <input type="password" id="password" placeholder="Enter your password" required />
+        </div>
+
+        <div class="submit-row">
+          <button type="submit" class="btn-login">LOGIN</button>
+        </div>
+
+        <div class="social-row">
+          <button type="button" class="social-btn" onclick="alert('Gunakan username: bbm')">
+            <span>Login with</span>
+            <span class="social-icon">G+</span>
+          </button>
+          <button type="button" class="social-btn" onclick="alert('Gunakan username: bbm')">
+            <span>Login with</span>
+            <span class="social-icon">f</span>
+          </button>
+        </div>
+
+        <div id="status"></div>
+      </form>
+    </div>
+
+    <div class="bottom-brand">
+      <span>✦ PT BETON BUDI MULYA (BBM)</span>
+    </div>
+
+    <canvas id="mud-screen-canvas"></canvas>
+<script>
+      const img = new Image();
+      img.src = "./truck-sheet.jpeg";
+      img.onload = () => {
+        const canvas = document.getElementById("truck-canvas");
+        const truckPath = document.getElementById("truck-path");
+        const ctx = canvas.getContext("2d");
+
+        const sx = Math.floor(img.width * 0.49);
+        const sy = Math.floor(img.height * 0.055);
+        const sw = Math.floor(img.width * 0.48);
+        const sh = Math.floor(img.height * 0.415);
+
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = sw;
+        tempCanvas.height = sh;
+        const tCtx = tempCanvas.getContext("2d");
+        tCtx.imageSmoothingEnabled = true;
+        tCtx.imageSmoothingQuality = "high";
+        tCtx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+
+        const imageData = tCtx.getImageData(0, 0, sw, sh);
+        const data = imageData.data;
+        const visited = new Uint8Array(sw * sh);
+        const queue = [];
+
+        const isPureWhiteBg = (idx) => {
+          return data[idx] >= 246 && data[idx + 1] >= 246 && data[idx + 2] >= 246;
+        };
+
+        for (let x = 0; x < sw; x++) {
+          queue.push(x, (sh - 1) * sw + x);
+        }
+        for (let y = 0; y < sh; y++) {
+          queue.push(y * sw, y * sw + (sw - 1));
+        }
+
+        while (queue.length > 0) {
+          const pos = queue.pop();
+          if (visited[pos]) continue;
+          visited[pos] = 1;
+
+          const idx = pos * 4;
+          if (isPureWhiteBg(idx)) {
+            data[idx + 3] = 0;
+            const x = pos % sw;
+            const y = (pos - x) / sw;
+            if (x > 0 && !visited[pos - 1]) queue.push(pos - 1);
+            if (x < sw - 1 && !visited[pos + 1]) queue.push(pos + 1);
+            if (y > 0 && !visited[pos - sw]) queue.push(pos - sw);
+            if (y < sh - 1 && !visited[pos + sw]) queue.push(pos + sw);
+          }
+        }
+
+        const shadowStartY = Math.floor(sh * 0.78);
+        for (let y = shadowStartY; y < sh; y++) {
+          for (let x = 0; x < sw; x++) {
+            const pos = y * sw + x;
+            const idx = pos * 4;
+            if (data[idx + 3] > 0) {
+              const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+              const sat = Math.max(r, g, b) - Math.min(r, g, b);
+              const lum = (r + g + b) / 3;
+              if (sat < 22 && lum > 138) {
+                data[idx + 3] = 0;
+              } else if (y > Math.floor(sh * 0.88) && sat < 20 && lum > 115) {
+                data[idx + 3] = Math.max(0, Math.round(((138 - lum) / 23) * 255));
+              }
+            }
+          }
+        }
+
+        for (let y = 1; y < sh - 1; y++) {
+          for (let x = 1; x < sw - 1; x++) {
+            const pos = y * sw + x;
+            const idx = pos * 4;
+            if (data[idx + 3] > 0) {
+              const touchesTransparent =
+                data[(pos - 1) * 4 + 3] === 0 ||
+                data[(pos + 1) * 4 + 3] === 0 ||
+                data[(pos - sw) * 4 + 3] === 0 ||
+                data[(pos + sw) * 4 + 3] === 0;
+              const brightness = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+              if (touchesTransparent && brightness > 218) {
+                data[idx + 3] = Math.max(0, Math.round(255 - (brightness - 218) * 6.5));
+              }
+            }
+          }
+        }
+        tCtx.putImageData(imageData, 0, 0);
+        canvas.width = sw;
+        canvas.height = sh;
+        ctx.drawImage(tempCanvas, 0, 0);
+
+        const w = sw, h = sh;
+        const maskCanvas = document.createElement("canvas");
+        maskCanvas.width = w;
+        maskCanvas.height = h;
+        const mCtx = maskCanvas.getContext("2d");
+        const mImg = mCtx.createImageData(w, h);
+        const md = mImg.data;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+            const nx = x / w, ny = y / h;
+            const inDrumZone = nx > 0.42 && nx < 0.90 && ny > 0.14 && ny < 0.66;
+            const isBlueDrum = b > r + 28 && b > g + 18 && b > 85;
+            if (a > 120 && inDrumZone && isBlueDrum) {
+              md[idx] = 255; md[idx + 1] = 255; md[idx + 2] = 255; md[idx + 3] = 255;
+            }
+          }
+        }
+        mCtx.putImageData(mImg, 0, 0);
+
+        const blurMask = document.createElement("canvas");
+        blurMask.width = w;
+        blurMask.height = h;
+        const bCtx = blurMask.getContext("2d");
+        bCtx.filter = "blur(4px)";
+        bCtx.drawImage(maskCanvas, 0, 0);
+
+        const drumEl = document.querySelector(".drum-rotation-effect");
+        const maskUrl = `url(${blurMask.toDataURL()})`;
+        drumEl.style.webkitMaskImage = maskUrl;
+        drumEl.style.maskImage = maskUrl;
+
+        requestAnimationFrame(() => {
+          truckPath.classList.add("truck-ready");
+        });
+      };
+      // === ANIMASI CIPRATAN LUMPUR & DROPLET KACA ALAMI ===
+    (function initMudSplash() {
+      const canvas = document.getElementById("mud-screen-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d", { alpha: true });
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+
+      // Pre-render sprite droplet kaca sekali saja ke offscreen canvas (menghindari createRadialGradient per frame)
+      const dropSprite = document.createElement("canvas");
+      dropSprite.width = 48;
+      dropSprite.height = 64;
+      const sCtx = dropSprite.getContext("2d");
+      (function buildDropSprite() {
+        const cx = 24, cy = 36, rX = 15, rY = 20;
+        // Bayangan lembut
+        sCtx.fillStyle = "rgba(28, 20, 12, 0.30)";
+        sCtx.beginPath();
+        sCtx.moveTo(cx + 1.5, cy - rY * 1.45);
+        sCtx.bezierCurveTo(cx + rX * 0.65, cy - rY * 0.4, cx + rX * 1.1, cy + rY * 0.3, cx + 1.5, cy + rY + 2);
+        sCtx.bezierCurveTo(cx - rX * 1.0, cy + rY * 0.3, cx - rX * 0.55, cy - rY * 0.4, cx + 1.5, cy - rY * 1.45);
+        sCtx.fill();
+
+        // Badan droplet air berlumpur
+        const grad = sCtx.createRadialGradient(cx - 4, cy - 3, 2, cx, cy + 2, 22);
+        grad.addColorStop(0.0, "rgba(172, 152, 124, 0.48)");
+        grad.addColorStop(0.55, "rgba(96, 74, 50, 0.74)");
+        grad.addColorStop(0.88, "rgba(52, 38, 24, 0.92)");
+        grad.addColorStop(1.0, "rgba(34, 24, 15, 0.96)");
+        sCtx.fillStyle = grad;
+        sCtx.beginPath();
+        sCtx.moveTo(cx, cy - rY * 1.48);
+        sCtx.bezierCurveTo(cx + rX * 0.55, cy - rY * 0.45, cx + rX * 1.08, cy + rY * 0.28, cx, cy + rY);
+        sCtx.bezierCurveTo(cx - rX * 1.08, cy + rY * 0.28, cx - rX * 0.55, cy - rY * 0.45, cx, cy - rY * 1.48);
+        sCtx.fill();
+
+        // Caustic rim bawah
+        sCtx.strokeStyle = "rgba(245, 236, 220, 0.48)";
+        sCtx.lineWidth = 2;
+        sCtx.beginPath();
+        sCtx.arc(cx, cy + 3, rX * 0.72, 0.25 * Math.PI, 0.75 * Math.PI);
+        sCtx.stroke();
+
+        // Specular highlight atas
+        sCtx.fillStyle = "rgba(255, 253, 248, 0.88)";
+        sCtx.beginPath();
+        sCtx.ellipse(cx - rX * 0.34, cy - rY * 0.25, 3.6, 2.2, -0.5, 0, Math.PI * 2);
+        sCtx.fill();
+      })();
+
+      const mudSplatters = [];
+      const drops = [];
+      let rafId = null;
+      let lastTime = 0;
+
+      function spawnMudSplatter() {
+        const w = canvas.width;
+        const h = canvas.height;
+
+        // 1. Sedikit percikan lumpur cokelat ringan (5 bercak di sisi kanan & bawah kaca)
+        const mudColors = ["rgba(64, 44, 26, ", "rgba(82, 56, 34, ", "rgba(50, 36, 22, "];
+        for (let m = 0; m < 5; m++) {
+          const isMed = m < 2;
+          const targetX = w * (0.54 + Math.random() * 0.40);
+          const targetY = h * (0.40 + Math.random() * 0.48);
+          const baseR = isMed ? (5.2 + Math.random() * 3.0) : (2.4 + Math.random() * 2.0);
+          const lobes = [];
+          const lobeCount = isMed ? 6 : 4;
+          for (let j = 0; j < lobeCount; j++) {
+            const angle = (j / lobeCount) * Math.PI * 2 + Math.random() * 0.4;
+            const dist = baseR * (0.45 + Math.random() * 0.45);
+            lobes.push({ angle, dist, r: baseR * (0.34 + Math.random() * 0.3) });
+          }
+
+          mudSplatters.push({
+            x: w * 0.72,
+            y: h * 0.89,
+            tx: targetX,
+            ty: targetY,
+            baseR,
+            lobes,
+            color: mudColors[m % mudColors.length],
+            phase: "fly",
+            progress: 0,
+            delay: Math.random() * 0.12,
+            holdTimer: 0.6 + Math.random() * 0.4,
+            dripLen: 0,
+            maxDrip: isMed ? (10 + Math.random() * 12) : (4 + Math.random() * 5),
+            dripSpeed: isMed ? 14 : 6,
+            alpha: 0.84
+          });
+        }
+
+        // 2. Droplet air berlumpur yang meluncur mulus & cepat di kaca (14 tetesan)
+        for (let i = 0; i < 14; i++) {
+          const isMajor = i < 7;
+          const spreadT = Math.random();
+          const targetX = w * (0.47 + spreadT * 0.47);
+          const targetY = h * (0.16 + (1 - spreadT * 0.45) * 0.56);
+          const baseR = isMajor ? (6.5 + Math.random() * 3.8) : (3.4 + Math.random() * 2.2);
+
+          drops.push({
+            x: w * 0.72,
+            y: h * 0.89,
+            tx: targetX,
+            ty: targetY,
+            baseR,
+            phase: "fly",
+            progress: 0,
+            delay: Math.random() * 0.15,
+            holdTimer: isMajor ? (0.08 + Math.random() * 0.14) : (0.20 + Math.random() * 0.25),
+            slideSpeed: isMajor ? (95 + Math.random() * 65) : (42 + Math.random() * 32), // px per detik
+            wobbleSeed: Math.random() * 6.28,
+            trail: [],
+            trailAcc: 0,
+            alpha: isMajor ? 0.90 : 0.76
+          });
+        }
+
+        if (!rafId) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(animate);
+        }
+      }
+
+      function drawMudBlob(m) {
+        if (m.alpha <= 0.01) return;
+        ctx.fillStyle = m.color + m.alpha.toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.baseR * 0.68, 0, Math.PI * 2);
+        for (let j = 0; j < m.lobes.length; j++) {
+          const l = m.lobes[j];
+          const lx = m.x + Math.cos(l.angle) * l.dist;
+          const ly = m.y + Math.sin(l.angle) * l.dist + (m.dripLen * 0.12);
+          ctx.moveTo(lx + l.r, ly);
+          ctx.arc(lx, ly, l.r, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        if (m.dripLen > 1) {
+          const dripW = Math.max(1.5, m.baseR * 0.22);
+          ctx.beginPath();
+          ctx.moveTo(m.x - dripW, m.y);
+          ctx.lineTo(m.x + dripW, m.y);
+          ctx.lineTo(m.x + dripW * 0.6, m.y + m.dripLen);
+          ctx.arc(m.x, m.y + m.dripLen, dripW * 0.65, 0, Math.PI);
+          ctx.fill();
+        }
+      }
+
+      function drawDrop(d) {
+        if (d.alpha <= 0.01) return;
+
+        // Jejak aliran basah di kaca (satu path berkelanjutan agar ringan)
+        if (d.trail.length > 1) {
+          ctx.strokeStyle = `rgba(62, 46, 30, ${(d.alpha * 0.18).toFixed(2)})`;
+          ctx.lineWidth = Math.max(1.2, d.baseR * 0.36);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(d.trail[0].x, d.trail[0].y);
+          for (let i = 1; i < d.trail.length; i++) {
+            ctx.lineTo(d.trail[i].x, d.trail[i].y);
+          }
+          ctx.stroke();
+        }
+
+        // Gambar droplet dari pre-rendered sprite (sangat cepat & anti patah-patah)
+        const isSliding = d.phase === "slide";
+        const scaleX = (d.baseR / 15) * (isSliding ? 0.88 : 1.04);
+        const scaleY = (d.baseR / 20) * (isSliding ? 1.24 : 0.96);
+        const wDraw = 48 * scaleX;
+        const hDraw = 64 * scaleY;
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, d.alpha));
+        ctx.drawImage(dropSprite, d.x - wDraw * 0.5, d.y - hDraw * 0.56, wDraw, hDraw);
+        ctx.globalAlpha = 1;
+      }
+
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000); // delta-time dalam detik (capped 50ms)
+        lastTime = now;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let m = mudSplatters.length - 1; m >= 0; m--) {
+          const b = mudSplatters[m];
+          if (b.delay > 0) { b.delay -= dt; continue; }
+          if (b.phase === "fly") {
+            b.progress += dt * 7.5;
+            const t = Math.min(1, b.progress);
+            const ease = 1 - (1 - t) * (1 - t) * (1 - t);
+            b.x = b.x + (b.tx - b.x) * ease;
+            b.y = b.y + (b.ty - b.y) * ease;
+            if (t >= 1) { b.x = b.tx; b.y = b.ty; b.phase = "stick"; }
+          } else if (b.phase === "stick") {
+            b.holdTimer -= dt;
+            if (b.dripLen < b.maxDrip * 0.35) b.dripLen += b.dripSpeed * dt * 0.5;
+            if (b.holdTimer <= 0) b.phase = "drip";
+          } else if (b.phase === "drip") {
+            b.y += b.dripSpeed * dt * 0.65;
+            if (b.dripLen < b.maxDrip) b.dripLen += b.dripSpeed * dt;
+            b.alpha -= dt * 0.18;
+            if (b.alpha <= 0) { mudSplatters.splice(m, 1); continue; }
+          }
+          drawMudBlob(b);
+        }
+
+        for (let i = drops.length - 1; i >= 0; i--) {
+          const d = drops[i];
+          if (d.delay > 0) { d.delay -= dt; continue; }
+
+          if (d.phase === "fly") {
+            d.progress += dt * 8.0;
+            const t = Math.min(1, d.progress);
+            const ease = 1 - (1 - t) * (1 - t) * (1 - t);
+            d.x = d.x + (d.tx - d.x) * ease;
+            d.y = d.y + (d.ty - d.y) * ease;
+            if (t >= 1) {
+              d.x = d.tx;
+              d.y = d.ty;
+              d.phase = "stick";
+              d.trail.push({ x: d.x, y: d.y });
+            }
+          } else if (d.phase === "stick") {
+            d.holdTimer -= dt;
+            if (d.holdTimer <= 0) d.phase = "slide";
+          } else if (d.phase === "slide") {
+            const stickSlip = 0.82 + 0.32 * Math.sin(d.y * 0.04 + d.wobbleSeed);
+            const dy = d.slideSpeed * stickSlip * dt;
+            d.y += dy;
+            d.x += Math.sin(d.y * 0.03 + d.wobbleSeed) * 14 * dt;
+            d.slideSpeed = Math.min(240, d.slideSpeed + 28 * dt);
+
+            d.trailAcc += dy;
+            if (d.trailAcc >= 5) {
+              d.trailAcc = 0;
+              d.trail.push({ x: d.x, y: d.y });
+              if (d.trail.length > 26) d.trail.shift();
+            }
+
+            d.alpha -= (d.y > canvas.height * 0.68 ? 0.24 : 0.07) * dt;
+            if (d.alpha <= 0 || d.y > canvas.height + 25) {
+              drops.splice(i, 1);
+              continue;
+            }
+          }
+          drawDrop(d);
+        }
+
+        // Hentikan loop animasi saat kosong agar penggunaan CPU = 0% ketika idle
+        if (mudSplatters.length > 0 || drops.length > 0) {
+          rafId = requestAnimationFrame(animate);
+        } else {
+          rafId = null;
+        }
+      }
+
+      let hasInitialSplashed = false;
+      function triggerArrivalSplash() {
+        if (hasInitialSplashed) return;
+        hasInitialSplashed = true;
+        const sunAura = document.getElementById("sunset-sun-aura");
+        if (sunAura) sunAura.classList.add("sun-active");
+        spawnMudSplatter();
+      }
+
+      const truckPathEl = document.getElementById("truck-path");
+      if (truckPathEl) {
+        truckPathEl.addEventListener("animationend", (e) => {
+          if (e.animationName === "highwayCurveApproach") {
+            triggerArrivalSplash();
+          }
+        });
+      }
+      setTimeout(triggerArrivalSplash, 4250);
+
+      setInterval(() => {
+        if (hasInitialSplashed && mudSplatters.length === 0 && drops.length === 0) {
+          spawnMudSplatter();
+        }
+      }, 9500);
+    })();
+    </script>
+    
+  </body>
+</html>
