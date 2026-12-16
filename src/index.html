@@ -301,7 +301,7 @@
         tryNext();
       })();
 
-      // === SIMULASI GELOMBANG KOLOM & HEMPASAN AIR LAUT NATURAL ===
+      // === SIMULASI GELOMBANG KOLOM & PERUBAHAN WARNA AIR OTOMATIS SMOOTH ===
       (function initFluidLoginCard() {
         const card = document.getElementById("login-card");
         const canvas = document.getElementById("fluid-canvas");
@@ -341,9 +341,44 @@
         let timeTick = 0;
         let seaBreezePhase = 0;
         let splashCooldown = 0;
+        let colorPhase = 0;
 
         let isSuccess = false;
         let isError = false;
+
+        // Palet warna air yang akan bertransisi sangat lembut secara siklik
+        const palettes = [
+          { top: [56, 189, 248], mid: [37, 99, 235], deep: [15, 53, 122], foam: [224, 242, 254] },   // Biru Laut
+          { top: [45, 212, 191], mid: [13, 148, 136], deep: [17, 94, 89], foam: [204, 251, 241] },   // Cyan Tosca
+          { top: [52, 211, 153], mid: [16, 185, 129], deep: [6, 95, 70], foam: [209, 250, 229] },    // Hijau Zamrud
+          { top: [167, 139, 250], mid: [124, 58, 237], deep: [76, 29, 149], foam: [237, 233, 254] }, // Ungu Aurora
+          { top: [244, 114, 182], mid: [219, 39, 119], deep: [131, 24, 67], foam: [252, 231, 243] }, // Magenta Senja
+          { top: [96, 165, 250], mid: [59, 130, 246], deep: [30, 64, 175], foam: [219, 234, 254] }   // Biru Langit
+        ];
+
+        function lerpColor(c1, c2, t) {
+          return [
+            Math.round(c1[0] + (c2[0] - c1[0]) * t),
+            Math.round(c1[1] + (c2[1] - c1[1]) * t),
+            Math.round(c1[2] + (c2[2] - c1[2]) * t)
+          ];
+        }
+
+        function getActivePalette() {
+          const total = palettes.length;
+          const idx1 = Math.floor(colorPhase) % total;
+          const idx2 = (idx1 + 1) % total;
+          const frac = colorPhase - Math.floor(colorPhase);
+          // Smoothstep easing agar pergantian antar warna terasa sangat halus
+          const smoothT = frac * frac * (3 - 2 * frac);
+
+          return {
+            top: lerpColor(palettes[idx1].top, palettes[idx2].top, smoothT),
+            mid: lerpColor(palettes[idx1].mid, palettes[idx2].mid, smoothT),
+            deep: lerpColor(palettes[idx1].deep, palettes[idx2].deep, smoothT),
+            foam: lerpColor(palettes[idx1].foam, palettes[idx2].foam, smoothT)
+          };
+        }
 
         const bubbles = Array.from({ length: 20 }, () => ({
           x: Math.random(),
@@ -380,11 +415,9 @@
           }
         }
 
-        // Kalibrasi dorongan air yang natural: halus saat pelan, berombak & memercik saat kencang tanpa tsunami
         function applyMotionToWater(vx, vy, ax, ay) {
           if (currentFill < 0.03) return;
 
-          // Skala logaritmik halus (atan) agar tenaga goyangan kencang tetap terasa hidup tanpa meledak
           const rawX = ax * 0.72 + vx * 0.24;
           const rawY = ay * 0.55 + vy * 0.18;
           const pushX = Math.atan(rawX * 0.14) * 11.5;
@@ -471,9 +504,9 @@
             baseScale: 1,
             targetBase: 1,
             baseVel: 0,
-            jellyX: 0,     // Deformasi lebar lembut ("nyutt")
+            jellyX: 0,
             jellyVelX: 0,
-            jellyY: 0,     // Deformasi tinggi lembut ("nyutt")
+            jellyY: 0,
             jellyVelY: 0,
             liftY: 0,
             liftVel: 0,
@@ -497,7 +530,6 @@
           });
 
           el.addEventListener("pointerdown", () => {
-            // Sentuhan awal jari menekan lembut seperti permukaan balon/bubble
             state.baseVel -= 0.0045;
             state.jellyVelX += 0.014;
             state.jellyVelY -= 0.012;
@@ -506,7 +538,6 @@
           el.addEventListener("focus", () => {
             state.focused = true;
             updateTarget();
-            // Dorongan pegas membesar lembut ("tuingg" halus)
             state.baseVel += 0.0085;
             state.jellyVelX += 0.016;
             state.jellyVelY += 0.012;
@@ -524,7 +555,6 @@
             statusMsg.textContent = "";
             syncWaterLevel(true);
 
-            // Denyut lembut "nyutt-nyutt" organik setiap huruf diketik
             state.jellyVelX += 0.022;
             state.jellyVelY -= 0.016;
             state.baseVel += 0.0042;
@@ -535,6 +565,7 @@
         setupInputBubble(userInput, 0.38);
         setupInputBubble(passInput, 0.62);
 
+        syncWaterLevel(false);
         setTimeout(() => syncWaterLevel(false), 120);
 
         form.addEventListener("submit", (e) => {
@@ -641,15 +672,16 @@
 
         function animate() {
           timeTick += 0.048;
+          seaBreezePhase += 0.032;
+          colorPhase = (colorPhase + 0.0045) % palettes.length;
+          if (splashCooldown > 0) splashCooldown--;
+          currentFill += (targetFill - currentFill) * 0.06;
 
-          // Update pegas bubble halus untuk setiap kolom input
           inputSprings.forEach((s, el) => {
-            // Pegas skala utama (lembut & tidak menyentak)
             const fBase = (s.targetBase - s.baseScale) * 0.085;
             s.baseVel = (s.baseVel + fBase) * 0.80;
             s.baseScale += s.baseVel;
 
-            // Pegas kenyal horizontal & vertikal ("nyutt-nyutt" lembut)
             const fJx = -s.jellyX * 0.11;
             s.jellyVelX = (s.jellyVelX + fJx) * 0.78;
             s.jellyX += s.jellyVelX;
@@ -667,9 +699,6 @@
             const sy = s.baseScale + s.jellyY;
             el.style.transform = `translate3d(0, ${s.liftY.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
           });
-          seaBreezePhase += 0.032;
-          if (splashCooldown > 0) splashCooldown--;
-          currentFill += (targetFill - currentFill) * 0.06;
 
           const follow = isDragging ? 0.34 : 0.16;
           currentX += (targetX - currentX) * follow;
@@ -700,7 +729,6 @@
 
           if (currentFill > 0.004) {
             const baseWaterY = H * (1 - currentFill);
-            // Tinggi gelombang dijaga proporsional agar air tetap utuh dan tidak menyentuh dasar kotak
             const waterDepth = H - baseWaterY;
             const maxRise = Math.min(54, baseWaterY * 0.52);
             const maxDrop = Math.min(46, waterDepth * 0.58);
@@ -735,7 +763,6 @@
               });
             }
 
-            // Percikan halus saat puncak gelombang menghantam dinding kaca
             if (splashCooldown === 0 && currentFill < 0.94) {
               if (hFront[0] < -18 && vFront[0] < -0.9) {
                 spawnRichSplash(5, Math.abs(vFront[0]) * 1.5, frontPts[0].y);
@@ -746,6 +773,8 @@
               }
             }
 
+            const pal = getActivePalette();
+
             // Lapisan ombak belakang
             ctx.beginPath();
             ctx.moveTo(0, H);
@@ -755,10 +784,10 @@
             ctx.closePath();
             ctx.fillStyle = isError
               ? "rgba(239, 68, 68, 0.34)"
-              : "rgba(125, 211, 252, 0.36)";
+              : `rgba(${pal.foam[0]}, ${pal.foam[1]}, ${pal.foam[2]}, 0.36)`;
             ctx.fill();
 
-            // Badan air utama
+            // Badan air utama dengan gradasi RGB smooth
             ctx.beginPath();
             ctx.moveTo(0, H);
             ctx.lineTo(frontPts[0].x, frontPts[0].y);
@@ -772,27 +801,27 @@
               grad.addColorStop(0.5, "rgba(220, 38, 38, 0.72)");
               grad.addColorStop(1, "rgba(127, 29, 29, 0.88)");
             } else if (isSuccess) {
-              grad.addColorStop(0, "rgba(96, 165, 250, 0.78)");
-              grad.addColorStop(0.5, "rgba(29, 78, 216, 0.88)");
-              grad.addColorStop(1, "rgba(10, 37, 88, 0.96)");
+              grad.addColorStop(0, `rgba(${pal.top[0]}, ${pal.top[1]}, ${pal.top[2]}, 0.78)`);
+              grad.addColorStop(0.5, `rgba(${pal.mid[0]}, ${pal.mid[1]}, ${pal.mid[2]}, 0.88)`);
+              grad.addColorStop(1, `rgba(${pal.deep[0]}, ${pal.deep[1]}, ${pal.deep[2]}, 0.96)`);
             } else {
-              grad.addColorStop(0, "rgba(56, 189, 248, 0.50)");
-              grad.addColorStop(0.45, "rgba(37, 99, 235, 0.66)");
-              grad.addColorStop(1, "rgba(15, 53, 122, 0.86)");
+              grad.addColorStop(0, `rgba(${pal.top[0]}, ${pal.top[1]}, ${pal.top[2]}, 0.52)`);
+              grad.addColorStop(0.45, `rgba(${pal.mid[0]}, ${pal.mid[1]}, ${pal.mid[2]}, 0.68)`);
+              grad.addColorStop(1, `rgba(${pal.deep[0]}, ${pal.deep[1]}, ${pal.deep[2]}, 0.86)`);
             }
             ctx.fillStyle = grad;
             ctx.fill();
 
-            // Kilau meniskus permukaan air laut
+            // Kilau meniskus permukaan air
             ctx.beginPath();
             traceSmoothCurve(frontPts, true);
             ctx.strokeStyle = isError
               ? "rgba(254, 202, 202, 0.82)"
-              : "rgba(224, 242, 254, 0.90)";
+              : `rgba(${pal.foam[0]}, ${pal.foam[1]}, ${pal.foam[2]}, 0.92)`;
             ctx.lineWidth = 2.2;
             ctx.stroke();
 
-            // Buih putih tipis pada puncak ombak yang sedang naik tinggi
+            // Buih putih tipis pada puncak ombak
             for (let i = 2; i < N - 2; i += 2) {
               const crest = -hFront[i];
               if (crest > 12) {
@@ -828,7 +857,7 @@
               ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
               ctx.fillStyle = isError
                 ? `rgba(254, 202, 202, ${d.alpha.toFixed(2)})`
-                : `rgba(224, 242, 254, ${d.alpha.toFixed(2)})`;
+                : `rgba(${pal.foam[0]}, ${pal.foam[1]}, ${pal.foam[2]}, ${d.alpha.toFixed(2)})`;
               ctx.fill();
             }
 
