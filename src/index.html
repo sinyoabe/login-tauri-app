@@ -1,1006 +1,865 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Login BBM - Port 3366</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <title>Login BBM</title>
     <style>
       * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       }
 
+      html,
       body {
-        font-family: "Lora", Georgia, serif;
-        background: linear-gradient(
-            rgba(10, 15, 25, 0.2),
-            rgba(10, 15, 25, 0.32)
-          ),
-          url("./bg-proyek.jpeg") no-repeat center center fixed;
-        background-size: cover;
-        color: #ffffff;
-        min-height: 100vh;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        position: relative;
+        width: 100%;
+        height: 100%;
         overflow: hidden;
+        background-color: #0b1324;
       }
 
-      /* Layer Animasi Truk Molen Realistis */
-      .road-scene {
+      /* Latar belakang proyek konstruksi BBM */
+      .bg-scene {
         position: fixed;
         inset: 0;
-        pointer-events: none;
-        z-index: 2;
-        overflow: hidden;
+        background-image: url("./bg-proyek.jpeg"), url("./bg-proyek.jpeg"), url("./bg-proyek.jpeg");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        z-index: 0;
       }
 
-      /* Container Jalur Utama */
-      .truck-path {
-      z-index: 2;
-        position: absolute;
-        width: 56vw;
-        max-width: 800px;
-        min-width: 500px;
-        bottom: -14px;
-        right: -10px;
-        opacity: 0;
-        will-change: transform, opacity;
-        transform-origin: bottom right;
-      }
-
-      .truck-path.truck-ready {
-        animation: highwayCurveApproach 4.8s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
-      }
-
-      /* Container Getaran Mesin Diesel & Hentakan Rem */
-      .truck-suspension {
-        position: relative;
-        width: 100%;
-        transform-origin: bottom center;
-        filter: contrast(1.06) saturate(1.12) sepia(0.08);
-        animation:
-          brakePitch 4.8s ease-out forwards,
-          engineIdleRumble 0.14s ease-in-out infinite alternate;
-      }
-
-      #truck-canvas {
-        width: 100%;
-        height: auto;
-        display: block;
-        position: relative;
-        z-index: 2;
-      }
-
-      /* Bayangan Ban Bersih di Atas Aspal */
-      .ground-shadow {
-        position: absolute;
-        bottom: 3.5%;
-        left: 8%;
-        width: 86%;
-        height: 12%;
-        background: radial-gradient(
-          ellipse at center,
-          rgba(0, 0, 0, 0.85) 0%,
-          rgba(0, 0, 0, 0.45) 55%,
-          transparent 78%
-        );
-        transform: rotate(-6deg) skewX(-20deg);
-        z-index: 1;
-        filter: blur(8px);
-      }
-
-      /* 1. PRESISI PUTARAN DRUM: Menyatu mulus di seluruh silinder biru-putih BBM */
-      .drum-rotation-effect {
-        position: absolute;
+      .bg-overlay {
+        position: fixed;
         inset: 0;
-        z-index: 3;
-        mix-blend-mode: overlay;
-        opacity: 0.92;
-        pointer-events: none;
-        -webkit-mask-size: 100% 100%;
-        mask-size: 100% 100%;
-        -webkit-mask-repeat: no-repeat;
-        mask-repeat: no-repeat;
-      }
-
-      .drum-rotation-effect::before {
-        content: "";
-        position: absolute;
-        top: -25%;
-        left: 45%;
-        width: 65%;
-        height: 115%;
-        background: repeating-linear-gradient(
-          -32deg,
-          rgba(255, 255, 255, 0) 0px,
-          rgba(255, 255, 255, 0.45) 14px,
-          rgba(15, 23, 42, 0.28) 28px,
-          rgba(255, 255, 255, 0) 42px
-        );
-        animation: spinDrumBands 1.6s linear infinite;
-      }
-
-      @keyframes spinDrumBands {
-        from { transform: translate(0px, 0px); }
-        to { transform: translate(-22px, 35px); }
-      }
-
-      /* 2. PERBAIKAN LAMPU DEPAN: Tepat di kedua headlamp pojok bawah bumper */
-      .headlight-glow {
-        position: absolute;
-        width: 95px;
-        height: 65px;
-        background: radial-gradient(
-          circle,
-          rgba(255, 253, 225, 0.96) 0%,
-          rgba(255, 238, 155, 0.42) 40%,
-          transparent 72%
-        );
-        border-radius: 50%;
-        z-index: 4;
-        pointer-events: none;
-        animation: headlampPulse 2.2s ease-in-out infinite alternate;
-      }
-
-      /* Headlamp kiri (sisi luar bumper kiri) */
-      .beam-left {
-        bottom: 24%;
-        left: 2.2%;
-      }
-
-      /* Headlamp kanan (sisi dalam bumper depan roda) */
-      .beam-right {
-        bottom: 22.5%;
-        left: 25.8%;
-      }
-
-      /* 3. PERBAIKAN ASAP KNALPOT: Tepat di ujung pipa knalpot belakang */
-      .exhaust-smoke {
-        position: absolute;
-        bottom: 13%;
-        right: 11%;
-        width: 22px;
-        height: 22px;
-        background: radial-gradient(circle, rgba(220, 225, 235, 0.4), transparent 70%);
-        border-radius: 50%;
+        background: radial-gradient(circle at center, rgba(8, 15, 30, 0.12) 0%, rgba(5, 10, 22, 0.45) 100%);
         z-index: 1;
-        animation: puffSmoke 1.5s ease-out infinite;
+        pointer-events: none;
       }
 
-      @keyframes puffSmoke {
-        0% {
-          opacity: 0.5;
-          transform: translate(0, 0) scale(0.6);
-        }
-        100% {
-          opacity: 0;
-          transform: translate(45px, -24px) scale(2.4);
-        }
+      /* Badge pojok kiri bawah */
+      .brand-badge {
+        position: fixed;
+        left: 18px;
+        bottom: 18px;
+        z-index: 10;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: #f8fafc;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        user-select: none;
       }
 
-      @keyframes headlampPulse {
-        0% { opacity: 0.72; transform: scale(0.95); }
-        100% { opacity: 1; transform: scale(1.06); }
+      .brand-badge .sparkle {
+        color: #facc15;
+        font-size: 13px;
       }
 
-      /* Jalur Melengkung Mengikuti Kelokan Tol dari Kejauhan ke Kanan Bawah */
-      @keyframes highwayCurveApproach {
-        0% {
-          opacity: 0;
-          transform: translate3d(18%, -35%, 0) scale(0.18) rotate(5deg);
-        }
-        15% {
-          opacity: 1;
-          transform: translate3d(16%, -29%, 0) scale(0.30) rotate(4deg);
-        }
-        45% {
-          opacity: 1;
-          transform: translate3d(12%, -18%, 0) scale(0.55) rotate(2.5deg);
-        }
-        75% {
-          opacity: 1;
-          transform: translate3d(4%, -5%, 0) scale(0.86) rotate(0.8deg);
-        }
-        100% {
-          opacity: 1;
-          transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg);
-        }
-      }
-
-      /* Efek Suspensi Menunduk Saat Mengerem Berhenti */
-      @keyframes brakePitch {
-        0%, 78% {
-          transform: rotate(0deg) translateY(0px);
-        }
-        88% {
-          transform: rotate(-1.6deg) translateY(5px);
-        }
-        95% {
-          transform: rotate(0.5deg) translateY(-2px);
-        }
-        100% {
-          transform: rotate(0deg) translateY(0px);
-        }
-      }
-
-      /* Getaran Halus Mesin Diesel Menyala */
-      @keyframes engineIdleRumble {
-        0% { margin-top: 0px; }
-        100% { margin-top: 1.2px; }
-      }
-
-      /* Navigasi Kanan Atas */
-      .top-right-nav {
-        position: absolute;
-        top: 24px;
-        right: 36px;
+      /* Wrapper tengah */
+      .viewport-center {
+        position: relative;
+        z-index: 5;
+        width: 100%;
+        height: 100%;
         display: flex;
         align-items: center;
-        gap: 14px;
-        font-size: 0.9rem;
-        z-index: 10;
-        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+        justify-content: center;
       }
 
-      .create-account-btn {
-        color: #ffffff;
-        text-decoration: none;
-        border: 1px solid rgba(255, 255, 255, 0.8);
-        padding: 8px 18px;
-        border-radius: 999px;
-        transition: all 0.25s ease;
-        background: rgba(15, 23, 42, 0.45);
-      }
-
-      .create-account-btn:hover {
-        background: rgba(255, 255, 255, 0.25);
-        border-color: #ffffff;
-      }
-
-      /* Kartu Login Glassmorphism */
+      /* Kartu Kaca Login (100% bersih tanpa background diagonal tersembunyi) */
       .login-card {
         position: relative;
-        z-index: 10;
+        width: 390px;
+        max-width: 92vw;
+        padding: 40px 34px 36px;
+        border-radius: 18px;
+        background: rgba(15, 23, 42, 0.38);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.48);
+        overflow: hidden;
+        cursor: grab;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+        will-change: transform;
+      }
+
+      .login-card.is-dragging {
+        cursor: grabbing;
+        box-shadow: 0 32px 68px rgba(0, 0, 0, 0.62);
+      }
+
+      /* Kanvas simulasi air di dalam kotak login */
+      #fluid-canvas {
+        position: absolute;
+        inset: 0;
         width: 100%;
-        max-width: 430px;
-        margin-right: 24vw;
-        padding: 38px 40px 34px;
-        border-radius: 10px;
-        background: rgba(15, 23, 42, 0.58);
-        
-        ;
-      border: 1px solid rgba(255, 255, 255, 0.32);
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+        border-radius: inherit;
       }
 
-      @media (max-width: 1024px) {
-        .login-card {
-          margin-right: 0;
-        }
+      /* Konten form berada di atas lapisan air */
+      .login-content {
+        position: relative;
+        z-index: 2;
       }
 
-      .login-card h1 {
+      .login-title {
         text-align: center;
-        font-size: 2.2rem;
-        font-weight: 500;
+        color: #ffffff;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 32px;
+        font-weight: 600;
         margin-bottom: 24px;
-        letter-spacing: 0.5px;
-        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
       }
 
-      .form-group {
+      .field-group {
         margin-bottom: 18px;
       }
 
-      .label-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 8px;
+      .field-label {
+        display: block;
+        color: #f1f5f9;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 7px;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
       }
 
-      label {
-        font-size: 0.95rem;
-        font-weight: 500;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-      }
-
-      .forgot-link {
-        font-size: 0.85rem;
-        color: rgba(255, 255, 255, 0.9);
-        text-decoration: none;
-      }
-
-      .forgot-link:hover {
-        text-decoration: underline;
-      }
-
-      input {
+      .field-input {
         width: 100%;
-        padding: 13px 16px;
-        border: none;
-        border-radius: 4px;
-        background: rgba(255, 255, 255, 0.96);
-        color: #1e293b;
-        font-family: "Lora", Georgia, serif;
-        font-size: 0.95rem;
+        height: 44px;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.94);
+        color: #0f172a;
+        font-size: 14px;
         outline: none;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        cursor: text;
+        user-select: text;
+        -webkit-user-select: text;
+        transition: border-color 0.2s, box-shadow 0.2s;
       }
 
-      input::placeholder {
-        color: #9ca3af;
+      .field-input:focus {
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
       }
 
-      .submit-row {
+      .btn-row {
         display: flex;
         justify-content: flex-end;
         margin-top: 22px;
-        margin-bottom: 28px;
       }
 
       .btn-login {
-        font-family: "Poppins", sans-serif;
-        background-color: #f5b418;
-        color: #ffffff;
+        min-width: 112px;
+        height: 40px;
+        padding: 0 22px;
         border: none;
-        padding: 12px 38px;
         border-radius: 999px;
-        font-size: 0.85rem;
-        font-weight: 700;
+        background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+        color: #ffffff;
+        font-size: 12.5px;
+        font-weight: 800;
         letter-spacing: 0.8px;
+        text-transform: uppercase;
         cursor: pointer;
-        box-shadow: 0 6px 18px rgba(245, 180, 24, 0.45);
-        transition: transform 0.15s ease, background-color 0.2s ease;
+        box-shadow: 0 6px 16px rgba(234, 179, 8, 0.45);
+        transition: transform 0.15s ease, filter 0.15s ease;
       }
 
       .btn-login:hover {
-        background-color: #e0a10d;
+        filter: brightness(1.05);
         transform: translateY(-1px);
       }
 
-      .social-row {
-        display: flex;
-        gap: 16px;
+      .btn-login:active {
+        transform: translateY(1px);
       }
 
-      .social-btn {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        padding: 11px 16px;
-        border-radius: 999px;
-        background: rgba(15, 18, 25, 0.72);
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        color: #ffffff;
-        font-family: "Poppins", sans-serif;
-        font-size: 0.8rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: background 0.2s ease;
-      }
-
-      .social-btn:hover {
-        background: rgba(15, 18, 25, 0.9);
-      }
-
-      .social-icon {
-        font-weight: 700;
-        font-size: 0.95rem;
-      }
-
-      #status {
-        margin-top: 16px;
+      .status-msg {
+        margin-top: 14px;
+        min-height: 18px;
         text-align: center;
-        font-family: "Poppins", sans-serif;
-        font-size: 0.85rem;
-        font-weight: 500;
-        min-height: 20px;
-      }
-
-      .success {
-        color: #4ade80;
-        background: rgba(0, 0, 0, 0.7);
-        padding: 8px 12px;
-        border-radius: 6px;
-      }
-
-      .error {
-        color: #fca5a5;
-        background: rgba(127, 29, 29, 0.8);
-        padding: 8px 12px;
-        border-radius: 6px;
-      }
-
-      .bottom-brand {
-        position: absolute;
-        bottom: 18px;
-        left: 26px;
-        z-index: 10;
-        font-family: "Poppins", sans-serif;
-        font-size: 0.85rem;
+        font-size: 12.5px;
         font-weight: 600;
-        color: #ffffff;
-        background: rgba(15, 23, 42, 0.6);
-        padding: 6px 14px;
-        border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #fef08a;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
       }
-      /* Efek Cipratan Lumpur di Kaca Layar Depan */
-      #mud-screen-canvas {
-        position: fixed;
-        inset: 0;
-        width: 100vw;
-        height: 100vh;
-        pointer-events: none;
-        z-index: 25;
+
+      /* Gaya dasar pendar lembut saat kolom fokus (skala & kenyal dikendalikan oleh spring physics JS) */
+      input {
+        transform-origin: center center;
+        will-change: transform, box-shadow;
+        transition:
+          box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          background-color 0.3s ease,
+          border-color 0.3s ease !important;
       }
-    
-    /* === CAHAYA MATAHARI ORANYE KEEMASAN RINGAN & MULUS === */
-    #sunset-sun-aura {
-      position: fixed;
-      right: 12%;
-      bottom: 22%;
-      width: 560px;
-      height: 560px;
-      transform: translate3d(25%, 20%, 0) scale(0.92);
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0;
-      will-change: opacity, transform;
-      transition: opacity 2.0s ease-out, transform 2.2s ease-out;
-    }
 
-    #sunset-sun-aura.sun-active {
-      opacity: 1;
-      transform: translate3d(25%, 20%, 0) scale(1);
-    }
-
-    .sun-core-glow {
-      position: absolute;
-      inset: 8%;
-      border-radius: 50%;
-      background: radial-gradient(
-        circle,
-        rgba(255, 224, 160, 0.42) 0%,
-        rgba(255, 160, 62, 0.26) 30%,
-        rgba(255, 118, 28, 0.10) 58%,
-        rgba(255, 95, 15, 0) 76%
-      );
-      will-change: transform, opacity;
-      animation: sunWarmPulse 7s ease-in-out infinite alternate;
-    }
-
-    .sun-rotating-rays {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: repeating-conic-gradient(
-        from 0deg,
-        rgba(255, 180, 82, 0.14) 0deg 10deg,
-        rgba(255, 130, 35, 0.0) 10deg 25deg,
-        rgba(255, 158, 56, 0.09) 25deg 32deg,
-        rgba(255, 120, 25, 0.0) 32deg 45deg
-      );
-      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 10%, rgba(0,0,0,0.4) 48%, rgba(0,0,0,0) 70%);
-      mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 10%, rgba(0,0,0,0.4) 48%, rgba(0,0,0,0) 70%);
-      will-change: transform;
-      animation: sunRaysSpin 45s linear infinite;
-    }
-
-    @keyframes sunRaysSpin {
-      from { transform: rotate3d(0, 0, 1, 0deg); }
-      to   { transform: rotate3d(0, 0, 1, 360deg); }
-    }
-
-    @keyframes sunWarmPulse {
-      0%   { transform: scale3d(0.97, 0.97, 1); opacity: 0.88; }
-      100% { transform: scale3d(1.04, 1.04, 1); opacity: 1; }
-    }
-    
-
-  
-  </style>
+      input:focus {
+        box-shadow:
+          0 0 0 3.5px rgba(125, 211, 252, 0.36),
+          0 10px 26px -6px rgba(14, 165, 233, 0.32),
+          inset 0 1px 2px rgba(255, 255, 255, 0.92) !important;
+      }
+    </style>
   </head>
   <body>
-    <!-- Truk Molen Realistis dengan Presisi Efek Drum, Lampu & Asap -->
-    <div class="road-scene">
-        <!-- Cahaya matahari oranye berputar halus di belakang truk -->
-  <div id="sunset-sun-aura" aria-hidden="true">
-    <div class="sun-core-glow"></div>
-    <div class="sun-rotating-rays"></div>
-  </div>
+    <div class="bg-scene" id="bg-scene"></div>
+    <div class="bg-overlay"></div>
 
-<div class="truck-path" id="truck-path">
-        <div class="truck-suspension">
-          <div class="ground-shadow"></div>
-          <div class="exhaust-smoke"></div>
-          <canvas id="truck-canvas"></canvas>
-          <div class="drum-rotation-effect"></div>
-          <div class="headlight-glow beam-left"></div>
-          <div class="headlight-glow beam-right"></div>
+    <div class="brand-badge">
+      <span class="sparkle">&#10022;</span>
+      <span>PT BETON BUDI MULYA (BBM)</span>
+    </div>
+
+    <div class="viewport-center">
+      <div class="login-card" id="login-card">
+        <canvas id="fluid-canvas" aria-hidden="true"></canvas>
+
+        <div class="login-content">
+          <h1 class="login-title">Login</h1>
+
+          <form id="login-form" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="username">Username</label>
+              <input
+                class="field-input"
+                id="username"
+                name="username"
+                type="text"
+                placeholder="Enter your username"
+                autocomplete="username"
+              />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="password">Password</label>
+              <input
+                class="field-input"
+                id="password"
+                name="password"
+                type="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+              />
+            </div>
+
+            <div class="btn-row">
+              <button class="btn-login" type="submit">LOGIN</button>
+            </div>
+
+            <div class="status-msg" id="status-msg"></div>
+          </form>
         </div>
       </div>
     </div>
 
-    <div class="top-right-nav">
-      <span>Don't have an account?</span>
-      <a href="#" class="create-account-btn" onclick="return false;">Create your account</a>
-    </div>
-
-    <div class="login-card">
-      <h1>Login</h1>
-      <form id="login-form">
-        <div class="form-group">
-          <div class="label-row">
-            <label for="username">Username / Email Address</label>
-          </div>
-          <input type="text" id="username" placeholder="bbm" required />
-        </div>
-
-        <div class="form-group">
-          <div class="label-row">
-            <label for="password">Password</label>
-            <a href="#" class="forgot-link" onclick="return false;">Forgot Password?</a>
-          </div>
-          <input type="password" id="password" placeholder="Enter your password" required />
-        </div>
-
-        <div class="submit-row">
-          <button type="submit" class="btn-login">LOGIN</button>
-        </div>
-
-        <div class="social-row">
-          <button type="button" class="social-btn" onclick="alert('Gunakan username: bbm')">
-            <span>Login with</span>
-            <span class="social-icon">G+</span>
-          </button>
-          <button type="button" class="social-btn" onclick="alert('Gunakan username: bbm')">
-            <span>Login with</span>
-            <span class="social-icon">f</span>
-          </button>
-        </div>
-
-        <div id="status"></div>
-      </form>
-    </div>
-
-    <div class="bottom-brand">
-      <span>✦ PT BETON BUDI MULYA (BBM)</span>
-    </div>
-
-    <canvas id="mud-screen-canvas"></canvas>
-<script>
-      const img = new Image();
-      img.src = "./truck-sheet.jpeg";
-      img.onload = () => {
-        const canvas = document.getElementById("truck-canvas");
-        const truckPath = document.getElementById("truck-path");
-        const ctx = canvas.getContext("2d");
-
-        const sx = Math.floor(img.width * 0.49);
-        const sy = Math.floor(img.height * 0.055);
-        const sw = Math.floor(img.width * 0.48);
-        const sh = Math.floor(img.height * 0.415);
-
-        const tempCanvas = document.createElement("canvas");
-        tempCanvas.width = sw;
-        tempCanvas.height = sh;
-        const tCtx = tempCanvas.getContext("2d");
-        tCtx.imageSmoothingEnabled = true;
-        tCtx.imageSmoothingQuality = "high";
-        tCtx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-
-        const imageData = tCtx.getImageData(0, 0, sw, sh);
-        const data = imageData.data;
-        const visited = new Uint8Array(sw * sh);
-        const queue = [];
-
-        const isPureWhiteBg = (idx) => {
-          return data[idx] >= 246 && data[idx + 1] >= 246 && data[idx + 2] >= 246;
-        };
-
-        for (let x = 0; x < sw; x++) {
-          queue.push(x, (sh - 1) * sw + x);
+    <script>
+      // Deteksi otomatis file gambar background proyek di folder public/
+      (function resolveBackgroundImage() {
+        const bgEl = document.getElementById("bg-scene");
+        const candidates = [
+          "./bg-proyek.jpeg",
+          "./bg-project.png",
+          "./project-bg.jpg",
+          "./bg-proyek.jpeg",
+          "./bg-proyek.jpeg",
+          "./construction.jpg"
+        ];
+        let idx = 0;
+        function tryNext() {
+          if (idx >= candidates.length) return;
+          const url = candidates[idx++];
+          const probe = new Image();
+          probe.onload = () => {
+            bgEl.style.backgroundImage = `url("${url}")`;
+          };
+          probe.onerror = tryNext;
+          probe.src = url;
         }
-        for (let y = 0; y < sh; y++) {
-          queue.push(y * sw, y * sw + (sw - 1));
-        }
-
-        while (queue.length > 0) {
-          const pos = queue.pop();
-          if (visited[pos]) continue;
-          visited[pos] = 1;
-
-          const idx = pos * 4;
-          if (isPureWhiteBg(idx)) {
-            data[idx + 3] = 0;
-            const x = pos % sw;
-            const y = (pos - x) / sw;
-            if (x > 0 && !visited[pos - 1]) queue.push(pos - 1);
-            if (x < sw - 1 && !visited[pos + 1]) queue.push(pos + 1);
-            if (y > 0 && !visited[pos - sw]) queue.push(pos - sw);
-            if (y < sh - 1 && !visited[pos + sw]) queue.push(pos + sw);
-          }
-        }
-
-        const shadowStartY = Math.floor(sh * 0.78);
-        for (let y = shadowStartY; y < sh; y++) {
-          for (let x = 0; x < sw; x++) {
-            const pos = y * sw + x;
-            const idx = pos * 4;
-            if (data[idx + 3] > 0) {
-              const r = data[idx], g = data[idx + 1], b = data[idx + 2];
-              const sat = Math.max(r, g, b) - Math.min(r, g, b);
-              const lum = (r + g + b) / 3;
-              if (sat < 22 && lum > 138) {
-                data[idx + 3] = 0;
-              } else if (y > Math.floor(sh * 0.88) && sat < 20 && lum > 115) {
-                data[idx + 3] = Math.max(0, Math.round(((138 - lum) / 23) * 255));
-              }
-            }
-          }
-        }
-
-        for (let y = 1; y < sh - 1; y++) {
-          for (let x = 1; x < sw - 1; x++) {
-            const pos = y * sw + x;
-            const idx = pos * 4;
-            if (data[idx + 3] > 0) {
-              const touchesTransparent =
-                data[(pos - 1) * 4 + 3] === 0 ||
-                data[(pos + 1) * 4 + 3] === 0 ||
-                data[(pos - sw) * 4 + 3] === 0 ||
-                data[(pos + sw) * 4 + 3] === 0;
-              const brightness = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
-              if (touchesTransparent && brightness > 218) {
-                data[idx + 3] = Math.max(0, Math.round(255 - (brightness - 218) * 6.5));
-              }
-            }
-          }
-        }
-        tCtx.putImageData(imageData, 0, 0);
-        canvas.width = sw;
-        canvas.height = sh;
-        ctx.drawImage(tempCanvas, 0, 0);
-
-        const w = sw, h = sh;
-        const maskCanvas = document.createElement("canvas");
-        maskCanvas.width = w;
-        maskCanvas.height = h;
-        const mCtx = maskCanvas.getContext("2d");
-        const mImg = mCtx.createImageData(w, h);
-        const md = mImg.data;
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const idx = (y * w + x) * 4;
-            const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
-            const nx = x / w, ny = y / h;
-            const inDrumZone = nx > 0.42 && nx < 0.90 && ny > 0.14 && ny < 0.66;
-            const isBlueDrum = b > r + 28 && b > g + 18 && b > 85;
-            if (a > 120 && inDrumZone && isBlueDrum) {
-              md[idx] = 255; md[idx + 1] = 255; md[idx + 2] = 255; md[idx + 3] = 255;
-            }
-          }
-        }
-        mCtx.putImageData(mImg, 0, 0);
-
-        const blurMask = document.createElement("canvas");
-        blurMask.width = w;
-        blurMask.height = h;
-        const bCtx = blurMask.getContext("2d");
-        bCtx.filter = "blur(4px)";
-        bCtx.drawImage(maskCanvas, 0, 0);
-
-        const drumEl = document.querySelector(".drum-rotation-effect");
-        const maskUrl = `url(${blurMask.toDataURL()})`;
-        drumEl.style.webkitMaskImage = maskUrl;
-        drumEl.style.maskImage = maskUrl;
-
-        requestAnimationFrame(() => {
-          truckPath.classList.add("truck-ready");
-        });
-      };
-      // === ANIMASI CIPRATAN LUMPUR & DROPLET KACA ALAMI ===
-    (function initMudSplash() {
-      const canvas = document.getElementById("mud-screen-canvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d", { alpha: true });
-
-      function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      }
-      resize();
-      window.addEventListener("resize", resize, { passive: true });
-
-      // Pre-render sprite droplet kaca sekali saja ke offscreen canvas (menghindari createRadialGradient per frame)
-      const dropSprite = document.createElement("canvas");
-      dropSprite.width = 48;
-      dropSprite.height = 64;
-      const sCtx = dropSprite.getContext("2d");
-      (function buildDropSprite() {
-        const cx = 24, cy = 36, rX = 15, rY = 20;
-        // Bayangan lembut
-        sCtx.fillStyle = "rgba(28, 20, 12, 0.30)";
-        sCtx.beginPath();
-        sCtx.moveTo(cx + 1.5, cy - rY * 1.45);
-        sCtx.bezierCurveTo(cx + rX * 0.65, cy - rY * 0.4, cx + rX * 1.1, cy + rY * 0.3, cx + 1.5, cy + rY + 2);
-        sCtx.bezierCurveTo(cx - rX * 1.0, cy + rY * 0.3, cx - rX * 0.55, cy - rY * 0.4, cx + 1.5, cy - rY * 1.45);
-        sCtx.fill();
-
-        // Badan droplet air berlumpur
-        const grad = sCtx.createRadialGradient(cx - 4, cy - 3, 2, cx, cy + 2, 22);
-        grad.addColorStop(0.0, "rgba(172, 152, 124, 0.48)");
-        grad.addColorStop(0.55, "rgba(96, 74, 50, 0.74)");
-        grad.addColorStop(0.88, "rgba(52, 38, 24, 0.92)");
-        grad.addColorStop(1.0, "rgba(34, 24, 15, 0.96)");
-        sCtx.fillStyle = grad;
-        sCtx.beginPath();
-        sCtx.moveTo(cx, cy - rY * 1.48);
-        sCtx.bezierCurveTo(cx + rX * 0.55, cy - rY * 0.45, cx + rX * 1.08, cy + rY * 0.28, cx, cy + rY);
-        sCtx.bezierCurveTo(cx - rX * 1.08, cy + rY * 0.28, cx - rX * 0.55, cy - rY * 0.45, cx, cy - rY * 1.48);
-        sCtx.fill();
-
-        // Caustic rim bawah
-        sCtx.strokeStyle = "rgba(245, 236, 220, 0.48)";
-        sCtx.lineWidth = 2;
-        sCtx.beginPath();
-        sCtx.arc(cx, cy + 3, rX * 0.72, 0.25 * Math.PI, 0.75 * Math.PI);
-        sCtx.stroke();
-
-        // Specular highlight atas
-        sCtx.fillStyle = "rgba(255, 253, 248, 0.88)";
-        sCtx.beginPath();
-        sCtx.ellipse(cx - rX * 0.34, cy - rY * 0.25, 3.6, 2.2, -0.5, 0, Math.PI * 2);
-        sCtx.fill();
+        tryNext();
       })();
 
-      const mudSplatters = [];
-      const drops = [];
-      let rafId = null;
-      let lastTime = 0;
+      // === SIMULASI GELOMBANG KOLOM & HEMPASAN AIR LAUT NATURAL ===
+      (function initFluidLoginCard() {
+        const card = document.getElementById("login-card");
+        const canvas = document.getElementById("fluid-canvas");
+        const ctx = canvas.getContext("2d");
+        const userInput = document.getElementById("username");
+        const passInput = document.getElementById("password");
+        const form = document.getElementById("login-form");
+        const statusMsg = document.getElementById("status-msg");
 
-      function spawnMudSplatter() {
-        const w = canvas.width;
-        const h = canvas.height;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let W = 390;
+        let H = 380;
 
-        // 1. Sedikit percikan lumpur cokelat ringan (5 bercak di sisi kanan & bawah kaca)
-        const mudColors = ["rgba(64, 44, 26, ", "rgba(82, 56, 34, ", "rgba(50, 36, 22, "];
-        for (let m = 0; m < 5; m++) {
-          const isMed = m < 2;
-          const targetX = w * (0.54 + Math.random() * 0.40);
-          const targetY = h * (0.40 + Math.random() * 0.48);
-          const baseR = isMed ? (5.2 + Math.random() * 3.0) : (2.4 + Math.random() * 2.0);
-          const lobes = [];
-          const lobeCount = isMed ? 6 : 4;
-          for (let j = 0; j < lobeCount; j++) {
-            const angle = (j / lobeCount) * Math.PI * 2 + Math.random() * 0.4;
-            const dist = baseR * (0.45 + Math.random() * 0.45);
-            lobes.push({ angle, dist, r: baseR * (0.34 + Math.random() * 0.3) });
+        function resizeCanvas() {
+          const rect = card.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            W = Math.round(rect.width);
+            H = Math.round(rect.height);
+            canvas.width = W * dpr;
+            canvas.height = H * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+        }
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+
+        const N = 120;
+        const hFront = new Float32Array(N);
+        const vFront = new Float32Array(N);
+        const hBack = new Float32Array(N);
+        const vBack = new Float32Array(N);
+        const lDeltas = new Float32Array(N);
+        const rDeltas = new Float32Array(N);
+
+        let targetFill = 0;
+        let currentFill = 0;
+        let timeTick = 0;
+        let seaBreezePhase = 0;
+        let splashCooldown = 0;
+
+        let isSuccess = false;
+        let isError = false;
+
+        const bubbles = Array.from({ length: 20 }, () => ({
+          x: Math.random(),
+          y: Math.random(),
+          r: 1.2 + Math.random() * 2.4,
+          vy: 0.0018 + Math.random() * 0.0025,
+          vx: 0
+        }));
+
+        const droplets = [];
+
+        function spawnRichSplash(sideX, intensity, surfaceY) {
+          if (droplets.length > 55) return;
+          const power = Math.max(0, intensity - 1.8);
+          if (power <= 0) return;
+
+          const count = Math.min(12, Math.ceil(power * 2.2));
+          const dir = sideX < W * 0.5 ? 1 : -1;
+
+          for (let k = 0; k < count; k++) {
+            const isMist = Math.random() < 0.4;
+            const spreadAngle = (Math.random() - 0.3) * 0.95;
+            const launchSpeed = (1.4 + Math.random() * 3.0) * Math.min(1.8, 0.7 + power * 0.16);
+
+            droplets.push({
+              x: sideX + dir * (3 + Math.random() * 16),
+              y: Math.max(24, surfaceY - Math.random() * 10),
+              vx: dir * Math.abs(Math.cos(spreadAngle)) * launchSpeed * (0.65 + Math.random() * 0.7),
+              vy: -(Math.abs(Math.sin(spreadAngle)) * launchSpeed + 1.3 + Math.random() * 2.0),
+              r: isMist ? (0.9 + Math.random() * 1.0) : (1.5 + Math.random() * 2.0),
+              alpha: isMist ? 0.75 : 0.90,
+              gravity: isMist ? 0.14 : 0.21
+            });
+          }
+        }
+
+        // Kalibrasi dorongan air yang natural: halus saat pelan, berombak & memercik saat kencang tanpa tsunami
+        function applyMotionToWater(vx, vy, ax, ay) {
+          if (currentFill < 0.03) return;
+
+          // Skala logaritmik halus (atan) agar tenaga goyangan kencang tetap terasa hidup tanpa meledak
+          const rawX = ax * 0.72 + vx * 0.24;
+          const rawY = ay * 0.55 + vy * 0.18;
+          const pushX = Math.atan(rawX * 0.14) * 11.5;
+          const pushY = Math.atan(rawY * 0.14) * 8.5;
+
+          const speedMag = Math.hypot(vx, vy);
+          const zone = Math.floor(N * 0.30);
+
+          for (let i = 0; i < N; i++) {
+            const t = i / (N - 1);
+
+            if (i < zone) {
+              const weight = 1 - i / zone;
+              vFront[i] -= pushX * 0.22 * weight * weight;
+              vBack[i] -= pushX * 0.15 * weight;
+            } else if (i >= N - zone) {
+              const weight = (i - (N - zone)) / zone;
+              vFront[i] += pushX * 0.22 * weight * weight;
+              vBack[i] += pushX * 0.15 * weight;
+            }
+
+            if (speedMag > 5) {
+              const rippleWave = Math.sin(t * Math.PI * 4.5 + timeTick * 1.8) * Math.min(0.45, speedMag * 0.018);
+              vFront[i] += rippleWave;
+            }
+
+            const arch = Math.sin(t * Math.PI);
+            vFront[i] += pushY * (0.12 - 0.24 * arch);
+            vBack[i] += pushY * (0.08 - 0.16 * arch);
           }
 
-          mudSplatters.push({
-            x: w * 0.72,
-            y: h * 0.89,
-            tx: targetX,
-            ty: targetY,
-            baseR,
-            lobes,
-            color: mudColors[m % mudColors.length],
-            phase: "fly",
-            progress: 0,
-            delay: Math.random() * 0.12,
-            holdTimer: 0.6 + Math.random() * 0.4,
-            dripLen: 0,
-            maxDrip: isMed ? (10 + Math.random() * 12) : (4 + Math.random() * 5),
-            dripSpeed: isMed ? 14 : 6,
-            alpha: 0.84
+          const absPush = Math.abs(pushX);
+          if (absPush > 4.2 && currentFill < 0.94 && splashCooldown === 0) {
+            const baseWaterY = H * (1 - currentFill);
+            const wallY = pushX > 0 ? baseWaterY + hFront[0] : baseWaterY + hFront[N - 1];
+            spawnRichSplash(pushX > 0 ? 5 : W - 5, absPush * 0.55, wallY);
+            splashCooldown = 3;
+          }
+
+          bubbles.forEach((b) => {
+            b.vx -= pushX * 0.00035;
+            b.vy = Math.max(0.001, Math.min(0.007, b.vy + Math.abs(pushX) * 0.00005 + pushY * 0.0001));
           });
         }
 
-        // 2. Droplet air berlumpur yang meluncur mulus & cepat di kaca (14 tetesan)
-        for (let i = 0; i < 14; i++) {
-          const isMajor = i < 7;
-          const spreadT = Math.random();
-          const targetX = w * (0.47 + spreadT * 0.47);
-          const targetY = h * (0.16 + (1 - spreadT * 0.45) * 0.56);
-          const baseR = isMajor ? (6.5 + Math.random() * 3.8) : (3.4 + Math.random() * 2.2);
+        function triggerRipple(centerNorm, force) {
+          const idx = Math.max(2, Math.min(N - 3, Math.floor(centerNorm * (N - 1))));
+          for (let k = -5; k <= 5; k++) {
+            const j = idx + k;
+            if (j >= 0 && j < N) {
+              const falloff = Math.cos((k / 6) * (Math.PI * 0.5));
+              vFront[j] += force * falloff;
+              vBack[j] -= force * 0.6 * falloff;
+            }
+          }
+        }
 
-          drops.push({
-            x: w * 0.72,
-            y: h * 0.89,
-            tx: targetX,
-            ty: targetY,
-            baseR,
-            phase: "fly",
-            progress: 0,
-            delay: Math.random() * 0.15,
-            holdTimer: isMajor ? (0.08 + Math.random() * 0.14) : (0.20 + Math.random() * 0.25),
-            slideSpeed: isMajor ? (95 + Math.random() * 65) : (42 + Math.random() * 32), // px per detik
-            wobbleSeed: Math.random() * 6.28,
-            trail: [],
-            trailAcc: 0,
-            alpha: isMajor ? 0.90 : 0.76
+        function syncWaterLevel(withSplash) {
+          if (isSuccess) return;
+          const hasUser = userInput.value.trim().length > 0;
+          const hasPass = passInput.value.length > 0;
+          const prev = targetFill;
+
+          if (!hasUser && !hasPass) {
+            targetFill = 0;
+          } else if (hasUser && !hasPass) {
+            targetFill = 0.34;
+          } else if (hasUser && hasPass) {
+            targetFill = 0.67;
+          } else {
+            targetFill = 0.34;
+          }
+
+          if (withSplash && targetFill > prev) {
+            triggerRipple(0.35 + Math.random() * 0.3, 5.0);
+          }
+        }
+
+        // Fisika pegas bubble halus untuk kolom Username & Password
+        const inputSprings = new Map();
+
+        function setupInputBubble(el, ripplePos) {
+          const state = {
+            baseScale: 1,
+            targetBase: 1,
+            baseVel: 0,
+            jellyX: 0,     // Deformasi lebar lembut ("nyutt")
+            jellyVelX: 0,
+            jellyY: 0,     // Deformasi tinggi lembut ("nyutt")
+            jellyVelY: 0,
+            liftY: 0,
+            liftVel: 0,
+            hovered: false,
+            focused: false
+          };
+          inputSprings.set(el, state);
+
+          function updateTarget() {
+            state.targetBase = state.focused ? 1.032 : (state.hovered ? 1.010 : 1.0);
+          }
+
+          el.addEventListener("pointerenter", () => {
+            state.hovered = true;
+            updateTarget();
+          });
+
+          el.addEventListener("pointerleave", () => {
+            state.hovered = false;
+            updateTarget();
+          });
+
+          el.addEventListener("pointerdown", () => {
+            // Sentuhan awal jari menekan lembut seperti permukaan balon/bubble
+            state.baseVel -= 0.0045;
+            state.jellyVelX += 0.014;
+            state.jellyVelY -= 0.012;
+          });
+
+          el.addEventListener("focus", () => {
+            state.focused = true;
+            updateTarget();
+            // Dorongan pegas membesar lembut ("tuingg" halus)
+            state.baseVel += 0.0085;
+            state.jellyVelX += 0.016;
+            state.jellyVelY += 0.012;
+            state.liftVel -= 0.16;
+            triggerRipple(ripplePos, 2.2);
+          });
+
+          el.addEventListener("blur", () => {
+            state.focused = false;
+            updateTarget();
+            state.baseVel -= 0.004;
+          });
+
+          el.addEventListener("input", () => {
+            statusMsg.textContent = "";
+            syncWaterLevel(true);
+
+            // Denyut lembut "nyutt-nyutt" organik setiap huruf diketik
+            state.jellyVelX += 0.022;
+            state.jellyVelY -= 0.016;
+            state.baseVel += 0.0042;
+            triggerRipple(ripplePos + (Math.random() - 0.5) * 0.12, 1.5);
           });
         }
 
-        if (!rafId) {
-          lastTime = performance.now();
-          rafId = requestAnimationFrame(animate);
-        }
-      }
+        setupInputBubble(userInput, 0.38);
+        setupInputBubble(passInput, 0.62);
 
-      function drawMudBlob(m) {
-        if (m.alpha <= 0.01) return;
-        ctx.fillStyle = m.color + m.alpha.toFixed(2) + ")";
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.baseR * 0.68, 0, Math.PI * 2);
-        for (let j = 0; j < m.lobes.length; j++) {
-          const l = m.lobes[j];
-          const lx = m.x + Math.cos(l.angle) * l.dist;
-          const ly = m.y + Math.sin(l.angle) * l.dist + (m.dripLen * 0.12);
-          ctx.moveTo(lx + l.r, ly);
-          ctx.arc(lx, ly, l.r, 0, Math.PI * 2);
-        }
-        ctx.fill();
+        setTimeout(() => syncWaterLevel(false), 120);
 
-        if (m.dripLen > 1) {
-          const dripW = Math.max(1.5, m.baseR * 0.22);
-          ctx.beginPath();
-          ctx.moveTo(m.x - dripW, m.y);
-          ctx.lineTo(m.x + dripW, m.y);
-          ctx.lineTo(m.x + dripW * 0.6, m.y + m.dripLen);
-          ctx.arc(m.x, m.y + m.dripLen, dripW * 0.65, 0, Math.PI);
-          ctx.fill();
-        }
-      }
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const u = userInput.value.trim();
+          const p = passInput.value;
 
-      function drawDrop(d) {
-        if (d.alpha <= 0.01) return;
-
-        // Jejak aliran basah di kaca (satu path berkelanjutan agar ringan)
-        if (d.trail.length > 1) {
-          ctx.strokeStyle = `rgba(62, 46, 30, ${(d.alpha * 0.18).toFixed(2)})`;
-          ctx.lineWidth = Math.max(1.2, d.baseR * 0.36);
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(d.trail[0].x, d.trail[0].y);
-          for (let i = 1; i < d.trail.length; i++) {
-            ctx.lineTo(d.trail[i].x, d.trail[i].y);
+          if (!u || !p) {
+            isError = true;
+            statusMsg.textContent = "Username dan password wajib diisi.";
+            applyMotionToWater(8, 1.5, 9, 1.5);
+            setTimeout(() => {
+              isError = false;
+              syncWaterLevel(false);
+            }, 900);
+            return;
           }
-          ctx.stroke();
-        }
 
-        // Gambar droplet dari pre-rendered sprite (sangat cepat & anti patah-patah)
-        const isSliding = d.phase === "slide";
-        const scaleX = (d.baseR / 15) * (isSliding ? 0.88 : 1.04);
-        const scaleY = (d.baseR / 20) * (isSliding ? 1.24 : 0.96);
-        const wDraw = 48 * scaleX;
-        const hDraw = 64 * scaleY;
-
-        ctx.globalAlpha = Math.max(0, Math.min(1, d.alpha));
-        ctx.drawImage(dropSprite, d.x - wDraw * 0.5, d.y - hDraw * 0.56, wDraw, hDraw);
-        ctx.globalAlpha = 1;
-      }
-
-      function animate(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000); // delta-time dalam detik (capped 50ms)
-        lastTime = now;
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        for (let m = mudSplatters.length - 1; m >= 0; m--) {
-          const b = mudSplatters[m];
-          if (b.delay > 0) { b.delay -= dt; continue; }
-          if (b.phase === "fly") {
-            b.progress += dt * 7.5;
-            const t = Math.min(1, b.progress);
-            const ease = 1 - (1 - t) * (1 - t) * (1 - t);
-            b.x = b.x + (b.tx - b.x) * ease;
-            b.y = b.y + (b.ty - b.y) * ease;
-            if (t >= 1) { b.x = b.tx; b.y = b.ty; b.phase = "stick"; }
-          } else if (b.phase === "stick") {
-            b.holdTimer -= dt;
-            if (b.dripLen < b.maxDrip * 0.35) b.dripLen += b.dripSpeed * dt * 0.5;
-            if (b.holdTimer <= 0) b.phase = "drip";
-          } else if (b.phase === "drip") {
-            b.y += b.dripSpeed * dt * 0.65;
-            if (b.dripLen < b.maxDrip) b.dripLen += b.dripSpeed * dt;
-            b.alpha -= dt * 0.18;
-            if (b.alpha <= 0) { mudSplatters.splice(m, 1); continue; }
-          }
-          drawMudBlob(b);
-        }
-
-        for (let i = drops.length - 1; i >= 0; i--) {
-          const d = drops[i];
-          if (d.delay > 0) { d.delay -= dt; continue; }
-
-          if (d.phase === "fly") {
-            d.progress += dt * 8.0;
-            const t = Math.min(1, d.progress);
-            const ease = 1 - (1 - t) * (1 - t) * (1 - t);
-            d.x = d.x + (d.tx - d.x) * ease;
-            d.y = d.y + (d.ty - d.y) * ease;
-            if (t >= 1) {
-              d.x = d.tx;
-              d.y = d.ty;
-              d.phase = "stick";
-              d.trail.push({ x: d.x, y: d.y });
-            }
-          } else if (d.phase === "stick") {
-            d.holdTimer -= dt;
-            if (d.holdTimer <= 0) d.phase = "slide";
-          } else if (d.phase === "slide") {
-            const stickSlip = 0.82 + 0.32 * Math.sin(d.y * 0.04 + d.wobbleSeed);
-            const dy = d.slideSpeed * stickSlip * dt;
-            d.y += dy;
-            d.x += Math.sin(d.y * 0.03 + d.wobbleSeed) * 14 * dt;
-            d.slideSpeed = Math.min(240, d.slideSpeed + 28 * dt);
-
-            d.trailAcc += dy;
-            if (d.trailAcc >= 5) {
-              d.trailAcc = 0;
-              d.trail.push({ x: d.x, y: d.y });
-              if (d.trail.length > 26) d.trail.shift();
-            }
-
-            d.alpha -= (d.y > canvas.height * 0.68 ? 0.24 : 0.07) * dt;
-            if (d.alpha <= 0 || d.y > canvas.height + 25) {
-              drops.splice(i, 1);
-              continue;
-            }
-          }
-          drawDrop(d);
-        }
-
-        // Hentikan loop animasi saat kosong agar penggunaan CPU = 0% ketika idle
-        if (mudSplatters.length > 0 || drops.length > 0) {
-          rafId = requestAnimationFrame(animate);
-        } else {
-          rafId = null;
-        }
-      }
-
-      let hasInitialSplashed = false;
-      function triggerArrivalSplash() {
-        if (hasInitialSplashed) return;
-        hasInitialSplashed = true;
-        const sunAura = document.getElementById("sunset-sun-aura");
-        if (sunAura) sunAura.classList.add("sun-active");
-        spawnMudSplatter();
-      }
-
-      const truckPathEl = document.getElementById("truck-path");
-      if (truckPathEl) {
-        truckPathEl.addEventListener("animationend", (e) => {
-          if (e.animationName === "highwayCurveApproach") {
-            triggerArrivalSplash();
-          }
+          isSuccess = true;
+          isError = false;
+          targetFill = 1.05;
+          triggerRipple(0.5, 8.0);
+          statusMsg.textContent = "Login berhasil!";
         });
-      }
-      setTimeout(triggerArrivalSplash, 4250);
 
-      setInterval(() => {
-        if (hasInitialSplashed && mudSplatters.length === 0 && drops.length === 0) {
-          spawnMudSplatter();
+        let isDragging = false;
+        let startX = 0, startY = 0;
+        let targetX = 0, targetY = 0;
+        let currentX = 0, currentY = 0;
+        let dragBaseX = 0, dragBaseY = 0;
+        let prevFrameX = 0, prevFrameY = 0;
+        let prevFrameVx = 0, prevFrameVy = 0;
+        let boxTilt = 0;
+
+        card.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("input, button, label")) return;
+          isDragging = true;
+          card.classList.add("is-dragging");
+          card.setPointerCapture(e.pointerId);
+
+          startX = e.clientX;
+          startY = e.clientY;
+          dragBaseX = targetX;
+          dragBaseY = targetY;
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          if (!isDragging) return;
+          const rawX = dragBaseX + (e.clientX - startX);
+          const rawY = dragBaseY + (e.clientY - startY);
+
+          const maxX = Math.max(120, (window.innerWidth - W) * 0.48);
+          const maxY = Math.max(80, (window.innerHeight - H) * 0.46);
+
+          targetX = Math.max(-maxX, Math.min(maxX, rawX));
+          targetY = Math.max(-maxY, Math.min(maxY, rawY));
+        });
+
+        function releaseDrag() {
+          if (!isDragging) return;
+          isDragging = false;
+          card.classList.remove("is-dragging");
+          applyMotionToWater(-prevFrameVx * 0.4, -prevFrameVy * 0.3, -prevFrameVx * 0.65, -prevFrameVy * 0.5);
         }
-      }, 9500);
-    })();
+
+        window.addEventListener("pointerup", releaseDrag);
+        window.addEventListener("pointercancel", releaseDrag);
+
+        function stepWaveField(hArr, vArr, tension, damping, spread) {
+          for (let i = 0; i < N; i++) {
+            const force = -tension * hArr[i];
+            vArr[i] = (vArr[i] + force) * damping;
+            hArr[i] += vArr[i];
+          }
+
+          for (let pass = 0; pass < 4; pass++) {
+            for (let i = 0; i < N; i++) {
+              if (i > 0) {
+                lDeltas[i] = spread * (hArr[i] - hArr[i - 1]);
+                vArr[i - 1] += lDeltas[i];
+              }
+              if (i < N - 1) {
+                rDeltas[i] = spread * (hArr[i] - hArr[i + 1]);
+                vArr[i + 1] += rDeltas[i];
+              }
+            }
+            for (let i = 0; i < N; i++) {
+              if (i > 0) hArr[i - 1] += lDeltas[i];
+              if (i < N - 1) hArr[i + 1] += rDeltas[i];
+            }
+          }
+        }
+
+        function traceSmoothCurve(pts, moveFirst = true) {
+          if (moveFirst) ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length - 1; i++) {
+            const xc = (pts[i].x + pts[i + 1].x) * 0.5;
+            const yc = (pts[i].y + pts[i + 1].y) * 0.5;
+            ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+          }
+          const last = pts[pts.length - 1];
+          ctx.lineTo(last.x, last.y);
+        }
+
+        function animate() {
+          timeTick += 0.048;
+
+          // Update pegas bubble halus untuk setiap kolom input
+          inputSprings.forEach((s, el) => {
+            // Pegas skala utama (lembut & tidak menyentak)
+            const fBase = (s.targetBase - s.baseScale) * 0.085;
+            s.baseVel = (s.baseVel + fBase) * 0.80;
+            s.baseScale += s.baseVel;
+
+            // Pegas kenyal horizontal & vertikal ("nyutt-nyutt" lembut)
+            const fJx = -s.jellyX * 0.11;
+            s.jellyVelX = (s.jellyVelX + fJx) * 0.78;
+            s.jellyX += s.jellyVelX;
+
+            const fJy = -s.jellyY * 0.11;
+            s.jellyVelY = (s.jellyVelY + fJy) * 0.78;
+            s.jellyY += s.jellyVelY;
+
+            const targetLift = s.focused ? -1.2 : 0;
+            const fLift = (targetLift - s.liftY) * 0.09;
+            s.liftVel = (s.liftVel + fLift) * 0.80;
+            s.liftY += s.liftVel;
+
+            const sx = s.baseScale + s.jellyX;
+            const sy = s.baseScale + s.jellyY;
+            el.style.transform = `translate3d(0, ${s.liftY.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+          });
+          seaBreezePhase += 0.032;
+          if (splashCooldown > 0) splashCooldown--;
+          currentFill += (targetFill - currentFill) * 0.06;
+
+          const follow = isDragging ? 0.34 : 0.16;
+          currentX += (targetX - currentX) * follow;
+          currentY += (targetY - currentY) * follow;
+
+          const frameVx = currentX - prevFrameX;
+          const frameVy = currentY - prevFrameY;
+          const frameAx = frameVx - prevFrameVx;
+          const frameAy = frameVy - prevFrameVy;
+
+          if (Math.abs(frameVx) > 0.06 || Math.abs(frameVy) > 0.06 || Math.abs(frameAx) > 0.06 || Math.abs(frameAy) > 0.06) {
+            applyMotionToWater(frameVx, frameVy, frameAx, frameAy);
+          }
+
+          prevFrameX = currentX;
+          prevFrameY = currentY;
+          prevFrameVx = frameVx;
+          prevFrameVy = frameVy;
+
+          const desiredTilt = isDragging ? Math.max(-3.5, Math.min(3.5, frameVx * 0.15)) : 0;
+          boxTilt += (desiredTilt - boxTilt) * 0.15;
+          card.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0) rotate(${boxTilt.toFixed(2)}deg)`;
+
+          stepWaveField(hFront, vFront, 0.024, 0.972, 0.25);
+          stepWaveField(hBack, vBack, 0.020, 0.975, 0.22);
+
+          ctx.clearRect(0, 0, W, H);
+
+          if (currentFill > 0.004) {
+            const baseWaterY = H * (1 - currentFill);
+            // Tinggi gelombang dijaga proporsional agar air tetap utuh dan tidak menyentuh dasar kotak
+            const waterDepth = H - baseWaterY;
+            const maxRise = Math.min(54, baseWaterY * 0.52);
+            const maxDrop = Math.min(46, waterDepth * 0.58);
+            const stepX = W / (N - 1);
+
+            const frontPts = [];
+            const backPts = [];
+
+            for (let i = 0; i < N; i++) {
+              const t = i / (N - 1);
+
+              const seaSwellFront =
+                Math.sin(t * Math.PI * 3.2 - seaBreezePhase * 1.45) * 1.45 +
+                Math.sin(t * Math.PI * 6.8 + seaBreezePhase * 1.9 + Math.sin(t * 5.0)) * 0.85 +
+                Math.cos(t * Math.PI * 11.5 - seaBreezePhase * 2.4) * 0.45;
+
+              const seaSwellBack =
+                Math.cos(t * Math.PI * 2.8 + seaBreezePhase * 1.2) * 1.65 +
+                Math.sin(t * Math.PI * 5.6 - seaBreezePhase * 1.65) * 0.95;
+
+              const dispF = Math.max(-maxRise, Math.min(maxDrop, hFront[i]));
+              const dispB = Math.max(-maxRise, Math.min(maxDrop, hBack[i]));
+
+              frontPts.push({
+                x: i * stepX,
+                y: baseWaterY + dispF + seaSwellFront
+              });
+
+              backPts.push({
+                x: i * stepX,
+                y: baseWaterY + dispB + seaSwellBack - 1.5
+              });
+            }
+
+            // Percikan halus saat puncak gelombang menghantam dinding kaca
+            if (splashCooldown === 0 && currentFill < 0.94) {
+              if (hFront[0] < -18 && vFront[0] < -0.9) {
+                spawnRichSplash(5, Math.abs(vFront[0]) * 1.5, frontPts[0].y);
+                splashCooldown = 5;
+              } else if (hFront[N - 1] < -18 && vFront[N - 1] < -0.9) {
+                spawnRichSplash(W - 5, Math.abs(vFront[N - 1]) * 1.5, frontPts[N - 1].y);
+                splashCooldown = 5;
+              }
+            }
+
+            // Lapisan ombak belakang
+            ctx.beginPath();
+            ctx.moveTo(0, H);
+            ctx.lineTo(backPts[0].x, backPts[0].y);
+            traceSmoothCurve(backPts, false);
+            ctx.lineTo(W, H);
+            ctx.closePath();
+            ctx.fillStyle = isError
+              ? "rgba(239, 68, 68, 0.34)"
+              : "rgba(125, 211, 252, 0.36)";
+            ctx.fill();
+
+            // Badan air utama
+            ctx.beginPath();
+            ctx.moveTo(0, H);
+            ctx.lineTo(frontPts[0].x, frontPts[0].y);
+            traceSmoothCurve(frontPts, false);
+            ctx.lineTo(W, H);
+            ctx.closePath();
+
+            const grad = ctx.createLinearGradient(0, Math.max(0, baseWaterY - 35), 0, H);
+            if (isError) {
+              grad.addColorStop(0, "rgba(248, 113, 113, 0.58)");
+              grad.addColorStop(0.5, "rgba(220, 38, 38, 0.72)");
+              grad.addColorStop(1, "rgba(127, 29, 29, 0.88)");
+            } else if (isSuccess) {
+              grad.addColorStop(0, "rgba(96, 165, 250, 0.78)");
+              grad.addColorStop(0.5, "rgba(29, 78, 216, 0.88)");
+              grad.addColorStop(1, "rgba(10, 37, 88, 0.96)");
+            } else {
+              grad.addColorStop(0, "rgba(56, 189, 248, 0.50)");
+              grad.addColorStop(0.45, "rgba(37, 99, 235, 0.66)");
+              grad.addColorStop(1, "rgba(15, 53, 122, 0.86)");
+            }
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Kilau meniskus permukaan air laut
+            ctx.beginPath();
+            traceSmoothCurve(frontPts, true);
+            ctx.strokeStyle = isError
+              ? "rgba(254, 202, 202, 0.82)"
+              : "rgba(224, 242, 254, 0.90)";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            // Buih putih tipis pada puncak ombak yang sedang naik tinggi
+            for (let i = 2; i < N - 2; i += 2) {
+              const crest = -hFront[i];
+              if (crest > 12) {
+                const foamAlpha = Math.min(0.55, (crest - 12) / 34);
+                ctx.beginPath();
+                ctx.arc(frontPts[i].x, frontPts[i].y + 2, 1.3 + foamAlpha * 1.8, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${foamAlpha.toFixed(2)})`;
+                ctx.fill();
+              }
+            }
+
+            // Percikan butiran air
+            for (let i = droplets.length - 1; i >= 0; i--) {
+              const d = droplets[i];
+              d.vy += d.gravity;
+              d.x += d.vx;
+              d.y += d.vy;
+              d.alpha -= 0.015;
+
+              if (d.x < 3) { d.x = 3; d.vx = Math.abs(d.vx) * 0.45; }
+              if (d.x > W - 3) { d.x = W - 3; d.vx = -Math.abs(d.vx) * 0.45; }
+              if (d.y < 8) { d.y = 8; d.vy = Math.abs(d.vy) * 0.35; }
+
+              const localIdx = Math.max(0, Math.min(N - 1, Math.round((d.x / W) * (N - 1))));
+              const localSurfaceY = frontPts[localIdx].y;
+
+              if (d.alpha <= 0 || (d.vy > 0 && d.y > localSurfaceY + 6)) {
+                droplets.splice(i, 1);
+                continue;
+              }
+
+              ctx.beginPath();
+              ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+              ctx.fillStyle = isError
+                ? `rgba(254, 202, 202, ${d.alpha.toFixed(2)})`
+                : `rgba(224, 242, 254, ${d.alpha.toFixed(2)})`;
+              ctx.fill();
+            }
+
+            // Gelembung udara di dalam air
+            const waterTop = baseWaterY + 10;
+            const bubbleDepth = H - waterTop;
+            if (bubbleDepth > 18) {
+              bubbles.forEach((b) => {
+                b.y -= b.vy;
+                b.x += b.vx + Math.sin(timeTick * 1.3 + b.r * 5) * 0.0011;
+                b.vx *= 0.95;
+                if (b.y < 0) {
+                  b.y = 1;
+                  b.x = Math.random();
+                }
+                if (b.x < 0.04) b.x = 0.04;
+                if (b.x > 0.96) b.x = 0.96;
+
+                ctx.beginPath();
+                ctx.arc(b.x * W, waterTop + b.y * bubbleDepth, b.r, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(255, 255, 255, 0.38)";
+                ctx.fill();
+              });
+            }
+          }
+
+          requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+      })();
     </script>
-    <script type="module" src="/src/main.js"></script>
-    
   </body>
 </html>
