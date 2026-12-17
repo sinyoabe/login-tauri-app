@@ -3152,8 +3152,6 @@
           container = item.parentElement;
           if (!container) return;
 
-          restoreOrder(container);
-
           activeItem = item;
           startX = e.clientX;
           startY = e.clientY;
@@ -3247,10 +3245,15 @@
           }
         }, true);
 
-        window.addEventListener("load", function () {
-          const c = getDockContainer();
-          if (c) restoreOrder(c);
-        });
+        const initContainer = getDockContainer();
+        if (initContainer) {
+          restoreOrder(initContainer);
+        } else {
+          window.addEventListener("DOMContentLoaded", function () {
+            const c = getDockContainer();
+            if (c) restoreOrder(c);
+          });
+        }
       })();
     </script>
   
