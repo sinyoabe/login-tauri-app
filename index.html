@@ -397,7 +397,7 @@
           if (idx >= candidates.length) return;
           const url = candidates[idx++];
           const probe = new Image();
-          probe.onload = () => {
+          probe.onload = () => { if (!document.getElementById('bg-scene')) return;
             bgEl.style.backgroundImage = `url("${url}")`;
           };
           probe.onerror = tryNext;
