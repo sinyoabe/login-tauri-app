@@ -3089,16 +3089,11 @@
 
         // === SMOOTH MACOS DRAG & DROP IKON DOCK (POINTER EVENTS) ===
       (function initSmoothDockDrag() {
-        const STORAGE_KEY = "bbm-dock-order-v1";
+        const STORAGE_KEY = "bbm-dock-order-v2";
 
         function getDockContainer() {
-          return (
-            document.querySelector(".dock-container") ||
-            document.querySelector(".dock-bar") ||
-            document.querySelector(".mac-dock") ||
-            document.querySelector("#dock") ||
-            document.querySelector(".dock")
-          );
+          const first = document.querySelector(".dock-item");
+          return first ? first.parentElement : null;
         }
 
         function getItemKey(el, idx) {
@@ -3106,17 +3101,18 @@
             el.getAttribute("data-module") ||
             el.getAttribute("data-menu") ||
             el.getAttribute("data-label") ||
+            el.getAttribute("data-tooltip") ||
             el.getAttribute("title") ||
             el.id ||
-            ("dock-idx-" + idx)
+            ("dock-item-" + idx)
           );
         }
 
         function restoreOrder(container) {
-          const items = Array.from(container.querySelectorAll(".dock-item"));
+          const items = Array.from(container.querySelectorAll(":scope > .dock-item"));
           items.forEach((el, idx) => {
             if (!el.dataset.dockKey) el.dataset.dockKey = getItemKey(el, idx);
-            el.removeAttribute("draggable");
+            el.setAttribute("draggable", "false");
           });
           try {
             const savedOrder = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -3135,118 +3131,123 @@
         }
 
         function saveOrder(container) {
-          const order = Array.from(container.querySelectorAll(".dock-item"))
+          const order = Array.from(container.querySelectorAll(":scope > .dock-item"))
             .map((el) => el.dataset.dockKey);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(order));
         }
 
-        function bind() {
-          const container = getDockContainer();
+        let activeItem = null;
+        let container = null;
+        let clone = null;
+        let startX = 0, startY = 0;
+        let offsetX = 0, offsetY = 0;
+        let isDragging = false;
+        let suppressClick = false;
+
+        document.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0) return;
+          const item = e.target.closest(".dock-item");
+          if (!item) return;
+
+          container = item.parentElement;
           if (!container) return;
+
           restoreOrder(container);
 
-          let activeItem = null;
-          let clone = null;
-          let startX = 0, startY = 0;
-          let offsetX = 0, offsetY = 0;
-          let isDragging = false;
-          let suppressClick = false;
+          activeItem = item;
+          startX = e.clientX;
+          startY = e.clientY;
+          const iconBox = item.querySelector(".dock-icon-box") || item;
+          const rect = iconBox.getBoundingClientRect();
+          offsetX = e.clientX - rect.left;
+          offsetY = e.clientY - rect.top;
+          isDragging = false;
+          suppressClick = false;
+        }, true);
 
-          // Cegah klik membuka jendela jika baru saja selesai drag
-          container.addEventListener("click", (e) => {
-            if (suppressClick) {
-              e.preventDefault();
-              e.stopPropagation();
-              suppressClick = false;
-            }
-          }, true);
+        document.addEventListener("pointermove", function (e) {
+          if (!activeItem || !container) return;
 
-          container.addEventListener("pointerdown", (e) => {
-            if (e.button !== 0) return;
-            const item = e.target.closest(".dock-item");
-            if (!item) return;
+          const dx = Math.abs(e.clientX - startX);
+          const dy = Math.abs(e.clientY - startY);
 
-            activeItem = item;
-            startX = e.clientX;
-            startY = e.clientY;
-            const rect = item.getBoundingClientRect();
-            offsetX = e.clientX - rect.left;
-            offsetY = e.clientY - rect.top;
-            isDragging = false;
-            suppressClick = false;
-          });
+          if (!isDragging && (dx > 4 || dy > 4)) {
+            isDragging = true;
+            suppressClick = true;
 
-          window.addEventListener("pointermove", (e) => {
-            if (!activeItem) return;
+            // Hanya clone .dock-icon-box (44x44px ikonnya saja, tanpa label/tooltip)
+            const iconBox = activeItem.querySelector(".dock-icon-box") || activeItem;
+            const rect = iconBox.getBoundingClientRect();
+            clone = iconBox.cloneNode(true);
+            clone.style.position = "fixed";
+            clone.style.pointerEvents = "none";
+            clone.style.zIndex = "99999";
+            clone.style.margin = "0";
+            clone.style.width = rect.width + "px";
+            clone.style.height = rect.height + "px";
+            clone.style.left = rect.left + "px";
+            clone.style.top = rect.top + "px";
+            clone.style.transform = "scale(1.18)";
+            clone.style.filter = "drop-shadow(0 12px 20px rgba(0, 0, 0, 0.45))";
+            clone.style.transition = "transform 0.1s ease";
+            document.body.appendChild(clone);
 
-            const dx = Math.abs(e.clientX - startX);
-            const dy = Math.abs(e.clientY - startY);
-
-            // Mulai drag jika digeser minimal 5px (biar klik normal tidak terganggu)
-            if (!isDragging && (dx > 5 || dy > 5)) {
-              isDragging = true;
-              suppressClick = true;
-
-              const rect = activeItem.getBoundingClientRect();
-              clone = activeItem.cloneNode(true);
-              clone.classList.add("dock-drag-clone");
-              clone.style.width = rect.width + "px";
-              clone.style.height = rect.height + "px";
-              clone.style.left = rect.left + "px";
-              clone.style.top = rect.top + "px";
-              document.body.appendChild(clone);
-
-              activeItem.classList.add("is-drag-placeholder");
-              document.body.style.cursor = "grabbing";
-            }
-
-            if (!isDragging || !clone) return;
-
-            // Gerakkan clone mengikuti kursor dengan sangat halus
-            clone.style.left = (e.clientX - offsetX) + "px";
-            clone.style.top = (e.clientY - offsetY) + "px";
-
-            // Real-time swap posisi ikon lain saat kursor lewat
-            const siblings = Array.from(container.querySelectorAll(".dock-item"))
-              .filter((el) => el !== activeItem);
-
-            for (const sib of siblings) {
-              const rect = sib.getBoundingClientRect();
-              const midX = rect.left + rect.width / 2;
-              if (e.clientX > rect.left && e.clientX < rect.right) {
-                if (e.clientX < midX) {
-                  container.insertBefore(activeItem, sib);
-                } else {
-                  container.insertBefore(activeItem, sib.nextSibling);
-                }
-                break;
-              }
-            }
-          });
-
-          function endDrag() {
-            if (!activeItem) return;
-            if (isDragging) {
-              if (clone && clone.parentNode) clone.parentNode.removeChild(clone);
-              activeItem.classList.remove("is-drag-placeholder");
-              document.body.style.cursor = "";
-              saveOrder(container);
-              setTimeout(() => { suppressClick = false; }, 60);
-            }
-            activeItem = null;
-            clone = null;
-            isDragging = false;
+            activeItem.classList.add("is-drag-placeholder");
+            document.body.style.cursor = "grabbing";
           }
 
-          window.addEventListener("pointerup", endDrag);
-          window.addEventListener("pointercancel", endDrag);
+          if (!isDragging || !clone) return;
+
+          clone.style.left = (e.clientX - offsetX) + "px";
+          clone.style.top = (e.clientY - offsetY) + "px";
+
+          const siblings = Array.from(container.querySelectorAll(":scope > .dock-item"))
+            .filter((el) => el !== activeItem);
+
+          for (const sib of siblings) {
+            const rect = sib.getBoundingClientRect();
+            if (e.clientX >= rect.left && e.clientX <= rect.right) {
+              const midX = rect.left + rect.width / 2;
+              if (e.clientX < midX) {
+                container.insertBefore(activeItem, sib);
+              } else {
+                container.insertBefore(activeItem, sib.nextSibling);
+              }
+              break;
+            }
+          }
+        }, true);
+
+        function endDrag() {
+          if (!activeItem) return;
+          if (isDragging) {
+            if (clone && clone.parentNode) clone.parentNode.removeChild(clone);
+            activeItem.classList.remove("is-drag-placeholder");
+            document.body.style.cursor = "";
+            if (container) saveOrder(container);
+            setTimeout(() => { suppressClick = false; }, 80);
+          }
+          activeItem = null;
+          container = null;
+          clone = null;
+          isDragging = false;
         }
 
-        if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", bind);
-        } else {
-          bind();
-        }
+        document.addEventListener("pointerup", endDrag, true);
+        document.addEventListener("pointercancel", endDrag, true);
+
+        document.addEventListener("click", function (e) {
+          if (suppressClick && e.target.closest(".dock-item")) {
+            e.preventDefault();
+            e.stopPropagation();
+            suppressClick = false;
+          }
+        }, true);
+
+        window.addEventListener("load", function () {
+          const c = getDockContainer();
+          if (c) restoreOrder(c);
+        });
       })();
     </script>
   
