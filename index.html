@@ -329,6 +329,11 @@
       <div class="bg-slide is-active" style="background-image: url('./bg-proyek.jpeg');"></div>
       <div class="bg-slide" style="background-image: url('./bg-proyek-2.jpeg');"></div>
       <div class="bg-slide" style="background-image: url('./bg-proyek-3.jpeg');"></div>
+      <div class="bg-slide" style="background-image: url('./bg-proyek-4.jpeg');"></div>
+      <div class="bg-slide" style="background-image: url('./bg-proyek-5.jpeg');"></div>
+    </div>
+    <div class="bg-slide" style="background-image: url('./bg-proyek-2.jpeg');"></div>
+      <div class="bg-slide" style="background-image: url('./bg-proyek-3.jpeg');"></div>
     </div>
     
     <div class="bg-overlay"></div>
@@ -997,19 +1002,30 @@
           // === ROTASI BACKGROUND SMOOTH SETIAP 20 DETIK ===
       (function initBackgroundSlideshow() {
         function startSlideshow() {
-          const slides = document.querySelectorAll("#bg-slideshow .bg-slide");
+          const slides = Array.from(document.querySelectorAll("#bg-slideshow .bg-slide"));
           if (slides.length <= 1) {
             console.warn("Slideshow: hanya ditemukan", slides.length, "slide");
             return;
           }
-          let currentIndex = 0;
-          console.log("Slideshow aktif dengan", slides.length, "gambar");
+
+          // Pilih slide pertama secara acak saat halaman pertama kali dibuka
+          slides.forEach((s) => s.classList.remove("is-active"));
+          let currentIndex = Math.floor(Math.random() * slides.length);
+          slides[currentIndex].classList.add("is-active");
+          console.log("Slideshow random aktif dengan", slides.length, "gambar. Mulai di slide:", currentIndex + 1);
 
           setInterval(() => {
             slides[currentIndex].classList.remove("is-active");
-            currentIndex = (currentIndex + 1) % slides.length;
+
+            // Pilih index acak baru yang berbeda dari slide saat ini
+            let nextIndex;
+            do {
+              nextIndex = Math.floor(Math.random() * slides.length);
+            } while (nextIndex === currentIndex);
+
+            currentIndex = nextIndex;
             slides[currentIndex].classList.add("is-active");
-            console.log("Slideshow berganti ke slide:", currentIndex + 1);
+            console.log("Slideshow berganti acak ke slide:", currentIndex + 1);
           }, 20000);
         }
 
