@@ -1486,6 +1486,28 @@
         color: #fef08a !important;
         border-color: rgba(250, 204, 21, 0.5) !important;
       }
+
+      /* === DRAG & DROP URUTAN IKON DOCK === */
+      .dock-item {
+        cursor: grab;
+        user-select: none;
+        -webkit-user-drag: element;
+        transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, box-shadow 0.18s ease;
+      }
+      .dock-item:active {
+        cursor: grabbing;
+      }
+      .dock-item.is-dragging {
+        opacity: 0.45 !important;
+        transform: scale(1.12) translateY(-6px) !important;
+        z-index: 999 !important;
+      }
+      .dock-item.drag-over-left {
+        box-shadow: -3px 0 0 0 #facc15 !important;
+      }
+      .dock-item.drag-over-right {
+        box-shadow: 3px 0 0 0 #facc15 !important;
+      }
     </style>
   </head>
   <body>
@@ -3043,6 +3065,143 @@
             apply(isLight);
           });
         }
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", bind);
+        } else {
+          bind();
+        }
+      })();
+
+      // === LOGIKA DRAG & DROP IKON DOCK (SIMPAN DI LOCALSTORAGE) ===
+      (function initDockDragSort() {
+        const STORAGE_KEY = "bbm-dock-order-v1";
+
+        function getDockContainer() {
+          return (
+            document.querySelector(".dock-container") ||
+            document.querySelector(".dock-bar") ||
+            document.querySelector(".mac-dock") ||
+            document.querySelector("#dock") ||
+            document.querySelector(".dock")
+          );
+        }
+
+        function getItemKey(el, idx) {
+          return (
+            el.getAttribute("data-module") ||
+            el.getAttribute("data-menu") ||
+            el.getAttribute("data-label") ||
+            el.getAttribute("title") ||
+            el.id ||
+            ("dock-idx-" + idx)
+          );
+        }
+
+        function bind() {
+          const container = getDockContainer();
+          if (!container) return;
+
+          const items = Array.from(container.querySelectorAll(".dock-item"));
+          if (items.length < 2) return;
+
+          // Pastikan setiap item punya data-dock-key unik
+          items.forEach((el, idx) => {
+            if (!el.dataset.dockKey) {
+              el.dataset.dockKey = getItemKey(el, idx);
+            }
+            el.setAttribute("draggable", "true");
+          });
+
+          // Pulihkan urutan yang tersimpan di localStorage
+          try {
+            const savedOrder = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            if (Array.isArray(savedOrder) && savedOrder.length > 0) {
+              const map = new Map();
+              items.forEach((el) => map.set(el.dataset.dockKey, el));
+              savedOrder.forEach((key) => {
+                if (map.has(key)) {
+                  container.appendChild(map.get(key));
+                  map.delete(key);
+                }
+              });
+              // Tambahkan sisa item yang belum ada di savedOrder
+              map.forEach((el) => container.appendChild(el));
+            }
+          } catch (e) {}
+
+          let draggedEl = null;
+
+          function clearHighlights() {
+            container.querySelectorAll(".dock-item").forEach((el) => {
+              el.classList.remove("drag-over-left", "drag-over-right");
+            });
+          }
+
+          function saveOrder() {
+            const currentOrder = Array.from(container.querySelectorAll(".dock-item"))
+              .map((el) => el.dataset.dockKey);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentOrder));
+          }
+
+          container.addEventListener("dragstart", (e) => {
+            const item = e.target.closest(".dock-item");
+            if (!item) return;
+            draggedEl = item;
+            item.classList.add("is-dragging");
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", item.dataset.dockKey);
+            }
+          });
+
+          container.addEventListener("dragend", () => {
+            if (draggedEl) {
+              draggedEl.classList.remove("is-dragging");
+              draggedEl = null;
+            }
+            clearHighlights();
+            saveOrder();
+          });
+
+          container.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            if (!draggedEl) return;
+            const target = e.target.closest(".dock-item");
+            if (!target || target === draggedEl) {
+              clearHighlights();
+              return;
+            }
+            clearHighlights();
+            const rect = target.getBoundingClientRect();
+            const isAfter = e.clientX > rect.left + rect.width / 2;
+            target.classList.add(isAfter ? "drag-over-right" : "drag-over-left");
+          });
+
+          container.addEventListener("dragleave", (e) => {
+            const target = e.target.closest(".dock-item");
+            if (target) {
+              target.classList.remove("drag-over-left", "drag-over-right");
+            }
+          });
+
+          container.addEventListener("drop", (e) => {
+            e.preventDefault();
+            if (!draggedEl) return;
+            const target = e.target.closest(".dock-item");
+            clearHighlights();
+            if (!target || target === draggedEl) return;
+
+            const rect = target.getBoundingClientRect();
+            const isAfter = e.clientX > rect.left + rect.width / 2;
+            if (isAfter) {
+              container.insertBefore(draggedEl, target.nextSibling);
+            } else {
+              container.insertBefore(draggedEl, target);
+            }
+            saveOrder();
+          });
+        }
+
         if (document.readyState === "loading") {
           document.addEventListener("DOMContentLoaded", bind);
         } else {
