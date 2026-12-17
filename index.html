@@ -291,11 +291,38 @@
         position: fixed !important;
         z-index: 20 !important;
       }
+
+      /* === SLIDESHOW OVERRIDE BERSIH === */
+      #bg-slideshow {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        z-index: 0 !important;
+        overflow: hidden !important;
+        pointer-events: none !important;
+        background: #0f172a !important;
+      }
+      #bg-slideshow .bg-slide {
+        position: absolute !important;
+        inset: -2% !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+        opacity: 0 !important;
+        transform: scale(1.03) !important;
+        transition: opacity 2.4s cubic-bezier(0.4, 0, 0.2, 1), transform 22s ease-out !important;
+        will-change: opacity, transform;
+      }
+      #bg-slideshow .bg-slide.is-active {
+        opacity: 1 !important;
+        transform: scale(1.0) !important;
+      }
     </style>
   </head>
   <body>
     <div id="bg-slideshow" aria-hidden="true">
-      <div class="bg-slide is-active" style=""></div>
+      <div class="bg-slide is-active" style="background-image: url('./bg-proyek.jpeg');"></div>
       <div class="bg-slide" style="background-image: url('./bg-proyek-2.jpeg');"></div>
       <div class="bg-slide" style="background-image: url('./bg-proyek-3.jpeg');"></div>
     </div>
