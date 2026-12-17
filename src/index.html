@@ -1523,6 +1523,22 @@
         display: none !important;
         opacity: 0 !important;
       }
+
+      /* === ANIMASI NAIK-TURUN SMOOTH SAAT HOVER IKON DOCK === */
+      @keyframes dockIconFloat {
+        0%, 100% {
+          transform: translateY(0px) scale(1);
+        }
+        50% {
+          transform: translateY(-7px) scale(1.06);
+        }
+      }
+
+      .dock-item:not(.is-drag-placeholder):hover .dock-icon-box,
+      .dock-item:not(.is-drag-placeholder).is-hovered .dock-icon-box {
+        animation: dockIconFloat 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+        will-change: transform;
+      }
     </style>
   </head>
   <body>
