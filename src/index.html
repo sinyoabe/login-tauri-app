@@ -3171,7 +3171,7 @@
           const dx = Math.abs(e.clientX - startX);
           const dy = Math.abs(e.clientY - startY);
 
-          if (!isDragging && (dx > 4 || dy > 4)) {
+          if (!isDragging && (dx > 10 || dy > 10)) {
             isDragging = true;
             suppressClick = true;
 
@@ -3225,7 +3225,10 @@
             activeItem.classList.remove("is-drag-placeholder");
             document.body.style.cursor = "";
             if (container) saveOrder(container);
-            setTimeout(() => { suppressClick = false; }, 80);
+            suppressClick = true;
+            setTimeout(() => { suppressClick = false; }, 50);
+          } else {
+            suppressClick = false;
           }
           activeItem = null;
           container = null;
