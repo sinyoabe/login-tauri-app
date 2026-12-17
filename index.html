@@ -1527,16 +1527,16 @@
       /* === ANIMASI NAIK-TURUN SMOOTH SAAT HOVER IKON DOCK === */
       @keyframes dockIconFloat {
         0%, 100% {
-          margin-bottom: 0px;
+          translate: 0 0;
         }
         50% {
-          margin-bottom: 10px;
+          translate: 0 -8px;
         }
       }
 
       .dock-item:not(.is-drag-placeholder):hover .dock-icon-box,
       .dock-item:not(.is-drag-placeholder).is-hovered .dock-icon-box {
-        animation: dockIconFloat 1.1s ease-in-out infinite;
+        animation: dockIconFloat 1.15s ease-in-out infinite;
       }
     </style>
   </head>
