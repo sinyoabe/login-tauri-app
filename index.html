@@ -2304,6 +2304,57 @@
       .bbm-arc-body label {
         font-size: 10.5px !important;
       }
+
+      /* === SAMAKAN UKURAN .bbm-arc-drawer DENGAN .ptg-drawer (PIUTANG) === */
+      .bbm-arc-drawer {
+        width: 540px !important;
+        max-width: 96vw !important;
+        top: 2vh !important;
+        bottom: 2vh !important;
+        border-radius: 280px 0 0 280px !important;
+      }
+      .bbm-arc-head {
+        position: relative !important;
+        justify-content: center !important;
+        padding: 18px 60px 12px 145px !important;
+      }
+      .bbm-arc-head h3 {
+        text-align: center !important;
+        width: 100% !important;
+        margin: 0 !important;
+        font-size: 15px !important;
+      }
+      .bbm-arc-close {
+        position: absolute !important;
+        right: 22px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+      }
+      .bbm-arc-body {
+        padding: 10px 26px 18px 145px !important;
+      }
+      /* Paksa semua baris input di Produksi jadi 2 kolom agar lebar & tidak terpotong */
+      .bbm-arc-body .grid,
+      .bbm-arc-body [style*="grid-template-columns"],
+      .bbm-arc-body > div > div[style*="display: grid"],
+      .bbm-arc-body > form > div[style*="display: grid"] {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .bbm-arc-body label {
+        font-size: 11px !important;
+        margin-bottom: 3px !important;
+        display: block !important;
+      }
+      .bbm-arc-body input,
+      .bbm-arc-body select,
+      .bbm-arc-body textarea {
+        padding: 7px 10px !important;
+        font-size: 12px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
     </style>
   </head>
   <body>
