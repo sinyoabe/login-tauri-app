@@ -2548,12 +2548,16 @@
       
       
     
-      /* === SATU-SATUNYA ATURAN .bbm-arc-drawer & .bbm-arc-backdrop (BERSIH) === */
+      /* === SATU-SATUNYA ATURAN 
+      
+      
+      
+    
+      /* === 100% COPY MEKANISME .ptg-drawer PIUTANG === */
       .bbm-arc-backdrop {
         display: none;
         position: fixed;
-        left: 0;
-        right: 0;
+        inset: 0;
         top: 127px;
         height: calc(100vh - 168px);
         background: rgba(2, 6, 23, 0.55);
@@ -2566,7 +2570,6 @@
       .bbm-arc-drawer {
         position: fixed;
         right: 0;
-        left: auto;
         top: 127px;
         height: calc(100vh - 168px);
         width: 540px;
@@ -2586,14 +2589,12 @@
         display: flex;
         flex-direction: column;
         z-index: 9999;
-        transform: translateX(calc(100% + 60px));
-        visibility: hidden;
-        transition: transform 0.25s ease, visibility 0.25s ease;
+        transform: translateX(100%);
+        transition: transform 0.25s ease;
         pointer-events: none;
       }
       .bbm-arc-drawer.is-open {
         transform: translateX(0);
-        visibility: visible;
         pointer-events: auto;
         box-shadow:
           -14px 0 42px rgba(124, 58, 237, 0.45),
@@ -5743,7 +5744,7 @@
   let placeholder = null;
 
   function closeArcDrawer() {
-    drawer.classList.remove("is-open");
+    drawer.classList.remove("is-open"); drawer.style.pointerEvents = "none";
     backdrop.classList.remove("is-open");
     if (activeFormEl && placeholder && placeholder.parentNode) {
       placeholder.parentNode.insertBefore(activeFormEl, placeholder);
