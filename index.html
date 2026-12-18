@@ -1683,6 +1683,28 @@
       .genie-window.theme-light .inv-table th, .theme-light .inv-table th { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
       .genie-window.theme-light .inv-table td, .theme-light .inv-table td { color: #334155; border-color: #e2e8f0; }
       @media (max-width: 760px) { .inv-summary-grid { grid-template-columns: 1fr 1fr; } }
+
+      /* === TEMA PUTIH INVOICE (SINKRON DENGAN #genie-theme-toggle) === */
+      .inv-wrap.inv-is-light .inv-title { color: #0f172a !important; }
+      .inv-wrap.inv-is-light .inv-card { background: #ffffff !important; border-color: #e2e8f0 !important; }
+      .inv-wrap.inv-is-light .inv-form-panel { background: #f8fafc !important; border-color: #bfdbfe !important; }
+      .inv-wrap.inv-is-light .inv-subhead { color: #1e3a8a !important; }
+      .inv-wrap.inv-is-light .inv-field label { color: #475569 !important; }
+      .inv-wrap.inv-is-light .inv-field input,
+      .inv-wrap.inv-is-light .inv-field select,
+      .inv-wrap.inv-is-light .inv-items-table input,
+      .inv-wrap.inv-is-light .inv-items-table select {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+      }
+      .inv-wrap.inv-is-light .inv-items-table th { background: #f1f5f9 !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+      .inv-wrap.inv-is-light .inv-items-table td { border-color: #e2e8f0 !important; color: #334155 !important; }
+      .inv-wrap.inv-is-light .inv-readonly-box { background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+      .inv-wrap.inv-is-light .inv-readonly-box.is-total { color: #1d4ed8 !important; }
+      .inv-wrap.inv-is-light .inv-outline { background: #f8fafc !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+      .inv-wrap.inv-is-light .inv-table th { background: #f1f5f9 !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+      .inv-wrap.inv-is-light .inv-table td { color: #334155 !important; border-color: #e2e8f0 !important; }
     </style>
   </head>
   <body>
@@ -4052,5 +4074,31 @@
         </nav>
       </div>
     </div>
+
+<script id="bbm-invoice-theme-sync">
+(function () {
+  function syncInvoiceTheme() {
+    const wrap = document.querySelector(".inv-wrap");
+    if (!wrap) return;
+    const toggle = document.getElementById("genie-theme-toggle");
+    const label = document.getElementById("genie-theme-label");
+    const saved = localStorage.getItem("bbm-panel-theme");
+    const isLight = label
+      ? label.textContent.trim().toLowerCase() === "putih"
+      : (toggle ? toggle.checked : saved === "light");
+    wrap.classList.toggle("inv-is-light", !!isLight);
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "genie-theme-toggle") {
+      setTimeout(syncInvoiceTheme, 20);
+    }
+  });
+  document.addEventListener("click", function () {
+    setTimeout(syncInvoiceTheme, 60);
+  });
+  setInterval(syncInvoiceTheme, 250);
+})();
+</script>
 </body>
 </html>
