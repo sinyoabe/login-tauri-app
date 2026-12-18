@@ -1782,6 +1782,133 @@
         color: #facc15;
         border-bottom-color: #facc15;
       }
+
+      /* === WINDOW FRAME & TOGGLE SLIDE MODUL PIUTANG === */
+      .piutang-mac-window {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        background: #f8fafc;
+        color: #1e293b;
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+      .piutang-mac-window.is-dark {
+        background: rgba(15, 23, 42, 0.92);
+        color: #e2e8f0;
+        border-color: rgba(250, 204, 21, 0.25);
+      }
+      .piutang-titlebar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        background: linear-gradient(180deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.96));
+        color: #f8fafc;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .piutang-dots {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .piutang-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+      }
+      .piutang-dot.red { background: #ef4444; }
+      .piutang-dot.yellow { background: #facc15; }
+      .piutang-dot.green { background: #22c55e; }
+      .piutang-win-title {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        color: #e2e8f0;
+      }
+      .piutang-toggle-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #cbd5e1;
+      }
+      .piutang-switch {
+        position: relative;
+        width: 38px;
+        height: 20px;
+        display: inline-block;
+        cursor: pointer;
+      }
+      .piutang-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .piutang-slider {
+        position: absolute;
+        inset: 0;
+        background: #475569;
+        border-radius: 999px;
+        transition: background 0.2s ease;
+      }
+      .piutang-slider::before {
+        content: "";
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        left: 3px;
+        top: 3px;
+        background: #facc15;
+        border-radius: 50%;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .piutang-switch input:checked + .piutang-slider {
+        background: #0f172a;
+        border: 1px solid rgba(250, 204, 21, 0.6);
+      }
+      .piutang-switch input:checked + .piutang-slider::before {
+        transform: translateX(18px);
+      }
+      .piutang-body {
+        padding: 16px;
+      }
+      .piutang-mac-window.is-dark .piutang-title { color: #f8fafc; }
+      .piutang-mac-window.is-dark .piutang-card,
+      .piutang-mac-window.is-dark .piutang-kpi {
+        background: rgba(30, 41, 59, 0.72);
+        border-color: rgba(148, 163, 184, 0.25);
+      }
+      .piutang-mac-window.is-dark .piutang-form-panel {
+        background: rgba(30, 41, 59, 0.9);
+        border-color: rgba(96, 165, 250, 0.35);
+      }
+      .piutang-mac-window.is-dark .piutang-form-title { color: #93c5fd; }
+      .piutang-mac-window.is-dark .piutang-field label { color: #cbd5e1; }
+      .piutang-mac-window.is-dark .piutang-field input,
+      .piutang-mac-window.is-dark .piutang-field select {
+        background: rgba(15, 23, 42, 0.9);
+        border-color: rgba(148, 163, 184, 0.3);
+        color: #f8fafc;
+      }
+      .piutang-mac-window.is-dark .piutang-table th {
+        background: rgba(15, 23, 42, 0.85);
+        color: #f8fafc;
+        border-color: rgba(148, 163, 184, 0.25);
+      }
+      .piutang-mac-window.is-dark .piutang-table td {
+        color: #e2e8f0;
+        border-color: rgba(148, 163, 184, 0.16);
+      }
+      .piutang-mac-window.is-dark .piutang-tabs {
+        border-color: rgba(148, 163, 184, 0.25);
+      }
+      .piutang-mac-window.is-dark .piutang-tab { color: #94a3b8; }
+      .piutang-mac-window.is-dark .piutang-tab.is-active {
+        color: #facc15;
+        border-bottom-color: #facc15;
+      }
     </style>
   </head>
   <body>
@@ -3761,179 +3888,204 @@
       </div>
     </div>
 
+
+
 <script id="bbm-modul-piutang">
 (function () {
+  const THEME_KEY = "bbm-piutang-theme";
+
   function getPiutangMarkup() {
+    const isDark = localStorage.getItem(THEME_KEY) === "dark";
     return `
-      <div class="piutang-shell" id="piutangModuleRoot">
-        <div class="piutang-header">
-          <h2 class="piutang-title">Manajemen Piutang &amp; Tagihan</h2>
-          <div class="piutang-actions">
-            <button type="button" class="piutang-btn piutang-btn-green" id="ptgExportExcel">Export Excel</button>
-            <button type="button" class="piutang-btn piutang-btn-yellow" id="ptgBuatInvoice">Buat Invoice</button>
-            <button type="button" class="piutang-btn piutang-btn-blue" id="ptgTogglePayment">Catat Pembayaran</button>
+      <div class="piutang-mac-window ${isDark ? "is-dark" : ""}" id="piutangModuleRoot">
+        <div class="piutang-titlebar">
+          <div class="piutang-dots">
+            <span class="piutang-dot red"></span>
+            <span class="piutang-dot yellow"></span>
+            <span class="piutang-dot green"></span>
+          </div>
+          <div class="piutang-win-title">Piutang &mdash; PT Beton Budi Mulya</div>
+          <div class="piutang-toggle-wrap">
+            <span id="ptgThemeLabel">${isDark ? "Gelap" : "Putih"}</span>
+            <label class="piutang-switch" title="Ganti tema Gelap / Putih">
+              <input type="checkbox" id="ptgThemeToggle" ${isDark ? "checked" : ""}>
+              <span class="piutang-slider"></span>
+            </label>
           </div>
         </div>
 
-        <div class="piutang-card">
-          <div class="piutang-filter-grid">
-            <div class="piutang-field">
-              <label for="ptgSearch">Pencarian Kata Kunci</label>
-              <input id="ptgSearch" type="text" placeholder="Ketik kata pencarian...">
+        <div class="piutang-body">
+          <div class="piutang-shell">
+            <div class="piutang-header">
+              <h2 class="piutang-title">Manajemen Piutang &amp; Tagihan</h2>
+              <div class="piutang-actions">
+                <button type="button" class="piutang-btn piutang-btn-green" id="ptgExportExcel">Export Excel</button>
+                <button type="button" class="piutang-btn piutang-btn-yellow" id="ptgBuatInvoice">Buat Invoice</button>
+                <button type="button" class="piutang-btn piutang-btn-blue" id="ptgTogglePayment">Catat Pembayaran</button>
+              </div>
             </div>
-            <div class="piutang-field">
-              <label for="ptgDariTgl">Dari Tgl</label>
-              <input id="ptgDariTgl" type="date">
-            </div>
-            <div class="piutang-field">
-              <label for="ptgSampaiTgl">Sampai Tgl</label>
-              <input id="ptgSampaiTgl" type="date">
-            </div>
-            <div class="piutang-field">
-              <label for="ptgCabang">Cabang</label>
-              <select id="ptgCabang">
-                <option value="">- Semua Cabang -</option>
-              </select>
-            </div>
-            <div class="piutang-field">
-              <label for="ptgKategori">Kategori</label>
-              <select id="ptgKategori">
-                <option value="">- Semua Kategori -</option>
-              </select>
-            </div>
-            <div class="piutang-field">
-              <label for="ptgStatus">Status Invoice</label>
-              <select id="ptgStatus">
-                <option value="">Semua Status</option>
-                <option value="Belum Lunas">Belum Lunas</option>
-                <option value="Cicilan">Cicilan</option>
-                <option value="Lunas">Lunas</option>
-              </select>
-            </div>
-          </div>
-          <div class="piutang-filter-footer">
-            <button type="button" class="piutang-btn piutang-btn-outline" id="ptgResetFilter">&#8635; Reset Filter</button>
-          </div>
-        </div>
 
-        <div class="piutang-form-panel" id="ptgPaymentPanel">
-          <h3 class="piutang-form-title">Form Histori Pembayaran Piutang</h3>
-          <div class="piutang-form-grid">
-            <div class="piutang-field">
-              <label for="ptgPayInvoice">Pilih No Invoice / Tagihan</label>
-              <select id="ptgPayInvoice">
-                <option value="">-- Pilih No Invoice --</option>
-              </select>
+            <div class="piutang-card">
+              <div class="piutang-filter-grid">
+                <div class="piutang-field">
+                  <label for="ptgSearch">Pencarian Kata Kunci</label>
+                  <input id="ptgSearch" type="text" placeholder="Ketik kata pencarian...">
+                </div>
+                <div class="piutang-field">
+                  <label for="ptgDariTgl">Dari Tgl</label>
+                  <input id="ptgDariTgl" type="date">
+                </div>
+                <div class="piutang-field">
+                  <label for="ptgSampaiTgl">Sampai Tgl</label>
+                  <input id="ptgSampaiTgl" type="date">
+                </div>
+                <div class="piutang-field">
+                  <label for="ptgCabang">Cabang</label>
+                  <select id="ptgCabang">
+                    <option value="">- Semua Cabang -</option>
+                  </select>
+                </div>
+                <div class="piutang-field">
+                  <label for="ptgKategori">Kategori</label>
+                  <select id="ptgKategori">
+                    <option value="">- Semua Kategori -</option>
+                  </select>
+                </div>
+                <div class="piutang-field">
+                  <label for="ptgStatus">Status Invoice</label>
+                  <select id="ptgStatus">
+                    <option value="">Semua Status</option>
+                    <option value="Belum Lunas">Belum Lunas</option>
+                    <option value="Cicilan">Cicilan</option>
+                    <option value="Lunas">Lunas</option>
+                  </select>
+                </div>
+              </div>
+              <div class="piutang-filter-footer">
+                <button type="button" class="piutang-btn piutang-btn-outline" id="ptgResetFilter">&#8635; Reset Filter</button>
+              </div>
             </div>
-            <div class="piutang-field">
-              <label for="ptgPayDate">Tanggal Bayar</label>
-              <input id="ptgPayDate" type="date">
+
+            <div class="piutang-form-panel" id="ptgPaymentPanel">
+              <h3 class="piutang-form-title">Form Histori Pembayaran Piutang</h3>
+              <div class="piutang-form-grid">
+                <div class="piutang-field">
+                  <label for="ptgPayInvoice">Pilih No Invoice / Tagihan</label>
+                  <select id="ptgPayInvoice">
+                    <option value="">-- Pilih No Invoice --</option>
+                  </select>
+                </div>
+                <div class="piutang-field">
+                  <label for="ptgPayDate">Tanggal Bayar</label>
+                  <input id="ptgPayDate" type="date">
+                </div>
+                <div class="piutang-field">
+                  <label for="ptgPayAmount">Jumlah Bayar (IDR)</label>
+                  <input id="ptgPayAmount" type="number" min="0" value="0">
+                </div>
+                <div class="piutang-field">
+                  <label for="ptgPayMethod">Metode Bayar</label>
+                  <select id="ptgPayMethod">
+                    <option value="Transfer">Transfer</option>
+                    <option value="Tunai">Tunai</option>
+                    <option value="Cek / Giro">Cek / Giro</option>
+                  </select>
+                </div>
+                <div class="piutang-field">
+                  <label for="ptgPayStatus">Status</label>
+                  <select id="ptgPayStatus">
+                    <option value="Cicilan">Cicilan</option>
+                    <option value="Lunas">Lunas</option>
+                  </select>
+                </div>
+              </div>
+              <div class="piutang-field" style="margin-top:10px;">
+                <label for="ptgPayNote">Keterangan / Catatan Pembayaran</label>
+                <input id="ptgPayNote" type="text" placeholder="Contoh: Transfer via BCA / Cek No. 12345">
+              </div>
+              <div class="piutang-form-actions">
+                <button type="button" class="piutang-btn piutang-btn-outline" id="ptgCancelPayment">Batal</button>
+                <button type="button" class="piutang-btn piutang-btn-blue" id="ptgSavePayment">Simpan Pembayaran</button>
+              </div>
             </div>
-            <div class="piutang-field">
-              <label for="ptgPayAmount">Jumlah Bayar (IDR)</label>
-              <input id="ptgPayAmount" type="number" min="0" value="0">
+
+            <div class="piutang-kpi-grid">
+              <div class="piutang-kpi is-blue">
+                <div class="piutang-kpi-label">Total Belum Di-invoice</div>
+                <div class="piutang-kpi-value">IDR 0,00</div>
+              </div>
+              <div class="piutang-kpi is-yellow">
+                <div class="piutang-kpi-label">Total Piutang Berjalan (Belum Lunas)</div>
+                <div class="piutang-kpi-value">IDR 0,00</div>
+              </div>
+              <div class="piutang-kpi is-green">
+                <div class="piutang-kpi-label">Total Sudah Lunas</div>
+                <div class="piutang-kpi-value">IDR 0,00</div>
+              </div>
             </div>
-            <div class="piutang-field">
-              <label for="ptgPayMethod">Metode Bayar</label>
-              <select id="ptgPayMethod">
-                <option value="Transfer">Transfer</option>
-                <option value="Tunai">Tunai</option>
-                <option value="Cek / Giro">Cek / Giro</option>
-              </select>
+
+            <div class="piutang-card">
+              <div class="piutang-tabs" role="tablist">
+                <button type="button" class="piutang-tab is-active" data-tab="rekap">Rekapan per Konsumen</button>
+                <button type="button" class="piutang-tab" data-tab="tagihan">Status Tagihan &amp; Jatuh Tempo</button>
+                <button type="button" class="piutang-tab" data-tab="histori">Histori Pembayaran</button>
+              </div>
+
+              <div class="piutang-table-wrap" data-panel="rekap">
+                <table class="piutang-table">
+                  <thead>
+                    <tr>
+                      <th>Nama Konsumen</th>
+                      <th>Total Produksi</th>
+                      <th>Sudah Di-invoice</th>
+                      <th>Belum Di-invoice</th>
+                      <th>Sisa Piutang Aktif</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td colspan="5" class="piutang-empty">Belum ada data piutang. Siap dihubungkan ke data riil PT Beton Budi Mulya.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="piutang-table-wrap" data-panel="tagihan" style="display:none;">
+                <table class="piutang-table">
+                  <thead>
+                    <tr>
+                      <th>No Invoice</th>
+                      <th>Konsumen</th>
+                      <th>Tgl Invoice</th>
+                      <th>Jatuh Tempo</th>
+                      <th>Total Tagihan</th>
+                      <th>Sudah Dibayar</th>
+                      <th>Sisa</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td colspan="8" class="piutang-empty">Belum ada data status tagihan &amp; jatuh tempo.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="piutang-table-wrap" data-panel="histori" style="display:none;">
+                <table class="piutang-table">
+                  <thead>
+                    <tr>
+                      <th>Tanggal Bayar</th>
+                      <th>No Invoice</th>
+                      <th>Jumlah Bayar</th>
+                      <th>Metode</th>
+                      <th>Status</th>
+                      <th>Keterangan</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td colspan="6" class="piutang-empty">Belum ada histori pembayaran piutang.</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <div class="piutang-field">
-              <label for="ptgPayStatus">Status</label>
-              <select id="ptgPayStatus">
-                <option value="Cicilan">Cicilan</option>
-                <option value="Lunas">Lunas</option>
-              </select>
-            </div>
-          </div>
-          <div class="piutang-field" style="margin-top:10px;">
-            <label for="ptgPayNote">Keterangan / Catatan Pembayaran</label>
-            <input id="ptgPayNote" type="text" placeholder="Contoh: Transfer via BCA / Cek No. 12345">
-          </div>
-          <div class="piutang-form-actions">
-            <button type="button" class="piutang-btn piutang-btn-outline" id="ptgCancelPayment">Batal</button>
-            <button type="button" class="piutang-btn piutang-btn-blue" id="ptgSavePayment">Simpan Pembayaran</button>
-          </div>
-        </div>
-
-        <div class="piutang-kpi-grid">
-          <div class="piutang-kpi is-blue">
-            <div class="piutang-kpi-label">Total Belum Di-invoice</div>
-            <div class="piutang-kpi-value">IDR 0,00</div>
-          </div>
-          <div class="piutang-kpi is-yellow">
-            <div class="piutang-kpi-label">Total Piutang Berjalan (Belum Lunas)</div>
-            <div class="piutang-kpi-value">IDR 0,00</div>
-          </div>
-          <div class="piutang-kpi is-green">
-            <div class="piutang-kpi-label">Total Sudah Lunas</div>
-            <div class="piutang-kpi-value">IDR 0,00</div>
-          </div>
-        </div>
-
-        <div class="piutang-card">
-          <div class="piutang-tabs" role="tablist">
-            <button type="button" class="piutang-tab is-active" data-tab="rekap">Rekapan per Konsumen</button>
-            <button type="button" class="piutang-tab" data-tab="tagihan">Status Tagihan &amp; Jatuh Tempo</button>
-            <button type="button" class="piutang-tab" data-tab="histori">Histori Pembayaran</button>
-          </div>
-
-          <div class="piutang-table-wrap" data-panel="rekap">
-            <table class="piutang-table">
-              <thead>
-                <tr>
-                  <th>Nama Konsumen</th>
-                  <th>Total Produksi</th>
-                  <th>Sudah Di-invoice</th>
-                  <th>Belum Di-invoice</th>
-                  <th>Sisa Piutang Aktif</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td colspan="5" class="piutang-empty">Belum ada data piutang. Siap dihubungkan ke data riil PT Beton Budi Mulya.</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="piutang-table-wrap" data-panel="tagihan" style="display:none;">
-            <table class="piutang-table">
-              <thead>
-                <tr>
-                  <th>No Invoice</th>
-                  <th>Konsumen</th>
-                  <th>Tgl Invoice</th>
-                  <th>Jatuh Tempo</th>
-                  <th>Total Tagihan</th>
-                  <th>Sudah Dibayar</th>
-                  <th>Sisa</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td colspan="8" class="piutang-empty">Belum ada data status tagihan &amp; jatuh tempo.</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="piutang-table-wrap" data-panel="histori" style="display:none;">
-            <table class="piutang-table">
-              <thead>
-                <tr>
-                  <th>Tanggal Bayar</th>
-                  <th>No Invoice</th>
-                  <th>Jumlah Bayar</th>
-                  <th>Metode</th>
-                  <th>Status</th>
-                  <th>Keterangan</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td colspan="6" class="piutang-empty">Belum ada histori pembayaran piutang.</td></tr>
-              </tbody>
-            </table>
           </div>
         </div>
       </div>
@@ -3941,6 +4093,18 @@
   }
 
   function bindPiutangEvents(root) {
+    const win = root.querySelector("#piutangModuleRoot");
+    const themeToggle = root.querySelector("#ptgThemeToggle");
+    const themeLabel = root.querySelector("#ptgThemeLabel");
+    if (themeToggle && win && themeLabel) {
+      themeToggle.addEventListener("change", function () {
+        const dark = themeToggle.checked;
+        win.classList.toggle("is-dark", dark);
+        themeLabel.textContent = dark ? "Gelap" : "Putih";
+        localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+      });
+    }
+
     const toggleBtn = root.querySelector("#ptgTogglePayment");
     const cancelBtn = root.querySelector("#ptgCancelPayment");
     const panel = root.querySelector("#ptgPaymentPanel");
@@ -3978,17 +4142,18 @@
     });
   }
 
-  function injectPiutangIfVisible() {
+  function injectPiutangIfActive() {
     if (document.getElementById("piutangModuleRoot")) return;
 
-    // Cari jendela modul Piutang yang sedang aktif (memuat teks placeholder default)
-    const candidates = Array.from(document.querySelectorAll("div, section, main"));
-    for (const el of candidates) {
+    // Pastikan kita HANYA menyuntik ke elemen yang berisi placeholder khusus Piutang
+    const nodes = Array.from(document.querySelectorAll("div, section"));
+    for (const el of nodes) {
+      const txt = el.textContent || "";
       if (
-        el.textContent &&
-        el.textContent.includes("Modul Piutang siap dihubungkan ke data PT Beton Budi Mulya.") &&
-        el.textContent.includes("Sampel UI Aktif") &&
-        el.querySelectorAll("div").length < 18
+        txt.includes("Modul Piutang siap dihubungkan ke data PT Beton Budi Mulya.") &&
+        txt.includes("Sampel UI Aktif") &&
+        !txt.includes("Modul Produksi siap dihubungkan") &&
+        el.children.length <= 4
       ) {
         el.innerHTML = getPiutangMarkup();
         bindPiutangEvents(el);
@@ -3997,14 +4162,13 @@
     }
   }
 
-  const observer = new MutationObserver(injectPiutangIfVisible);
+  const observer = new MutationObserver(injectPiutangIfActive);
   observer.observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener("load", injectPiutangIfVisible);
+  window.addEventListener("load", injectPiutangIfActive);
   document.addEventListener("click", function () {
-    setTimeout(injectPiutangIfVisible, 120);
+    setTimeout(injectPiutangIfActive, 100);
   });
 })();
 </script>
-
 </body>
 </html>
