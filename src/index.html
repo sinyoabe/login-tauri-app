@@ -2748,6 +2748,19 @@
         overflow-y: auto !important;
         flex: 1 !important;
       }
+    
+      /* === FIX OVERRIDE POSISI & TINGGI .bbm-arc-drawer (TIDAK MENUTUPI HEADER) === */
+      .bbm-arc-backdrop {
+        top: 127px !important;
+        height: calc(100vh - 168px) !important;
+        bottom: auto !important;
+      }
+      .bbm-arc-drawer {
+        top: 127px !important;
+        height: calc(100vh - 168px) !important;
+        bottom: auto !important;
+        border-radius: 280px 0 0 280px !important;
+      }
     </style>
   </head>
   <body>
