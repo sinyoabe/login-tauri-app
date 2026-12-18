@@ -2742,6 +2742,16 @@
         color: #ffffff !important;
         border-bottom-color: rgba(255, 255, 255, 0.35) !important;
       }
+    
+      /* === CEGAH LAYAR PRODUKSI GESER KE KANAN SAAT DRAWER DIBUKA === */
+      #invoice-genie-window .genie-body,
+      #invoice-genie-window .win-body,
+      .window-body {
+        overflow-x: hidden !important;
+      }
+      .bbm-arc-drawer:not(.is-open) {
+        pointer-events: none !important;
+      }
     </style>
   </head>
   <body>
@@ -5891,7 +5901,7 @@
 
 function openArcDrawer(title, formEl) {
     if (!formEl) return;
-    if (activeFormEl === formEl) { formEl.style.display = "block"; drawer.style.display = "flex"; backdrop.classList.add("is-open"); drawer.classList.add("is-open"); return; }
+    if (activeFormEl === formEl) { formEl.style.display = "block"; drawer.style.display = "flex"; backdrop.classList.add("is-open"); drawer.classList.add("is-open"); if (drawer.parentNode && typeof drawer.parentNode.scrollLeft === "number") drawer.parentNode.scrollLeft = 0; return; }
   if (activeFormEl && activeFormEl !== formEl) closeArcDrawer();
 
     activeFormEl = formEl;
@@ -5906,10 +5916,10 @@ function openArcDrawer(title, formEl) {
 
     titleEl.textContent = title;
     bodyEl.innerHTML = "";
-    formEl.style.display = "block"; drawer.style.display = "flex"; backdrop.classList.add("is-open"); drawer.classList.add("is-open");
+    formEl.style.display = "block"; drawer.style.display = "flex"; backdrop.classList.add("is-open"); drawer.classList.add("is-open"); if (drawer.parentNode && typeof drawer.parentNode.scrollLeft === "number") drawer.parentNode.scrollLeft = 0;
     bodyEl.appendChild(formEl);
   backdrop.classList.add("is-open");
-  drawer.classList.add("is-open");
+  drawer.classList.add("is-open"); if (drawer.parentNode && typeof drawer.parentNode.scrollLeft === "number") drawer.parentNode.scrollLeft = 0;
 
     // Paksa semua baris grid/flex di dalam drawer jadi 2 kolom rapi (terutama form Produksi)
     formEl.querySelectorAll("div").forEach((el) => {
