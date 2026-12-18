@@ -1774,6 +1774,44 @@
       .ops-wrap.ops-is-light .ops-outline { background: #f8fafc !important; color: #334155 !important; border-color: #cbd5e1 !important; }
       .ops-wrap.ops-is-light .ops-table th { background: #f1f5f9 !important; color: #334155 !important; border-color: #cbd5e1 !important; }
       .ops-wrap.ops-is-light .ops-table td { color: #334155 !important; border-color: #e2e8f0 !important; }
+
+      /* === MODUL HUTANG EKSTERNAL (PT BBM) === */
+      .htg-wrap { display: flex; flex-direction: column; gap: 14px; font-family: inherit; }
+      .htg-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+      .htg-title { margin: 0; font-size: 18px; font-weight: 700; color: #f8fafc; }
+      .htg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      .htg-btn { border: none; border-radius: 7px; padding: 7px 13px; font-size: 12px; font-weight: 600; cursor: pointer; transition: opacity .15s, transform .15s; }
+      .htg-btn:hover { opacity: .9; transform: translateY(-1px); }
+      .htg-yellow { background: #facc15; color: #1e293b; }
+      .htg-green { background: #16a34a; color: #fff; }
+      .htg-blue { background: #1e40af; color: #fff; }
+      .htg-outline { background: rgba(255,255,255,.08); color: #e2e8f0; border: 1px solid rgba(148,163,184,.35); }
+      .htg-card { background: rgba(15,23,42,.55); border: 1px solid rgba(148,163,184,.25); border-radius: 10px; padding: 14px; }
+      .htg-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
+      .htg-field label { display: block; font-size: 11px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
+      .htg-field input, .htg-field select { width: 100%; box-sizing: border-box; padding: 7px 9px; font-size: 12px; border: 1px solid rgba(148,163,184,.35); border-radius: 6px; background: rgba(15,23,42,.85); color: #f8fafc; outline: none; }
+      .htg-field input:focus, .htg-field select:focus { border-color: #facc15; }
+      .htg-filter-foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+      .htg-form-panel { display: none; background: rgba(30,41,59,.85); border: 1px solid rgba(96,165,250,.4); border-radius: 10px; padding: 14px; }
+      .htg-form-panel.is-open { display: block; }
+      .htg-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 10px; }
+      .htg-form-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+      .htg-table-wrap { width: 100%; overflow-x: auto; }
+      .htg-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 980px; }
+      .htg-table th { background: rgba(30,41,59,.9); color: #f8fafc; font-weight: 700; text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(148,163,184,.25); white-space: nowrap; }
+      .htg-table td { padding: 10px 12px; border-bottom: 1px solid rgba(148,163,184,.16); color: #e2e8f0; }
+      .htg-empty { text-align: center !important; padding: 26px 12px !important; color: #94a3b8 !important; font-style: italic; }
+
+      /* === TEMA PUTIH HUTANG EKSTERNAL (SINKRON DENGAN #genie-theme-toggle) === */
+      .htg-wrap.htg-is-light .htg-title { color: #f8fafc !important; }
+      .htg-wrap.htg-is-light .htg-card { background: #ffffff !important; border-color: #e2e8f0 !important; }
+      .htg-wrap.htg-is-light .htg-form-panel { background: #f8fafc !important; border-color: #bfdbfe !important; }
+      .htg-wrap.htg-is-light .htg-field label { color: #475569 !important; }
+      .htg-wrap.htg-is-light .htg-field input,
+      .htg-wrap.htg-is-light .htg-field select { background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+      .htg-wrap.htg-is-light .htg-outline { background: #f8fafc !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+      .htg-wrap.htg-is-light .htg-table th { background: #f1f5f9 !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+      .htg-wrap.htg-is-light .htg-table td { color: #334155 !important; border-color: #e2e8f0 !important; }
     </style>
   </head>
   <body>
@@ -3617,6 +3655,190 @@
     return;
   }
 
+  if (modName === "Hutang Eksternal") {
+    body.innerHTML = `
+      <div class="htg-wrap">
+        <div class="htg-head">
+          <h2 class="htg-title">Hutang &amp; Kewajiban</h2>
+          <div class="htg-actions">
+            <button type="button" class="htg-btn htg-yellow" id="htgExportLkp">Export Laporan Lkp</button>
+            <button type="button" class="htg-btn htg-green" id="htgExportExcel">Excel</button>
+            <button type="button" class="htg-btn htg-blue" id="htgToggleForm">+ Input Hutang</button>
+          </div>
+        </div>
+
+        <div class="htg-card">
+          <div class="htg-filter-grid">
+            <div class="htg-field">
+              <label for="htgSearch">Pencarian Kata Kunci</label>
+              <input id="htgSearch" type="text" placeholder="Ketik kata pencarian...">
+            </div>
+            <div class="htg-field">
+              <label for="htgDariTgl">Dari Tgl</label>
+              <input id="htgDariTgl" type="date">
+            </div>
+            <div class="htg-field">
+              <label for="htgSampaiTgl">Sampai Tgl</label>
+              <input id="htgSampaiTgl" type="date">
+            </div>
+          </div>
+          <div class="htg-filter-foot">
+            <button type="button" class="htg-btn htg-outline" id="htgResetFilter">&#8635; Reset Filter</button>
+          </div>
+        </div>
+
+        <div class="htg-form-panel" id="htgFormPanel">
+          <div class="htg-form-grid">
+            <div class="htg-field">
+              <label for="htgTgl">Tgl Pengajuan</label>
+              <input id="htgTgl" type="date">
+            </div>
+            <div class="htg-field">
+              <label for="htgBpg">Nomor BPG</label>
+              <input id="htgBpg" type="text" placeholder="Nomor BPG">
+            </div>
+            <div class="htg-field">
+              <label for="htgKategori">Kategori Hutang</label>
+              <select id="htgKategori">
+                <option value="Hutang Supplier">Hutang Supplier</option>
+                <option value="Hutang Operasional">Hutang Operasional</option>
+                <option value="Hutang Bank / Leasing">Hutang Bank / Leasing</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="htg-field">
+              <label for="htgKatProduksi">Kategori Produksi</label>
+              <select id="htgKatProduksi">
+                <option value="">-- Pilih Kategori --</option>
+                <option value="Sewa Alat">Sewa Alat</option>
+                <option value="Ready Mix">Ready Mix</option>
+                <option value="Precast">Precast</option>
+                <option value="Operasional">Operasional</option>
+              </select>
+            </div>
+            <div class="htg-field">
+              <label for="htgCabang">Cabang Terkait</label>
+              <select id="htgCabang">
+                <option value="">-- Pilih Cabang --</option>
+                <option value="Bojonegoro">Bojonegoro</option>
+                <option value="Surabaya">Surabaya</option>
+                <option value="Pusat">Pusat</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="htg-form-grid">
+            <div class="htg-field">
+              <label for="htgSuplier">Suplier / Kepada</label>
+              <input id="htgSuplier" type="text" placeholder="Nama suplier / pihak terkait">
+            </div>
+            <div class="htg-field">
+              <label for="htgUraian">Uraian Barang / Hutang</label>
+              <input id="htgUraian" type="text" placeholder="Uraian barang atau hutang">
+            </div>
+            <div class="htg-field">
+              <label for="htgRekening">No. Rekening Suplier</label>
+              <input id="htgRekening" type="text" placeholder="BCA 1234567 a/n ...">
+            </div>
+          </div>
+
+          <div class="htg-form-grid">
+            <div class="htg-field">
+              <label for="htgNominal">Jumlah Hutang (Rp)</label>
+              <input id="htgNominal" type="number" min="0" value="0">
+            </div>
+            <div class="htg-field">
+              <label for="htgJatuhTempo">Jatuh Tempo</label>
+              <input id="htgJatuhTempo" type="date">
+            </div>
+            <div class="htg-field">
+              <label for="htgTglBayar">Tgl Pembayaran</label>
+              <input id="htgTglBayar" type="date">
+            </div>
+            <div class="htg-field">
+              <label for="htgDibayar">Jumlah Dibayar (Rp)</label>
+              <input id="htgDibayar" type="number" min="0" value="0">
+            </div>
+          </div>
+
+          <div class="htg-form-grid" style="grid-template-columns: 1fr 2fr;">
+            <div class="htg-field">
+              <label for="htgStatus">Status</label>
+              <select id="htgStatus">
+                <option value="Belum Lunas">Belum Lunas</option>
+                <option value="Cicilan">Cicilan</option>
+                <option value="Lunas">Lunas</option>
+              </select>
+            </div>
+            <div class="htg-field">
+              <label for="htgKet">Keterangan Lain</label>
+              <input id="htgKet" type="text" placeholder="Catatan tambahan...">
+            </div>
+          </div>
+
+          <div class="htg-form-actions">
+            <button type="button" class="htg-btn htg-outline" id="htgCancelForm">Batal</button>
+            <button type="button" class="htg-btn htg-blue" id="htgSaveBtn">Simpan</button>
+          </div>
+        </div>
+
+        <div class="htg-card">
+          <div class="htg-table-wrap">
+            <table class="htg-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Nomor BPG</th>
+                  <th>Jatuh Tempo</th>
+                  <th>Suplier</th>
+                  <th>Bank</th>
+                  <th>Kategori</th>
+                  <th>Kat. Produksi</th>
+                  <th>Cabang</th>
+                  <th>Uraian</th>
+                  <th>No. Rekening</th>
+                  <th>Nominal Hutang</th>
+                  <th>Sisa Hutang</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="htgTableBody">
+                <tr><td colspan="14" class="htg-empty">Belum ada data hutang eksternal. Siap dihubungkan ke data riil PT Beton Budi Mulya.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const formPanel = body.querySelector("#htgFormPanel");
+    const btnToggle = body.querySelector("#htgToggleForm");
+    const btnCancel = body.querySelector("#htgCancelForm");
+    const btnReset = body.querySelector("#htgResetFilter");
+    const btnExport = body.querySelector("#htgExportExcel");
+
+    if (btnToggle && formPanel) btnToggle.addEventListener("click", () => formPanel.classList.toggle("is-open"));
+    if (btnCancel && formPanel) btnCancel.addEventListener("click", () => formPanel.classList.remove("is-open"));
+    if (btnReset) {
+      btnReset.addEventListener("click", () => {
+        body.querySelectorAll(".htg-filter-grid input").forEach((el) => { el.value = ""; });
+      });
+    }
+    if (btnExport) {
+      btnExport.addEventListener("click", () => {
+        const csv = "Tanggal,Nomor BPG,Jatuh Tempo,Suplier,Bank,Kategori,Kat. Produksi,Cabang,Uraian,No. Rekening,Nominal Hutang,Sisa Hutang,Status\n";
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "hutang_eksternal_bbm.csv";
+        a.click();
+      });
+    }
+
+    return;
+  }
+
   // Tampilan default untuk modul lain yang belum diisi
         body.innerHTML = `
           <p style="margin: 0; font-size: 0.85rem; color: #cbd5e1;">
@@ -4344,7 +4566,8 @@
     const invWrap = document.querySelector(".inv-wrap");
     const ptgWrap = document.querySelector(".ptg-wrap");
     const opsWrap = document.querySelector(".ops-wrap");
-    if (!invWrap && !ptgWrap && !opsWrap) return;
+    const htgWrap = document.querySelector(".htg-wrap");
+    if (!invWrap && !ptgWrap && !opsWrap && !htgWrap) return;
     const toggle = document.getElementById("genie-theme-toggle");
     const label = document.getElementById("genie-theme-label");
     const saved = localStorage.getItem("bbm-panel-theme");
@@ -4354,6 +4577,7 @@
     if (invWrap) invWrap.classList.toggle("inv-is-light", !!isLight);
     if (ptgWrap) ptgWrap.classList.toggle("ptg-is-light", !!isLight);
     if (opsWrap) opsWrap.classList.toggle("ops-is-light", !!isLight);
+    if (htgWrap) htgWrap.classList.toggle("htg-is-light", !!isLight);
   }
 
   document.addEventListener("change", function (e) {
