@@ -1538,6 +1538,250 @@
       .dock-item:not(.is-drag-placeholder).is-hovered .dock-icon-box {
         animation: dockIconFloat 1.15s ease-in-out infinite;
       }
+
+      /* === MODUL PIUTANG & TAGIHAN (PT BBM) === */
+      .piutang-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        color: #1e293b;
+        font-family: inherit;
+      }
+      .piutang-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .piutang-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+      }
+      .piutang-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .piutang-btn {
+        border: none;
+        border-radius: 7px;
+        padding: 7px 13px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.15s ease, transform 0.15s ease;
+      }
+      .piutang-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+      .piutang-btn-green { background: #16a34a; color: #fff; }
+      .piutang-btn-yellow { background: #facc15; color: #1e293b; }
+      .piutang-btn-blue { background: #1e40af; color: #fff; }
+      .piutang-btn-outline {
+        background: #f8fafc;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+      }
+
+      .piutang-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .piutang-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+        align-items: end;
+      }
+      .piutang-field label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 4px;
+      }
+      .piutang-field input,
+      .piutang-field select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 7px 9px;
+        font-size: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #fff;
+        color: #0f172a;
+        outline: none;
+      }
+      .piutang-field input:focus,
+      .piutang-field select:focus {
+        border-color: #2563eb;
+      }
+      .piutang-filter-footer {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 10px;
+      }
+
+      .piutang-form-panel {
+        display: none;
+        background: #f8fafc;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .piutang-form-panel.is-open { display: block; }
+      .piutang-form-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1e3a8a;
+        margin: 0 0 10px 0;
+      }
+      .piutang-form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 10px;
+      }
+      .piutang-form-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 12px;
+      }
+
+      .piutang-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+      }
+      .piutang-kpi {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 14px 16px;
+        border-left: 4px solid #cbd5e1;
+      }
+      .piutang-kpi.is-blue { border-left-color: #2563eb; }
+      .piutang-kpi.is-yellow { border-left-color: #eab308; }
+      .piutang-kpi.is-green { border-left-color: #16a34a; }
+      .piutang-kpi-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 4px;
+      }
+      .piutang-kpi-value {
+        font-size: 20px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+      .piutang-kpi.is-blue .piutang-kpi-value { color: #1d4ed8; }
+      .piutang-kpi.is-yellow .piutang-kpi-value { color: #ca8a04; }
+      .piutang-kpi.is-green .piutang-kpi-value { color: #15803d; }
+
+      .piutang-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 12px;
+      }
+      .piutang-tab {
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        padding: 8px 2px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        cursor: pointer;
+      }
+      .piutang-tab.is-active {
+        color: #1d4ed8;
+        border-bottom-color: #1d4ed8;
+      }
+      .piutang-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+      }
+      .piutang-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        min-width: 680px;
+      }
+      .piutang-table th {
+        background: #f1f5f9;
+        color: #334155;
+        font-weight: 700;
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid #cbd5e1;
+        white-space: nowrap;
+      }
+      .piutang-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #334155;
+      }
+      .piutang-empty {
+        text-align: center !important;
+        padding: 28px 14px !important;
+        color: #64748b !important;
+        font-style: italic;
+      }
+
+      /* Adaptasi Mode Gelap */
+      [data-theme="dark"] .piutang-shell,
+      .theme-dark .piutang-shell { color: #e2e8f0; }
+      [data-theme="dark"] .piutang-title,
+      .theme-dark .piutang-title { color: #f8fafc; }
+      [data-theme="dark"] .piutang-card,
+      [data-theme="dark"] .piutang-kpi,
+      .theme-dark .piutang-card,
+      .theme-dark .piutang-kpi {
+        background: rgba(15, 23, 42, 0.72);
+        border-color: rgba(148, 163, 184, 0.25);
+      }
+      [data-theme="dark"] .piutang-form-panel,
+      .theme-dark .piutang-form-panel {
+        background: rgba(30, 41, 59, 0.85);
+        border-color: rgba(96, 165, 250, 0.35);
+      }
+      [data-theme="dark"] .piutang-form-title,
+      .theme-dark .piutang-form-title { color: #93c5fd; }
+      [data-theme="dark"] .piutang-field label,
+      .theme-dark .piutang-field label { color: #cbd5e1; }
+      [data-theme="dark"] .piutang-field input,
+      [data-theme="dark"] .piutang-field select,
+      .theme-dark .piutang-field input,
+      .theme-dark .piutang-field select {
+        background: rgba(15, 23, 42, 0.9);
+        border-color: rgba(148, 163, 184, 0.3);
+        color: #f8fafc;
+      }
+      [data-theme="dark"] .piutang-table th,
+      .theme-dark .piutang-table th {
+        background: rgba(30, 41, 59, 0.9);
+        color: #f8fafc;
+        border-color: rgba(148, 163, 184, 0.25);
+      }
+      [data-theme="dark"] .piutang-table td,
+      .theme-dark .piutang-table td {
+        color: #e2e8f0;
+        border-color: rgba(148, 163, 184, 0.16);
+      }
+      [data-theme="dark"] .piutang-tabs,
+      .theme-dark .piutang-tabs { border-color: rgba(148, 163, 184, 0.25); }
+      [data-theme="dark"] .piutang-tab,
+      .theme-dark .piutang-tab { color: #94a3b8; }
+      [data-theme="dark"] .piutang-tab.is-active,
+      .theme-dark .piutang-tab.is-active {
+        color: #facc15;
+        border-bottom-color: #facc15;
+      }
     </style>
   </head>
   <body>
@@ -3516,5 +3760,251 @@
         </nav>
       </div>
     </div>
+
+<script id="bbm-modul-piutang">
+(function () {
+  function getPiutangMarkup() {
+    return `
+      <div class="piutang-shell" id="piutangModuleRoot">
+        <div class="piutang-header">
+          <h2 class="piutang-title">Manajemen Piutang &amp; Tagihan</h2>
+          <div class="piutang-actions">
+            <button type="button" class="piutang-btn piutang-btn-green" id="ptgExportExcel">Export Excel</button>
+            <button type="button" class="piutang-btn piutang-btn-yellow" id="ptgBuatInvoice">Buat Invoice</button>
+            <button type="button" class="piutang-btn piutang-btn-blue" id="ptgTogglePayment">Catat Pembayaran</button>
+          </div>
+        </div>
+
+        <div class="piutang-card">
+          <div class="piutang-filter-grid">
+            <div class="piutang-field">
+              <label for="ptgSearch">Pencarian Kata Kunci</label>
+              <input id="ptgSearch" type="text" placeholder="Ketik kata pencarian...">
+            </div>
+            <div class="piutang-field">
+              <label for="ptgDariTgl">Dari Tgl</label>
+              <input id="ptgDariTgl" type="date">
+            </div>
+            <div class="piutang-field">
+              <label for="ptgSampaiTgl">Sampai Tgl</label>
+              <input id="ptgSampaiTgl" type="date">
+            </div>
+            <div class="piutang-field">
+              <label for="ptgCabang">Cabang</label>
+              <select id="ptgCabang">
+                <option value="">- Semua Cabang -</option>
+              </select>
+            </div>
+            <div class="piutang-field">
+              <label for="ptgKategori">Kategori</label>
+              <select id="ptgKategori">
+                <option value="">- Semua Kategori -</option>
+              </select>
+            </div>
+            <div class="piutang-field">
+              <label for="ptgStatus">Status Invoice</label>
+              <select id="ptgStatus">
+                <option value="">Semua Status</option>
+                <option value="Belum Lunas">Belum Lunas</option>
+                <option value="Cicilan">Cicilan</option>
+                <option value="Lunas">Lunas</option>
+              </select>
+            </div>
+          </div>
+          <div class="piutang-filter-footer">
+            <button type="button" class="piutang-btn piutang-btn-outline" id="ptgResetFilter">&#8635; Reset Filter</button>
+          </div>
+        </div>
+
+        <div class="piutang-form-panel" id="ptgPaymentPanel">
+          <h3 class="piutang-form-title">Form Histori Pembayaran Piutang</h3>
+          <div class="piutang-form-grid">
+            <div class="piutang-field">
+              <label for="ptgPayInvoice">Pilih No Invoice / Tagihan</label>
+              <select id="ptgPayInvoice">
+                <option value="">-- Pilih No Invoice --</option>
+              </select>
+            </div>
+            <div class="piutang-field">
+              <label for="ptgPayDate">Tanggal Bayar</label>
+              <input id="ptgPayDate" type="date">
+            </div>
+            <div class="piutang-field">
+              <label for="ptgPayAmount">Jumlah Bayar (IDR)</label>
+              <input id="ptgPayAmount" type="number" min="0" value="0">
+            </div>
+            <div class="piutang-field">
+              <label for="ptgPayMethod">Metode Bayar</label>
+              <select id="ptgPayMethod">
+                <option value="Transfer">Transfer</option>
+                <option value="Tunai">Tunai</option>
+                <option value="Cek / Giro">Cek / Giro</option>
+              </select>
+            </div>
+            <div class="piutang-field">
+              <label for="ptgPayStatus">Status</label>
+              <select id="ptgPayStatus">
+                <option value="Cicilan">Cicilan</option>
+                <option value="Lunas">Lunas</option>
+              </select>
+            </div>
+          </div>
+          <div class="piutang-field" style="margin-top:10px;">
+            <label for="ptgPayNote">Keterangan / Catatan Pembayaran</label>
+            <input id="ptgPayNote" type="text" placeholder="Contoh: Transfer via BCA / Cek No. 12345">
+          </div>
+          <div class="piutang-form-actions">
+            <button type="button" class="piutang-btn piutang-btn-outline" id="ptgCancelPayment">Batal</button>
+            <button type="button" class="piutang-btn piutang-btn-blue" id="ptgSavePayment">Simpan Pembayaran</button>
+          </div>
+        </div>
+
+        <div class="piutang-kpi-grid">
+          <div class="piutang-kpi is-blue">
+            <div class="piutang-kpi-label">Total Belum Di-invoice</div>
+            <div class="piutang-kpi-value">IDR 0,00</div>
+          </div>
+          <div class="piutang-kpi is-yellow">
+            <div class="piutang-kpi-label">Total Piutang Berjalan (Belum Lunas)</div>
+            <div class="piutang-kpi-value">IDR 0,00</div>
+          </div>
+          <div class="piutang-kpi is-green">
+            <div class="piutang-kpi-label">Total Sudah Lunas</div>
+            <div class="piutang-kpi-value">IDR 0,00</div>
+          </div>
+        </div>
+
+        <div class="piutang-card">
+          <div class="piutang-tabs" role="tablist">
+            <button type="button" class="piutang-tab is-active" data-tab="rekap">Rekapan per Konsumen</button>
+            <button type="button" class="piutang-tab" data-tab="tagihan">Status Tagihan &amp; Jatuh Tempo</button>
+            <button type="button" class="piutang-tab" data-tab="histori">Histori Pembayaran</button>
+          </div>
+
+          <div class="piutang-table-wrap" data-panel="rekap">
+            <table class="piutang-table">
+              <thead>
+                <tr>
+                  <th>Nama Konsumen</th>
+                  <th>Total Produksi</th>
+                  <th>Sudah Di-invoice</th>
+                  <th>Belum Di-invoice</th>
+                  <th>Sisa Piutang Aktif</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="5" class="piutang-empty">Belum ada data piutang. Siap dihubungkan ke data riil PT Beton Budi Mulya.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="piutang-table-wrap" data-panel="tagihan" style="display:none;">
+            <table class="piutang-table">
+              <thead>
+                <tr>
+                  <th>No Invoice</th>
+                  <th>Konsumen</th>
+                  <th>Tgl Invoice</th>
+                  <th>Jatuh Tempo</th>
+                  <th>Total Tagihan</th>
+                  <th>Sudah Dibayar</th>
+                  <th>Sisa</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="8" class="piutang-empty">Belum ada data status tagihan &amp; jatuh tempo.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="piutang-table-wrap" data-panel="histori" style="display:none;">
+            <table class="piutang-table">
+              <thead>
+                <tr>
+                  <th>Tanggal Bayar</th>
+                  <th>No Invoice</th>
+                  <th>Jumlah Bayar</th>
+                  <th>Metode</th>
+                  <th>Status</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="6" class="piutang-empty">Belum ada histori pembayaran piutang.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindPiutangEvents(root) {
+    const toggleBtn = root.querySelector("#ptgTogglePayment");
+    const cancelBtn = root.querySelector("#ptgCancelPayment");
+    const panel = root.querySelector("#ptgPaymentPanel");
+    const resetBtn = root.querySelector("#ptgResetFilter");
+
+    if (toggleBtn && panel) {
+      toggleBtn.addEventListener("click", function () {
+        panel.classList.toggle("is-open");
+      });
+    }
+    if (cancelBtn && panel) {
+      cancelBtn.addEventListener("click", function () {
+        panel.classList.remove("is-open");
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        root.querySelectorAll(".piutang-filter-grid input, .piutang-filter-grid select").forEach((el) => {
+          el.value = "";
+        });
+      });
+    }
+
+    const tabs = root.querySelectorAll(".piutang-tab");
+    const panels = root.querySelectorAll("[data-panel]");
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", function () {
+        const target = tab.dataset.tab;
+        tabs.forEach((t) => t.classList.remove("is-active"));
+        tab.classList.add("is-active");
+        panels.forEach((p) => {
+          p.style.display = p.dataset.panel === target ? "block" : "none";
+        });
+      });
+    });
+  }
+
+  function injectPiutangIfVisible() {
+    if (document.getElementById("piutangModuleRoot")) return;
+
+    // Cari jendela modul Piutang yang sedang aktif (memuat teks placeholder default)
+    const candidates = Array.from(document.querySelectorAll("div, section, main"));
+    for (const el of candidates) {
+      if (
+        el.textContent &&
+        el.textContent.includes("Modul Piutang siap dihubungkan ke data PT Beton Budi Mulya.") &&
+        el.textContent.includes("Sampel UI Aktif") &&
+        el.querySelectorAll("div").length < 18
+      ) {
+        el.innerHTML = getPiutangMarkup();
+        bindPiutangEvents(el);
+        break;
+      }
+    }
+  }
+
+  const observer = new MutationObserver(injectPiutangIfVisible);
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("load", injectPiutangIfVisible);
+  document.addEventListener("click", function () {
+    setTimeout(injectPiutangIfVisible, 120);
+  });
+})();
+</script>
+
 </body>
 </html>
