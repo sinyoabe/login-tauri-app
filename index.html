@@ -5773,6 +5773,19 @@
       }
     });
 
+
+    // === KUNCI TINGGI & POSISI ATAS-BAWAH SAMA PERSIS DENGAN JENDELA MODUL (SEPERTI PIUTANG) ===
+    const winEl = document.querySelector(".genie-window, #genie-window, [class*='window']") || document.body;
+    const rect = winEl.getBoundingClientRect();
+    if (rect.height > 200) {
+      drawer.style.setProperty("top", (rect.top + 8) + "px", "important");
+      drawer.style.setProperty("height", (rect.height - 16) + "px", "important");
+      drawer.style.setProperty("bottom", "auto", "important");
+    } else {
+      drawer.style.setProperty("top", "17.5vh", "important");
+      drawer.style.setProperty("height", "77vh", "important");
+      drawer.style.setProperty("bottom", "auto", "important");
+    }
     drawer.classList.add("is-open");
     backdrop.classList.add("is-open");
 
