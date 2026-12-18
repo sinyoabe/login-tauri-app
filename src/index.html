@@ -2521,6 +2521,23 @@
       .bbm-arc-body [style*="grid-template-columns"] {
         gap: 10px !important;
       }
+    
+      /* === OVERRIDE FINAL: MEMANJANG KE SAMPING (4 KOLOM) TANPA SCROLL BAWAH === */
+      .bbm-arc-drawer {
+        width: auto !important;
+        min-width: 540px !important;
+        max-width: 92vw !important;
+        top: 3vh !important;
+        bottom: 3vh !important;
+        border-radius: 260px 0 0 260px !important;
+      }
+      .bbm-arc-body {
+        padding: 12px 28px 18px 140px !important;
+        overflow-y: auto !important;
+      }
+      .bbm-arc-body [style*="grid-template-columns"] {
+        gap: 8px 12px !important;
+      }
     </style>
   </head>
   <body>
@@ -5695,7 +5712,7 @@
         const kids = Array.from(el.children).filter((c) => c.offsetParent !== null || c.tagName === "DIV");
         if (kids.length >= 3 && el.querySelectorAll("input, select, textarea").length >= 3) {
           el.style.setProperty("display", "grid", "important");
-          el.style.setProperty("grid-template-columns", "repeat(2, minmax(0, 1fr))", "important");
+          el.style.setProperty("grid-template-columns", "repeat(4, minmax(135px, 1fr))", "important");
           el.style.setProperty("gap", "8px", "important");
         }
       }
