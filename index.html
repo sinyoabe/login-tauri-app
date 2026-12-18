@@ -4932,5 +4932,22 @@
   setInterval(syncInvoiceTheme, 250);
 })();
 </script>
+
+<script id="bbm-logout-auto-refresh">
+(function () {
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest("button, a, [role='button']");
+    if (!btn) return;
+    const txt = (btn.textContent || "").trim().toLowerCase();
+    const id = (btn.id || "").toLowerCase();
+    if (txt === "logout" || id.includes("logout")) {
+      // Beri jeda sangat singkat agar handler logout bawaan (hapus sesi/localStorage) selesai dulu
+      setTimeout(function () {
+        window.location.reload();
+      }, 150);
+    }
+  });
+})();
+</script>
 </body>
 </html>
