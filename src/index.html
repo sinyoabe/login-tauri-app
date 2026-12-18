@@ -2277,6 +2277,33 @@
         background: rgba(255, 255, 255, 0.35);
         border-radius: 99px;
       }
+
+      /* === COMPACT GLOBAL ARC DRAWER (RAMPING & PROPORSIONAL) === */
+      .bbm-arc-drawer {
+        width: 440px !important;
+        max-width: 92vw !important;
+        top: 6vh !important;
+        bottom: 6vh !important;
+        border-radius: 180px 0 0 180px !important;
+      }
+      .bbm-arc-head {
+        padding: 16px 52px 10px 96px !important;
+      }
+      .bbm-arc-head h3 {
+        font-size: 14px !important;
+      }
+      .bbm-arc-body {
+        padding: 12px 22px 20px 96px !important;
+      }
+      .bbm-arc-body input,
+      .bbm-arc-body select,
+      .bbm-arc-body textarea {
+        padding: 6px 9px !important;
+        font-size: 11.5px !important;
+      }
+      .bbm-arc-body label {
+        font-size: 10.5px !important;
+      }
     </style>
   </head>
   <body>
@@ -5486,7 +5513,7 @@
       const candidates = Array.from(root.querySelectorAll("form, div")).filter((el) => {
         if (el.contains(btn) || el.offsetParent === null) return false;
         const txt = (el.textContent || "").toLowerCase();
-        const hasAction = txt.includes("batal") && (txt.includes("simpan") || txt.includes("terbitkan"));
+        const hasAction = (txt.includes("batal") && (txt.includes("simpan") || txt.includes("terbitkan"))) || txt.includes("identitas transaksi");
         const hasInput = el.querySelectorAll("input, select, textarea").length >= 3;
         return hasAction && hasInput;
       });
