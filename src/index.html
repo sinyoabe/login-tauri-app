@@ -2355,6 +2355,65 @@
         width: 100% !important;
         box-sizing: border-box !important;
       }
+    
+      /* === FINAL FIX: PERKECIL .bbm-arc-drawer & PAKSA 2 KOLOM PRODUKSI === */
+      .bbm-arc-drawer {
+        width: 410px !important;
+        max-width: 92vw !important;
+        top: 5vh !important;
+        bottom: 5vh !important;
+        border-radius: 220px 0 0 220px !important;
+        padding: 0 !important;
+      }
+      .bbm-arc-head {
+        padding: 14px 48px 10px 92px !important;
+      }
+      .bbm-arc-head h3 {
+        font-size: 14px !important;
+        text-align: center !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+      .bbm-arc-close {
+        right: 18px !important;
+        width: 26px !important;
+        height: 26px !important;
+        font-size: 16px !important;
+      }
+      .bbm-arc-body {
+        padding: 10px 20px 20px 92px !important;
+        overflow-y: auto !important;
+      }
+      /* Paksa semua baris input (grid maupun flex) di Produksi jadi 2 kolom rapi */
+      .bbm-arc-body div {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .bbm-arc-body [style*="grid"],
+      .bbm-arc-body [style*="flex"],
+      .bbm-arc-body .form-row,
+      .bbm-arc-body .grid-row {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .bbm-arc-body input,
+      .bbm-arc-body select,
+      .bbm-arc-body textarea {
+        padding: 6px 8px !important;
+        font-size: 11px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+      }
+      .bbm-arc-body label {
+        font-size: 10.5px !important;
+        margin-bottom: 2px !important;
+        display: block !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
     </style>
   </head>
   <body>
