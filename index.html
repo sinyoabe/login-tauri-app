@@ -2696,6 +2696,47 @@
         overflow-x: hidden !important;
         flex: 1 !important;
       }
+    
+      /* === FIX FINAL CLEAN: .bbm-arc-drawer IDENTIK .ptg-drawer === */
+      .bbm-arc-backdrop {
+        display: none !important;
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        top: 127px !important;
+        height: calc(100vh - 168px) !important;
+        bottom: auto !important;
+        background: rgba(2, 6, 23, 0.55) !important;
+        backdrop-filter: blur(2px) !important;
+        z-index: 9998 !important;
+      }
+      .bbm-arc-backdrop.is-open {
+        display: block !important;
+      }
+      .bbm-arc-drawer {
+        position: fixed !important;
+        right: 0 !important;
+        left: auto !important;
+        top: 127px !important;
+        height: calc(100vh - 168px) !important;
+        bottom: auto !important;
+        width: 540px !important;
+        max-width: 96vw !important;
+        border-radius: 280px 0 0 280px !important;
+        z-index: 9999 !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: none !important;
+        transform: translateX(100%) !important;
+        transition: transform 0.25s ease !important;
+      }
+      .bbm-arc-drawer.is-open {
+        pointer-events: auto !important;
+        transform: translateX(0) !important;
+      }
     </style>
   </head>
   <body>
