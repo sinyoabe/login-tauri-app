@@ -2414,6 +2414,37 @@
         overflow: hidden !important;
         text-overflow: ellipsis !important;
       }
+    
+      /* === FIX FINAL PRODUKSI & GLOBAL ARC DRAWER === */
+      .bbm-arc-drawer {
+        width: 430px !important;
+        max-width: 94vw !important;
+        top: 3vh !important;
+        bottom: 3vh !important;
+        border-radius: 220px 0 0 220px !important;
+      }
+      .bbm-arc-head {
+        padding: 16px 50px 10px 100px !important;
+      }
+      .bbm-arc-body {
+        padding: 10px 22px 24px 100px !important;
+      }
+      .bbm-arc-body input,
+      .bbm-arc-body select,
+      .bbm-arc-body textarea {
+        padding: 6px 9px !important;
+        font-size: 11.5px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+      .bbm-arc-body label {
+        font-size: 10.5px !important;
+        white-space: normal !important;
+        margin-bottom: 3px !important;
+      }
+      .bbm-arc-body button {
+        white-space: nowrap !important;
+      }
     </style>
   </head>
   <body>
@@ -5580,6 +5611,19 @@
     bodyEl.innerHTML = "";
     formEl.style.display = "block";
     bodyEl.appendChild(formEl);
+
+    // Paksa semua baris grid/flex di dalam drawer jadi 2 kolom rapi (terutama form Produksi)
+    formEl.querySelectorAll("div").forEach((el) => {
+      const cs = window.getComputedStyle(el);
+      if (cs.display === "grid" || cs.display === "flex") {
+        const kids = Array.from(el.children).filter((c) => c.offsetParent !== null || c.tagName === "DIV");
+        if (kids.length >= 3 && el.querySelectorAll("input, select, textarea").length >= 3) {
+          el.style.setProperty("display", "grid", "important");
+          el.style.setProperty("grid-template-columns", "repeat(2, minmax(0, 1fr))", "important");
+          el.style.setProperty("gap", "8px", "important");
+        }
+      }
+    });
 
     drawer.classList.add("is-open");
     backdrop.classList.add("is-open");
