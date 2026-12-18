@@ -5846,6 +5846,11 @@ function openArcDrawer(title, formEl) {
     if (activeFormEl && activeFormEl !== formEl) closeArcDrawer();
 
     activeFormEl = formEl;
+  const hostWin = formEl.closest(".window, .app-window, .module-window, .win-body, .win-content") || formEl.parentNode;
+  if (hostWin && backdrop.parentNode !== hostWin) {
+    hostWin.appendChild(backdrop);
+    hostWin.appendChild(drawer);
+  }
 
     placeholder = document.createComment("bbm-arc-placeholder");
     formEl.parentNode.insertBefore(placeholder, formEl);
