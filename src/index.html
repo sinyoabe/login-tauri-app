@@ -2761,6 +2761,14 @@
       .genie-body {
         overflow-x: hidden !important;
       }
+    
+      /* === KUNCI TOTAL POSISI HORIZONTAL PRODUKSI === */
+      #invoice-genie-window,
+      #invoice-genie-window .genie-body,
+      #invoice-genie-window .prod-wrap {
+        overflow-x: hidden !important;
+        max-width: 100% !important;
+      }
     </style>
   </head>
   <body>
@@ -5908,9 +5916,21 @@
   backdrop.classList.remove("is-open");
 }
 
+
+function __resetProdScroll() {
+  try {
+    document.querySelectorAll("#invoice-genie-window, #invoice-genie-window *, .genie-window, .genie-body, .prod-wrap").forEach(function(el) {
+      if (el.scrollLeft && !el.closest(".prod-table-wrap") && !el.closest(".bbm-arc-drawer")) {
+        el.scrollLeft = 0;
+      }
+    });
+    window.scrollTo(0, window.scrollY || 0);
+  } catch (e) {}
+}
+
 function openArcDrawer(title, formEl) {
     if (!formEl) return;
-    if (activeFormEl === formEl) { formEl.style.display = "block"; drawer.style.display = "flex"; backdrop.classList.add("is-open"); drawer.classList.add("is-open"); if (drawer.parentNode && typeof drawer.parentNode.scrollLeft === "number") drawer.parentNode.scrollLeft = 0; return; }
+    if (activeFormEl === formEl) { formEl.style.display = "block"; drawer.style.display = "flex"; backdrop.classList.add("is-open"); drawer.classList.add("is-open"); __resetProdScroll(); setTimeout(__resetProdScroll, 50); setTimeout(__resetProdScroll, 280); if (drawer.parentNode && typeof drawer.parentNode.scrollLeft === "number") drawer.parentNode.scrollLeft = 0; return; }
   if (activeFormEl && activeFormEl !== formEl) closeArcDrawer();
 
     activeFormEl = formEl;
