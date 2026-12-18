@@ -1855,34 +1855,19 @@
       .gdg-wrap.gdg-is-light .gdg-tab { background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #334155 !important; }
       .gdg-wrap.gdg-is-light .gdg-tab.is-active { background: #1e40af !important; border-color: #1e40af !important; color: #ffffff !important; }
       .gdg-wrap.gdg-is-light .gdg-table th { background: #f1f5f9 !important; color: #334155 !important; border-color: #cbd5e1 !important; }
-      .gdg-wrap.gdg-is-light .gdg-table td { color: #334155 !important; border-color: #e2e8f0 !important; }
-
-      /* === SCREENSAVER / BACKGROUND TAMBAHAN: 3 GAMBAR PT BBM (FOLDER public/) === */
-      #bbm-extra-bg-layer {
-        position: fixed;
-        inset: 0;
-        z-index: -1;
-        background-position: center center;
-        background-size: cover;
-        background-repeat: no-repeat;
-        opacity: 0;
-        transition: opacity 1.2s ease-in-out;
-        pointer-events: none;
-      }
-      #bbm-extra-bg-layer.is-active {
-        opacity: 1;
-      }
-    </style>
+      .gdg-wrap.gdg-is-light .gdg-table td { color: #334155 !important; border-color: #e2e8f0 !important; }    </style>
   </head>
   <body>
-  <div id="bbm-extra-bg-layer" aria-hidden="true"></div>
   <canvas id="genie-canvas"></canvas>
     <div id="bg-slideshow" aria-hidden="true">
       <div class="bg-slide is-active" style="background-image: url('./bg-proyek.jpeg');"></div>
       <div class="bg-slide" style="background-image: url('./bg-proyek-2.jpeg');"></div>
       <div class="bg-slide" style="background-image: url('./bg-proyek-3.jpeg');"></div>
       <div class="bg-slide" style="background-image: url('./bg-proyek-4.jpeg');"></div>
-      <div class="bg-slide" style="background-image: url('./bg-proyek-5.jpeg');"></div>
+      <div class="bg-slide" style="background-image: url('./bg-proyek-5.jpeg',
+      './bg-bbm-lobby.jpeg',
+      './bg-bbm-jalan.jpeg',
+      './bg-bbm-pantai.jpeg');"></div>
     </div>
     <div class="bg-slide" style="background-image: url('./bg-proyek-2.jpeg');"></div>
       <div class="bg-slide" style="background-image: url('./bg-proyek-3.jpeg');"></div>
@@ -4964,41 +4949,6 @@
       }, 150);
     }
   });
-})();
-</script>
-
-<script id="bbm-extra-screensaver">
-(function () {
-  const layer = document.getElementById("bbm-extra-bg-layer");
-  if (!layer) return;
-
-  const images = [
-    "public/bg-bbm-lobby.jpeg",
-    "public/bg-bbm-jalan.jpeg",
-    "public/bg-bbm-pantai.jpeg"
-  ];
-
-  // Preload agar transisi mulus tanpa kedip
-  images.forEach((src) => { const img = new Image(); img.src = src; });
-
-  let idx = 0;
-  let showing = false;
-
-  function cycleBg() {
-    if (!showing) {
-      layer.style.backgroundImage = `url('${images[idx]}')`;
-      layer.classList.add("is-active");
-      showing = true;
-      idx = (idx + 1) % images.length;
-    } else {
-      layer.classList.remove("is-active");
-      showing = false;
-    }
-  }
-
-  // Mulai setelah 5 detik, lalu bergantian tampil & kembali ke background bawaan setiap 9 detik
-  setTimeout(cycleBg, 5000);
-  setInterval(cycleBg, 9000);
 })();
 </script>
 </body>
