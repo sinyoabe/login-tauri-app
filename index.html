@@ -1856,21 +1856,6 @@
       .gdg-wrap.gdg-is-light .gdg-tab.is-active { background: #1e40af !important; border-color: #1e40af !important; color: #ffffff !important; }
       .gdg-wrap.gdg-is-light .gdg-table th { background: #f1f5f9 !important; color: #334155 !important; border-color: #cbd5e1 !important; }
       .gdg-wrap.gdg-is-light .gdg-table td { color: #334155 !important; border-color: #e2e8f0 !important; }
-
-      /* === FIX: PASTIKAN DROPDOWN MODUL TIDAK NYANGKUT DI HALAMAN LOGIN === */
-      body:not(.logged-in) .genie-window,
-      body:not(.logged-in) #invoice-genie-window,
-      body.show-login .genie-window,
-      body.show-login #invoice-genie-window {
-        display: none !important;
-        pointer-events: none !important;
-      }
-      /* Pastikan form Login selalu berada di lapisan paling atas & bisa diklik/digeser */
-      .login-card, #login-card, .login-container, #login-screen {
-        position: relative;
-        z-index: 99999 !important;
-        pointer-events: auto !important;
-      }
     </style>
   </head>
   <body>
@@ -4945,42 +4930,6 @@
     setTimeout(syncInvoiceTheme, 60);
   });
   setInterval(syncInvoiceTheme, 250);
-})();
-</script>
-
-<script id="bbm-logout-cleanup-fix">
-(function () {
-  function hideLeftoverOverlays() {
-    const loginVisible = Array.from(document.querySelectorAll("input[type='password']")).some((el) => {
-      const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0;
-    });
-    if (!loginVisible) return;
-
-    // Tutup/sembunyikan elemen select atau panel "- Semua Cabang -" yang nyangkut
-    document.querySelectorAll("select").forEach((sel) => {
-      const firstOpt = sel.options && sel.options[0] ? sel.options[0].textContent : "";
-      if (firstOpt.includes("Semua Cabang") && !sel.closest("form")) {
-        const win = sel.closest(".genie-window, #invoice-genie-window, .ptg-wrap, .ops-wrap, .gdg-wrap, .htg-wrap, .inv-wrap");
-        if (win) win.style.display = "none";
-        else sel.style.display = "none";
-      }
-    });
-  }
-
-  document.addEventListener("click", function (e) {
-    const txt = (e.target && e.target.textContent || "").trim().toLowerCase();
-    if (txt === "logout") {
-      setTimeout(() => {
-        document.querySelectorAll(".genie-window, #invoice-genie-window").forEach((w) => {
-          w.style.display = "none";
-        });
-        hideLeftoverOverlays();
-      }, 50);
-    }
-  });
-
-  setInterval(hideLeftoverOverlays, 300);
 })();
 </script>
 </body>
