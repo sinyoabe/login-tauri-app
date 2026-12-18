@@ -2554,13 +2554,20 @@
       
     
       /* === 100% COPY MEKANISME .ptg-drawer PIUTANG === */
+      
+      
+      
+      
+    
+      /* === 100% IDENTIK MEKANISME .ptg-drawer PIUTANG === */
       .bbm-arc-backdrop {
         display: none;
         position: fixed;
-        inset: 0;
-        top: 127px;
-        height: calc(100vh - 168px);
-        background: rgba(2, 6, 23, 0.55);
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(2, 6, 23, .55);
         backdrop-filter: blur(2px);
         z-index: 9998;
       }
@@ -2569,9 +2576,9 @@
       }
       .bbm-arc-drawer {
         position: fixed;
+        top: 0;
         right: 0;
-        top: 127px;
-        height: calc(100vh - 168px);
+        bottom: 0;
         width: 540px;
         max-width: 96vw;
         border-radius: 280px 0 0 280px;
@@ -2590,12 +2597,10 @@
         flex-direction: column;
         z-index: 9999;
         transform: translateX(100%);
-        transition: transform 0.25s ease;
-        pointer-events: none;
+        transition: transform .25s ease;
       }
       .bbm-arc-drawer.is-open {
         transform: translateX(0);
-        pointer-events: auto;
         box-shadow:
           -14px 0 42px rgba(124, 58, 237, 0.45),
           -4px 0 20px rgba(236, 72, 153, 0.35),
@@ -5744,7 +5749,7 @@
   let placeholder = null;
 
   function closeArcDrawer() {
-    drawer.classList.remove("is-open"); drawer.style.pointerEvents = "none";
+    drawer.classList.remove("is-open");
     backdrop.classList.remove("is-open");
     if (activeFormEl && placeholder && placeholder.parentNode) {
       placeholder.parentNode.insertBefore(activeFormEl, placeholder);
@@ -5760,6 +5765,11 @@
     if (activeFormEl && activeFormEl !== formEl) closeArcDrawer();
 
     activeFormEl = formEl;
+  const hostWin = formEl.closest(".window, .app-window, .module-window, .win-body, .win-content") || formEl.parentNode;
+  if (hostWin && backdrop.parentNode !== hostWin) {
+    hostWin.appendChild(backdrop);
+    hostWin.appendChild(drawer);
+  }
     placeholder = document.createComment("bbm-arc-placeholder");
     formEl.parentNode.insertBefore(placeholder, formEl);
 
