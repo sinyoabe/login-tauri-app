@@ -2445,6 +2445,82 @@
       .bbm-arc-body button {
         white-space: nowrap !important;
       }
+    
+      /* === STANDAR REFERENSI PIUTANG + MEMANJANG KE SAMPING JIKA TIDAK CUKUP === */
+      .bbm-arc-drawer {
+        width: fit-content !important;
+        min-width: 540px !important;
+        max-width: 92vw !important;
+        top: 2vh !important;
+        bottom: 2vh !important;
+        border-radius: 280px 0 0 280px !important;
+        background: linear-gradient(155deg,
+          rgba(37, 99, 235, 0.94) 0%,
+          rgba(124, 58, 237, 0.94) 32%,
+          rgba(236, 72, 153, 0.92) 65%,
+          rgba(14, 165, 233, 0.94) 100%) !important;
+        backdrop-filter: blur(18px) !important;
+        border-left: 3px solid rgba(255, 255, 255, 0.55) !important;
+        border-top: 2px solid rgba(255, 255, 255, 0.35) !important;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.35) !important;
+        box-shadow:
+          -14px 0 42px rgba(124, 58, 237, 0.45),
+          -4px 0 20px rgba(236, 72, 153, 0.35),
+          inset 4px 0 24px rgba(255, 255, 255, 0.22) !important;
+      }
+      .bbm-arc-head {
+        position: relative !important;
+        justify-content: center !important;
+        padding: 18px 60px 12px 150px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.25) !important;
+      }
+      .bbm-arc-head h3 {
+        text-align: center !important;
+        width: 100% !important;
+        margin: 0 !important;
+        font-size: 15px !important;
+        color: #ffffff !important;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+      }
+      .bbm-arc-close {
+        position: absolute !important;
+        right: 22px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 18px !important;
+      }
+      .bbm-arc-body {
+        padding: 12px 26px 22px 150px !important;
+        overflow-y: auto !important;
+        overflow-x: auto !important;
+      }
+      .bbm-arc-body label {
+        color: #ffffff !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        margin-bottom: 3px !important;
+        display: block !important;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25) !important;
+      }
+      .bbm-arc-body input,
+      .bbm-arc-body select,
+      .bbm-arc-body textarea {
+        padding: 7px 10px !important;
+        font-size: 12px !important;
+        background: rgba(15, 23, 42, 0.55) !important;
+        border: 1px solid rgba(255, 255, 255, 0.4) !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
+        width: 100% !important;
+        min-width: 120px !important;
+        box-sizing: border-box !important;
+      }
+      /* Jika form punya banyak kolom, biarkan memanjang ke samping secara proporsional */
+      .bbm-arc-body [style*="grid-template-columns"] {
+        gap: 10px !important;
+      }
     </style>
   </head>
   <body>
