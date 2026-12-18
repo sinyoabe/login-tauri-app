@@ -2802,6 +2802,23 @@
         left: 16px !important;
         border-radius: 14px !important;
       }
+    
+      /* === FIX FINAL: TIDAK NYANTOL DI KANAN SAAT TERTUTUP === */
+      .bbm-arc-drawer {
+        right: 16px !important;
+        left: auto !important;
+        transform: translateX(calc(100% + 48px)) !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transition: transform 0.25s ease, opacity 0.2s ease, visibility 0.25s ease !important;
+      }
+      .bbm-arc-drawer.is-open {
+        transform: translateX(0) !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+      }
     </style>
   </head>
   <body>
