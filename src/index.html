@@ -2671,6 +2671,80 @@
       .bbm-arc-backdrop.is-open {
         opacity: 1 !important;
       }
+    
+      /* === 100% COPY ASLI .ptg-drawer & .ptg-drawer-backdrop (PIUTANG) === */
+      .bbm-arc-backdrop {
+        background: rgba(2, 6, 23, 0.55) !important;
+        backdrop-filter: blur(2px) !important;
+      }
+      .bbm-arc-drawer {
+        position: fixed !important;
+        top: 2vh !important;
+        bottom: 2vh !important;
+        height: auto !important;
+        right: 0 !important;
+        left: auto !important;
+        width: 540px !important;
+        max-width: 96vw !important;
+        border-radius: 280px 0 0 280px !important;
+        background: linear-gradient(155deg,
+          rgba(59, 130, 246, 0.94) 0%,
+          rgba(168, 85, 247, 0.94) 35%,
+          rgba(244, 114, 182, 0.94) 68%,
+          rgba(56, 189, 248, 0.94) 100%) !important;
+        backdrop-filter: blur(18px) !important;
+        border-left: 3px solid rgba(255, 255, 255, 0.55) !important;
+        border-top: 2px solid rgba(255, 255, 255, 0.35) !important;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.35) !important;
+        box-shadow:
+          -14px 0 42px rgba(124, 58, 237, 0.45),
+          -4px 0 20px rgba(236, 72, 153, 0.35),
+          inset 4px 0 24px rgba(255, 255, 255, 0.22) !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        transform: translateX(100%) !important;
+        transition: transform 0.25s ease !important;
+      }
+      .bbm-arc-drawer.is-open {
+        transform: translateX(0) !important;
+      }
+      .bbm-arc-head {
+        position: relative !important;
+        justify-content: center !important;
+        padding: 18px 60px 12px 145px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.25) !important;
+        flex-shrink: 0 !important;
+      }
+      .bbm-arc-head h3 {
+        text-align: center !important;
+        width: 100% !important;
+        margin: 0 !important;
+        color: #ffffff !important;
+        font-size: 15px !important;
+        white-space: nowrap !important;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+      }
+      .bbm-arc-close {
+        position: absolute !important;
+        right: 22px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        color: #ffffff !important;
+        background: rgba(255, 255, 255, 0.22) !important;
+        border-radius: 50% !important;
+        width: 30px !important;
+        height: 30px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      .bbm-arc-body {
+        padding: 10px 26px 10px 145px !important;
+        gap: 8px !important;
+        overflow-y: auto !important;
+        flex: 1 !important;
+      }
     </style>
   </head>
   <body>
@@ -5853,11 +5927,12 @@
 
 
     // === SALIN TINGGI & POSISI ATAS-BAWAH PERSIS SEPERTI .ptg-drawer (PIUTANG) ===
-    drawer.style.setProperty("top", "127px", "important");
-    drawer.style.setProperty("height", "calc(100vh - 168px)", "important");
-    drawer.style.setProperty("bottom", "auto", "important");
+    
+    
+    
     drawer.style.setProperty("border-radius", "280px 0 0 280px", "important");
-    drawer.classList.add("is-open");
+    void drawer.offsetWidth;
+    requestAnimationFrame(() => drawer.classList.add("is-open"));
     backdrop.classList.add("is-open");
 
     // Hubungkan tombol Batal di dalam form agar ikut menutup drawer
