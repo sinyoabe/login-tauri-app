@@ -2791,6 +2791,17 @@
       .bbm-arc-drawer.is-open {
         transform: translateX(0) !important;
       }
+    
+      /* === FIX SISI KANAN DRAWER AGAR TIDAK NYANTOL DI TEPI LAYAR === */
+      .bbm-arc-drawer {
+        right: 16px !important;
+        left: auto !important;
+      }
+      .bbm-arc-backdrop {
+        right: 16px !important;
+        left: 16px !important;
+        border-radius: 14px !important;
+      }
     </style>
   </head>
   <body>
