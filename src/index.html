@@ -1705,6 +1705,31 @@
       .inv-wrap.inv-is-light .inv-outline { background: #f8fafc !important; color: #334155 !important; border-color: #cbd5e1 !important; }
       .inv-wrap.inv-is-light .inv-table th { background: #f1f5f9 !important; color: #334155 !important; border-color: #cbd5e1 !important; }
       .inv-wrap.inv-is-light .inv-table td { color: #334155 !important; border-color: #e2e8f0 !important; }
+
+      /* === TEMA PUTIH PIUTANG (SINKRON DENGAN #genie-theme-toggle) === */
+      .ptg-wrap.ptg-is-light .ptg-title { color: #f8fafc !important; }
+      .inv-wrap.inv-is-light .inv-title { color: #f8fafc !important; }
+
+      .ptg-wrap.ptg-is-light .ptg-card,
+      .ptg-wrap.ptg-is-light .ptg-kpi { background: #ffffff !important; border-color: #e2e8f0 !important; }
+      .ptg-wrap.ptg-is-light .ptg-form-panel { background: #f8fafc !important; border-color: #bfdbfe !important; }
+      .ptg-wrap.ptg-is-light .ptg-form-title { color: #1e3a8a !important; }
+      .ptg-wrap.ptg-is-light .ptg-field label { color: #475569 !important; }
+      .ptg-wrap.ptg-is-light .ptg-field input,
+      .ptg-wrap.ptg-is-light .ptg-field select {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+      }
+      .ptg-wrap.ptg-is-light .ptg-outline { background: #f8fafc !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+      .ptg-wrap.ptg-is-light .ptg-table th { background: #f1f5f9 !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+      .ptg-wrap.ptg-is-light .ptg-table td { color: #334155 !important; border-color: #e2e8f0 !important; }
+      .ptg-wrap.ptg-is-light .ptg-tabs { border-color: #e2e8f0 !important; }
+      .ptg-wrap.ptg-is-light .ptg-tab { color: #64748b !important; }
+      .ptg-wrap.ptg-is-light .ptg-tab.is-active { color: #1d4ed8 !important; border-bottom-color: #1d4ed8 !important; }
+      .ptg-wrap.ptg-is-light .ptg-kpi.is-blue .ptg-kpi-val { color: #1d4ed8 !important; }
+      .ptg-wrap.ptg-is-light .ptg-kpi.is-yellow .ptg-kpi-val { color: #ca8a04 !important; }
+      .ptg-wrap.ptg-is-light .ptg-kpi.is-green .ptg-kpi-val { color: #15803d !important; }
     </style>
   </head>
   <body>
@@ -4078,15 +4103,17 @@
 <script id="bbm-invoice-theme-sync">
 (function () {
   function syncInvoiceTheme() {
-    const wrap = document.querySelector(".inv-wrap");
-    if (!wrap) return;
+    const invWrap = document.querySelector(".inv-wrap");
+    const ptgWrap = document.querySelector(".ptg-wrap");
+    if (!invWrap && !ptgWrap) return;
     const toggle = document.getElementById("genie-theme-toggle");
     const label = document.getElementById("genie-theme-label");
     const saved = localStorage.getItem("bbm-panel-theme");
     const isLight = label
       ? label.textContent.trim().toLowerCase() === "putih"
       : (toggle ? toggle.checked : saved === "light");
-    wrap.classList.toggle("inv-is-light", !!isLight);
+    if (invWrap) invWrap.classList.toggle("inv-is-light", !!isLight);
+    if (ptgWrap) ptgWrap.classList.toggle("ptg-is-light", !!isLight);
   }
 
   document.addEventListener("change", function (e) {
