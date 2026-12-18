@@ -2606,6 +2606,52 @@
         bottom: auto !important;
         border-radius: 280px 0 0 280px !important;
       }
+    
+      /* === LOCK FINAL: 100% IDENTIK REFERENSI PIUTANG (540px) === */
+      .bbm-arc-backdrop {
+        top: 145px !important;
+        height: calc(100vh - 205px) !important;
+        bottom: auto !important;
+      }
+      .bbm-arc-drawer {
+        top: 145px !important;
+        height: calc(100vh - 205px) !important;
+        bottom: auto !important;
+        width: 540px !important;
+        min-width: 540px !important;
+        max-width: 94vw !important;
+        border-radius: 280px 0 0 280px !important;
+      }
+      .bbm-arc-head {
+        padding: 16px 56px 10px 145px !important;
+      }
+      .bbm-arc-body {
+        padding: 10px 24px 18px 145px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+      }
+      .bbm-arc-body label {
+        font-size: 11px !important;
+        margin-bottom: 3px !important;
+        white-space: normal !important;
+      }
+      .bbm-arc-body input,
+      .bbm-arc-body select,
+      .bbm-arc-body textarea {
+        padding: 7px 10px !important;
+        font-size: 12px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .bbm-arc-body [style*="grid-template-columns"] {
+        gap: 8px 10px !important;
+      }
+      .bbm-arc-body button {
+        white-space: nowrap !important;
+        width: auto !important;
+        min-width: fit-content !important;
+      }
     </style>
   </head>
   <body>
@@ -5780,7 +5826,7 @@
         const kids = Array.from(el.children).filter((c) => c.offsetParent !== null || c.tagName === "DIV");
         if (kids.length >= 3 && el.querySelectorAll("input, select, textarea").length >= 3) {
           el.style.setProperty("display", "grid", "important");
-          el.style.setProperty("grid-template-columns", "repeat(5, minmax(0, 1fr))", "important");
+          el.style.setProperty("grid-template-columns", "repeat(2, minmax(0, 1fr))", "important");
           el.style.setProperty("gap", "8px", "important");
         }
       }
