@@ -1730,6 +1730,50 @@
       .ptg-wrap.ptg-is-light .ptg-kpi.is-blue .ptg-kpi-val { color: #1d4ed8 !important; }
       .ptg-wrap.ptg-is-light .ptg-kpi.is-yellow .ptg-kpi-val { color: #ca8a04 !important; }
       .ptg-wrap.ptg-is-light .ptg-kpi.is-green .ptg-kpi-val { color: #15803d !important; }
+
+      /* === MODUL BIAYA OPERASIONAL (PT BBM) === */
+      .ops-wrap { display: flex; flex-direction: column; gap: 14px; font-family: inherit; }
+      .ops-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+      .ops-title { margin: 0; font-size: 18px; font-weight: 700; color: #f8fafc; }
+      .ops-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      .ops-btn { border: none; border-radius: 7px; padding: 7px 13px; font-size: 12px; font-weight: 600; cursor: pointer; transition: opacity .15s, transform .15s; }
+      .ops-btn:hover { opacity: .9; transform: translateY(-1px); }
+      .ops-yellow { background: #facc15; color: #1e293b; }
+      .ops-green { background: #16a34a; color: #fff; }
+      .ops-blue { background: #1e40af; color: #fff; }
+      .ops-outline { background: rgba(255,255,255,.08); color: #e2e8f0; border: 1px solid rgba(148,163,184,.35); }
+      .ops-card { background: rgba(15,23,42,.55); border: 1px solid rgba(148,163,184,.25); border-radius: 10px; padding: 14px; }
+      .ops-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+      .ops-field label { display: block; font-size: 11px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
+      .ops-field input, .ops-field select { width: 100%; box-sizing: border-box; padding: 7px 9px; font-size: 12px; border: 1px solid rgba(148,163,184,.35); border-radius: 6px; background: rgba(15,23,42,.85); color: #f8fafc; outline: none; }
+      .ops-field input:focus, .ops-field select:focus { border-color: #facc15; }
+      .ops-filter-foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+      .ops-summary-title { font-size: 12px; font-weight: 700; color: #facc15; margin-bottom: 8px; }
+      .ops-summary-grid { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 11px; color: #cbd5e1; }
+      .ops-summary-item b { color: #f8fafc; }
+      .ops-form-panel { display: none; background: rgba(30,41,59,.85); border: 1px solid rgba(96,165,250,.4); border-radius: 10px; padding: 14px; }
+      .ops-form-panel.is-open { display: block; }
+      .ops-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+      .ops-form-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+      .ops-table-wrap { width: 100%; overflow-x: auto; }
+      .ops-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 780px; }
+      .ops-table th { background: rgba(30,41,59,.9); color: #f8fafc; font-weight: 700; text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(148,163,184,.25); white-space: nowrap; }
+      .ops-table td { padding: 10px 12px; border-bottom: 1px solid rgba(148,163,184,.16); color: #e2e8f0; }
+      .ops-empty { text-align: center !important; padding: 26px 12px !important; color: #94a3b8 !important; font-style: italic; }
+
+      /* === TEMA PUTIH BIAYA OPERASIONAL (SINKRON DENGAN #genie-theme-toggle) === */
+      .ops-wrap.ops-is-light .ops-title { color: #f8fafc !important; }
+      .ops-wrap.ops-is-light .ops-card { background: #ffffff !important; border-color: #e2e8f0 !important; }
+      .ops-wrap.ops-is-light .ops-summary-title { color: #1e3a8a !important; }
+      .ops-wrap.ops-is-light .ops-summary-grid { color: #475569 !important; }
+      .ops-wrap.ops-is-light .ops-summary-item b { color: #0f172a !important; }
+      .ops-wrap.ops-is-light .ops-form-panel { background: #f8fafc !important; border-color: #bfdbfe !important; }
+      .ops-wrap.ops-is-light .ops-field label { color: #475569 !important; }
+      .ops-wrap.ops-is-light .ops-field input,
+      .ops-wrap.ops-is-light .ops-field select { background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+      .ops-wrap.ops-is-light .ops-outline { background: #f8fafc !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+      .ops-wrap.ops-is-light .ops-table th { background: #f1f5f9 !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+      .ops-wrap.ops-is-light .ops-table td { color: #334155 !important; border-color: #e2e8f0 !important; }
     </style>
   </head>
   <body>
@@ -3379,6 +3423,200 @@
     return;
   }
 
+  if (modName === "Biaya Operasional") {
+    const coaOptions = [
+      "Gaji",
+      "BBM Operasional",
+      "ATK, Materai & Pos",
+      "Upah, Tunjangan, Uang makan Lembur (TKL)",
+      "Perbaikan, Pemeliharaan, dan Perawatan Alat",
+      "Keamanan",
+      "Biaya Bank",
+      "Operasional Lainnya",
+      "Biaya Pajak Kendaraan, Tanah & Air",
+      "Perjalanan Dinas",
+      "BBM Produksi",
+      "Listrik",
+      "Pulsa, Kuota Internet",
+      "Fee, Sumbangan",
+      "Pengobatan",
+      "Sparepart",
+      "Perbaikan & Pemeliharaan Inventaris",
+      "Perijinan"
+    ];
+    const coaHtml = coaOptions.map((c) => `<option value="${c}">${c}</option>`).join("");
+    const summaryHtml = coaOptions.map((c) => `<span class="ops-summary-item">${c}: <b>IDR 0,00</b></span>`).join("");
+
+    body.innerHTML = `
+      <div class="ops-wrap">
+        <div class="ops-head">
+          <h2 class="ops-title">Biaya Operasional (Cash Advance)</h2>
+          <div class="ops-actions">
+            <button type="button" class="ops-btn ops-yellow" id="opsLaporanMingguan">Laporan Mingguan</button>
+            <button type="button" class="ops-btn ops-green" id="opsExportExcel">Excel Biasa</button>
+            <button type="button" class="ops-btn ops-blue" id="opsToggleForm">+ Input Pengajuan</button>
+          </div>
+        </div>
+
+        <div class="ops-card">
+          <div class="ops-filter-grid">
+            <div class="ops-field">
+              <label for="opsSearch">Pencarian Kata Kunci</label>
+              <input id="opsSearch" type="text" placeholder="Ketik kata pencarian...">
+            </div>
+            <div class="ops-field">
+              <label for="opsDariTgl">Dari Tgl</label>
+              <input id="opsDariTgl" type="date">
+            </div>
+            <div class="ops-field">
+              <label for="opsSampaiTgl">Sampai Tgl</label>
+              <input id="opsSampaiTgl" type="date">
+            </div>
+            <div class="ops-field">
+              <label for="opsCabangFilter">Cabang</label>
+              <select id="opsCabangFilter"><option value="">- Semua Cabang -</option></select>
+            </div>
+            <div class="ops-field">
+              <label for="opsCoaFilter">Kategori COA</label>
+              <select id="opsCoaFilter"><option value="">- Semua Kategori COA -</option>${coaHtml}</select>
+            </div>
+            <div class="ops-field">
+              <label for="opsStatusFilter">Status Reimburse</label>
+              <select id="opsStatusFilter">
+                <option value="">Semua</option>
+                <option value="Pending">Pending</option>
+                <option value="Disetujui">Disetujui</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
+            </div>
+          </div>
+          <div class="ops-filter-foot">
+            <button type="button" class="ops-btn ops-outline" id="opsResetFilter">&#8635; Reset Filter</button>
+          </div>
+        </div>
+
+        <div class="ops-card">
+          <div class="ops-summary-title">Total Telah Disetujui (Dari Pencarian):</div>
+          <div class="ops-summary-grid">${summaryHtml}</div>
+        </div>
+
+        <div class="ops-form-panel" id="opsFormPanel">
+          <div class="ops-form-grid">
+            <div class="ops-field">
+              <label for="opsTgl">Tgl Pengajuan</label>
+              <input id="opsTgl" type="date">
+            </div>
+            <div class="ops-field">
+              <label for="opsNo">No Pengajuan</label>
+              <input id="opsNo" type="text" placeholder="CA.2026.12.00001">
+            </div>
+            <div class="ops-field">
+              <label for="opsCabang">Cabang</label>
+              <select id="opsCabang">
+                <option value="">Pilih Cabang</option>
+                <option value="Bojonegoro">Bojonegoro</option>
+                <option value="Surabaya">Surabaya</option>
+                <option value="Pusat">Pusat</option>
+              </select>
+            </div>
+            <div class="ops-field">
+              <label for="opsCoa">Kategori COA</label>
+              <select id="opsCoa"><option value="">Pilih Kategori</option>${coaHtml}</select>
+            </div>
+            <div class="ops-field">
+              <label for="opsNominal">Nominal Rupiah (IDR)</label>
+              <input id="opsNominal" type="number" min="0" value="0">
+            </div>
+            <div class="ops-field">
+              <label for="opsApproval">Approval (Otorisasi)</label>
+              <select id="opsApproval">
+                <option value="">Pilih Otorisasi</option>
+                <option value="Eddy Purwanto">Eddy Purwanto</option>
+              </select>
+            </div>
+            <div class="ops-field">
+              <label for="opsLampiran">Upload Lampiran (Nota/TF)</label>
+              <input id="opsLampiran" type="file" accept="image/*,.pdf">
+            </div>
+            <div class="ops-field">
+              <label for="opsJenis">Jenis</label>
+              <select id="opsJenis">
+                <option value="Biaya">Biaya</option>
+                <option value="Kasbon">Kasbon</option>
+              </select>
+            </div>
+            <div class="ops-field">
+              <label for="opsStatus">Status Pengajuan</label>
+              <select id="opsStatus">
+                <option value="Pending">Pending</option>
+                <option value="Disetujui">Disetujui</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
+            </div>
+          </div>
+          <div class="ops-field" style="margin-top:10px;">
+            <label for="opsKet">Keterangan Detail</label>
+            <input id="opsKet" type="text" placeholder="Keterangan pengajuan biaya operasional...">
+          </div>
+          <div class="ops-form-actions">
+            <button type="button" class="ops-btn ops-outline" id="opsCancelForm">Batal</button>
+            <button type="button" class="ops-btn ops-blue" id="opsSaveBtn">Simpan</button>
+          </div>
+        </div>
+
+        <div class="ops-card">
+          <div class="ops-table-wrap">
+            <table class="ops-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>No Pengajuan</th>
+                  <th>Cabang</th>
+                  <th>Kategori COA</th>
+                  <th>Keterangan</th>
+                  <th>Nominal</th>
+                  <th>Approval</th>
+                  <th>Dokumen</th>
+                  <th>Status Reimburse</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="opsTableBody">
+                <tr><td colspan="10" class="ops-empty">Belum ada data biaya operasional. Siap dihubungkan ke data riil PT Beton Budi Mulya.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const formPanel = body.querySelector("#opsFormPanel");
+    const btnToggle = body.querySelector("#opsToggleForm");
+    const btnCancel = body.querySelector("#opsCancelForm");
+    const btnReset = body.querySelector("#opsResetFilter");
+    const btnExport = body.querySelector("#opsExportExcel");
+
+    if (btnToggle && formPanel) btnToggle.addEventListener("click", () => formPanel.classList.toggle("is-open"));
+    if (btnCancel && formPanel) btnCancel.addEventListener("click", () => formPanel.classList.remove("is-open"));
+    if (btnReset) {
+      btnReset.addEventListener("click", () => {
+        body.querySelectorAll(".ops-filter-grid input, .ops-filter-grid select").forEach((el) => { el.value = ""; });
+      });
+    }
+    if (btnExport) {
+      btnExport.addEventListener("click", () => {
+        const csv = "Tanggal,No Pengajuan,Cabang,Kategori COA,Keterangan,Nominal,Approval,Status Reimburse\n";
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "biaya_operasional_bbm.csv";
+        a.click();
+      });
+    }
+
+    return;
+  }
+
   // Tampilan default untuk modul lain yang belum diisi
         body.innerHTML = `
           <p style="margin: 0; font-size: 0.85rem; color: #cbd5e1;">
@@ -4105,7 +4343,8 @@
   function syncInvoiceTheme() {
     const invWrap = document.querySelector(".inv-wrap");
     const ptgWrap = document.querySelector(".ptg-wrap");
-    if (!invWrap && !ptgWrap) return;
+    const opsWrap = document.querySelector(".ops-wrap");
+    if (!invWrap && !ptgWrap && !opsWrap) return;
     const toggle = document.getElementById("genie-theme-toggle");
     const label = document.getElementById("genie-theme-label");
     const saved = localStorage.getItem("bbm-panel-theme");
@@ -4114,6 +4353,7 @@
       : (toggle ? toggle.checked : saved === "light");
     if (invWrap) invWrap.classList.toggle("inv-is-light", !!isLight);
     if (ptgWrap) ptgWrap.classList.toggle("ptg-is-light", !!isLight);
+    if (opsWrap) opsWrap.classList.toggle("ops-is-light", !!isLight);
   }
 
   document.addEventListener("change", function (e) {
