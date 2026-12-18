@@ -2560,52 +2560,10 @@
       
     
       /* === 100% IDENTIK MEKANISME .ptg-drawer PIUTANG === */
-      .bbm-arc-backdrop {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(2, 6, 23, .55);
-        backdrop-filter: blur(2px);
-        z-index: 9998;
-      }
-      .bbm-arc-backdrop.is-open {
-        display: block;
-      }
-      .bbm-arc-drawer {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        width: 540px;
-        max-width: 96vw;
-        border-radius: 280px 0 0 280px;
-        background: linear-gradient(155deg,
-          rgba(59, 130, 246, 0.94) 0%,
-          rgba(168, 85, 247, 0.94) 35%,
-          rgba(244, 114, 182, 0.94) 68%,
-          rgba(56, 189, 248, 0.94) 100%);
-        backdrop-filter: blur(18px);
-        border-left: 3px solid rgba(255, 255, 255, 0.55);
-        border-top: 2px solid rgba(255, 255, 255, 0.35);
-        border-bottom: 2px solid rgba(255, 255, 255, 0.35);
-        box-shadow: none;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        z-index: 9999;
-        transform: translateX(100%);
-        transition: transform .25s ease;
-      }
-      .bbm-arc-drawer.is-open {
-        transform: translateX(0);
-        box-shadow:
-          -14px 0 42px rgba(124, 58, 237, 0.45),
-          -4px 0 20px rgba(236, 72, 153, 0.35),
-          inset 4px 0 24px rgba(255, 255, 255, 0.22);
-      }
+      
+      
+      
+      
     
       /* === POLISH AKHIR: ISI FORM RAPI DI DALAM LENGKUNGAN === */
       .bbm-arc-head {
@@ -2621,6 +2579,109 @@
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
+      }
+    
+      /* === 100% IDENTIK .ptg-drawer PIUTANG (ASLI) === */
+      .bbm-arc-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9998;
+        background: rgba(2, 6, 23, .55);
+        backdrop-filter: blur(2px);
+      }
+      .bbm-arc-backdrop.is-open {
+        display: block;
+      }
+      .bbm-arc-drawer {
+        position: fixed;
+        right: 0;
+        top: 2vh !important;
+        bottom: 2vh !important;
+        width: 540px !important;
+        max-width: 96vw !important;
+        z-index: 9999;
+        border-radius: 280px 0 0 280px !important;
+        background: linear-gradient(155deg,
+          rgba(37, 99, 235, 0.94) 0%,
+          rgba(124, 58, 237, 0.94) 32%,
+          rgba(236, 72, 153, 0.92) 65%,
+          rgba(14, 165, 233, 0.94) 100%) !important;
+        backdrop-filter: blur(18px) !important;
+        border-left: 3px solid rgba(255, 255, 255, 0.55) !important;
+        border-top: 2px solid rgba(255, 255, 255, 0.35) !important;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.35) !important;
+        box-shadow: none;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        transform: translateX(100%);
+        transition: transform .25s ease;
+      }
+      .bbm-arc-drawer.is-open {
+        transform: translateX(0);
+        box-shadow:
+          -14px 0 42px rgba(124, 58, 237, 0.45),
+          -4px 0 20px rgba(236, 72, 153, 0.35),
+          inset 4px 0 24px rgba(255, 255, 255, 0.22) !important;
+      }
+      .bbm-arc-head {
+        position: relative !important;
+        justify-content: center !important;
+        padding: 18px 60px 12px 145px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.25) !important;
+        flex-shrink: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+      .bbm-arc-head h3 {
+        color: #ffffff !important;
+        font-size: 15px !important;
+        text-align: center !important;
+        width: 100% !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      }
+      .bbm-arc-close {
+        position: absolute !important;
+        right: 22px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        color: #ffffff !important;
+        background: rgba(255, 255, 255, 0.22) !important;
+        border: none !important;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0 !important;
+      }
+      .bbm-arc-body {
+        padding: 10px 26px 10px 145px !important;
+        gap: 8px !important;
+        overflow-y: auto !important;
+        flex: 1 !important;
+      }
+      /* Hilangkan kotak background gelap bawaan form di dalam drawer */
+      .bbm-arc-body form,
+      .bbm-arc-body div,
+      .bbm-arc-body section,
+      .bbm-arc-body fieldset {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .bbm-arc-body input,
+      .bbm-arc-body select,
+      .bbm-arc-body textarea {
+        background: rgba(15, 23, 42, 0.72) !important;
+        border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        color: #f8fafc !important;
       }
     </style>
   </head>
@@ -5808,26 +5869,7 @@
     });
 
 
-    // === SALIN TINGGI & POSISI ATAS-BAWAH PERSIS SEPERTI .ptg-drawer (PIUTANG) ===
     
-    
-    
-    drawer.style.setProperty("border-radius", "280px 0 0 280px", "important");
-    
-    // Sync lokasi piksel presisi mengikuti jendela modul aktif (identik dengan .ptg-drawer Piutang)
-    const activeWin = document.querySelector(".genie-window, #genie-window, [class*='app-window']");
-    if (activeWin) {
-      const r = activeWin.getBoundingClientRect();
-      if (r.height > 200) {
-        const topPx = Math.round(r.top + r.height * 0.02) + "px";
-        const heightPx = Math.round(r.height * 0.96) + "px";
-        drawer.style.setProperty("top", topPx, "important");
-        drawer.style.setProperty("height", heightPx, "important");
-        drawer.style.setProperty("right", Math.max(0, Math.round(window.innerWidth - r.right)) + "px", "important");
-        backdrop.style.setProperty("top", Math.round(r.top) + "px", "important");
-        backdrop.style.setProperty("height", Math.round(r.height) + "px", "important");
-      }
-    }
     void drawer.offsetWidth;
     requestAnimationFrame(() => drawer.classList.add("is-open"));
 
