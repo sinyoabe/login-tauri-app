@@ -5826,27 +5826,27 @@
   let placeholder = null;
 
   function closeArcDrawer() {
-    drawer.classList.remove("is-open");
-    backdrop.classList.remove("is-open");
-    if (activeFormEl && placeholder && placeholder.parentNode) {
+  drawer.classList.remove("is-open");
+  backdrop.classList.remove("is-open");
+  if (activeFormEl && placeholder && placeholder.parentNode) {
+    try {
       placeholder.parentNode.insertBefore(activeFormEl, placeholder);
       activeFormEl.style.display = "none";
       placeholder.remove();
+    } catch (err) {
+      console.warn("Arc drawer restore warning:", err);
     }
-    activeFormEl = null;
-    placeholder = null;
   }
+  activeFormEl = null;
+  placeholder = null;
+}
 
-  function openArcDrawer(title, formEl) {
+function openArcDrawer(title, formEl) {
     if (!formEl) return;
     if (activeFormEl && activeFormEl !== formEl) closeArcDrawer();
 
     activeFormEl = formEl;
-  const hostWin = formEl.closest(".window, .app-window, .module-window, .win-body, .win-content") || formEl.parentNode;
-  if (hostWin && backdrop.parentNode !== hostWin) {
-    hostWin.appendChild(backdrop);
-    hostWin.appendChild(drawer);
-  }
+
     placeholder = document.createComment("bbm-arc-placeholder");
     formEl.parentNode.insertBefore(placeholder, formEl);
 
@@ -5854,6 +5854,8 @@
     bodyEl.innerHTML = "";
     formEl.style.display = "block";
     bodyEl.appendChild(formEl);
+  backdrop.classList.add("is-open");
+  drawer.classList.add("is-open");
 
     // Paksa semua baris grid/flex di dalam drawer jadi 2 kolom rapi (terutama form Produksi)
     formEl.querySelectorAll("div").forEach((el) => {
