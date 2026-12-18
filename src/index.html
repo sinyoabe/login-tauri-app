@@ -2679,9 +2679,17 @@
       .bbm-arc-body input,
       .bbm-arc-body select,
       .bbm-arc-body textarea {
-        background: rgba(15, 23, 42, 0.72) !important;
-        border: 1px solid rgba(255, 255, 255, 0.25) !important;
-        color: #f8fafc !important;
+        background: rgba(255, 255, 255, 0.16) !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        color: #ffffff !important;
+      }
+      .bbm-arc-body input::placeholder,
+      .bbm-arc-body textarea::placeholder {
+        color: rgba(255, 255, 255, 0.65) !important;
+      }
+      .bbm-arc-body select option {
+        background: #4c1d95 !important;
+        color: #ffffff !important;
       }
     </style>
   </head>
@@ -5828,22 +5836,12 @@
   function closeArcDrawer() {
   drawer.classList.remove("is-open");
   backdrop.classList.remove("is-open");
-  if (activeFormEl && placeholder && placeholder.parentNode) {
-    try {
-      placeholder.parentNode.insertBefore(activeFormEl, placeholder);
-      activeFormEl.style.display = "none";
-      placeholder.remove();
-    } catch (err) {
-      console.warn("Arc drawer restore warning:", err);
-    }
-  }
-  activeFormEl = null;
-  placeholder = null;
 }
 
 function openArcDrawer(title, formEl) {
     if (!formEl) return;
-    if (activeFormEl && activeFormEl !== formEl) closeArcDrawer();
+    if (activeFormEl === formEl) { formEl.style.display = "block"; drawer.style.display = "flex"; backdrop.classList.add("is-open"); drawer.classList.add("is-open"); return; }
+  if (activeFormEl && activeFormEl !== formEl) closeArcDrawer();
 
     activeFormEl = formEl;
   const hostWin = formEl.closest(".window, .app-window, .module-window, .win-body, .win-content") || formEl.parentNode;
@@ -5857,7 +5855,7 @@ function openArcDrawer(title, formEl) {
 
     titleEl.textContent = title;
     bodyEl.innerHTML = "";
-    formEl.style.display = "block";
+    formEl.style.display = "block"; drawer.style.display = "flex"; backdrop.classList.add("is-open"); drawer.classList.add("is-open");
     bodyEl.appendChild(formEl);
   backdrop.classList.add("is-open");
   drawer.classList.add("is-open");
