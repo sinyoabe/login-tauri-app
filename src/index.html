@@ -2752,6 +2752,15 @@
       .bbm-arc-drawer:not(.is-open) {
         pointer-events: none !important;
       }
+    
+      /* === KUNCI OVERFLOW HORIZONTAL AGAR .focus() TIDAK MENGGESER LAYAR === */
+      #invoice-genie-window,
+      #invoice-genie-window > div,
+      #invoice-genie-window .prod-wrap,
+      .genie-window,
+      .genie-body {
+        overflow-x: hidden !important;
+      }
     </style>
   </head>
   <body>
@@ -3976,7 +3985,7 @@
             if (form) {
               form.classList.toggle("is-collapsed");
               if (!form.classList.contains("is-collapsed")) {
-                document.getElementById("in-rekanan")?.focus();
+                document.getElementById("in-rekanan")?.focus({preventScroll: true});
               }
             }
           });
