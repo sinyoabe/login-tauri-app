@@ -1995,13 +1995,13 @@
       .ptg-wrap.ptg-is-light .ptg-seg-btn { background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #334155 !important; }
       .ptg-wrap.ptg-is-light .ptg-seg-btn.is-active { background: #2563eb !important; border-color: #2563eb !important; color: #fff !important; }
 
-      /* === UBAH BENTUK DRAWER KANAN: SETENGAH LINGKARAN KE KIRI + WARNA-WARNI === */
+      /* === UBAH BENTUK DRAWER KANAN: SETENGAH LINGKARAN KE KIRI + WARNA-WARNI (RAPI) === */
       .ptg-drawer {
-        width: 470px !important;
-        max-width: 94vw !important;
-        top: 2.5vh !important;
-        bottom: 2.5vh !important;
-        border-radius: 260px 0 0 260px !important;
+        width: 540px !important;
+        max-width: 96vw !important;
+        top: 2vh !important;
+        bottom: 2vh !important;
+        border-radius: 280px 0 0 280px !important;
         background: linear-gradient(155deg,
           rgba(37, 99, 235, 0.94) 0%,
           rgba(124, 58, 237, 0.94) 32%,
@@ -2016,45 +2016,68 @@
           -4px 0 20px rgba(236, 72, 153, 0.35),
           inset 4px 0 24px rgba(255, 255, 255, 0.22) !important;
         overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
       }
       .ptg-drawer-head {
-        padding: 22px 24px 14px 90px !important;
+        padding: 18px 26px 12px 145px !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.25) !important;
+        flex-shrink: 0 !important;
       }
       .ptg-drawer-head h3 {
         color: #ffffff !important;
+        font-size: 15px !important;
+        white-space: nowrap !important;
         text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
       }
       .ptg-drawer-close {
         color: #ffffff !important;
-        background: rgba(255, 255, 255, 0.2) !important;
+        background: rgba(255, 255, 255, 0.22) !important;
         border-radius: 50%;
         width: 30px;
         height: 30px;
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0 !important;
       }
       .ptg-drawer-body {
-        padding: 14px 24px 14px 108px !important;
+        padding: 10px 26px 10px 145px !important;
+        gap: 8px !important;
+        overflow-y: auto !important;
+        flex: 1 !important;
       }
       .ptg-field label {
         color: #ffffff !important;
+        margin-bottom: 3px !important;
+        font-size: 11px !important;
         text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
       }
       .ptg-field input,
       .ptg-field select,
       .ptg-field textarea {
+        padding: 7px 10px !important;
+        font-size: 12px !important;
         background: rgba(15, 23, 42, 0.55) !important;
         border: 1px solid rgba(255, 255, 255, 0.4) !important;
         color: #ffffff !important;
         backdrop-filter: blur(6px);
       }
+      .ptg-field textarea {
+        min-height: 46px !important;
+        max-height: 58px !important;
+        resize: none !important;
+      }
       .ptg-field input::placeholder,
       .ptg-field textarea::placeholder {
         color: rgba(255, 255, 255, 0.7) !important;
       }
+      .ptg-chips {
+        margin-top: 4px !important;
+        gap: 5px !important;
+      }
       .ptg-chip {
+        padding: 3px 9px !important;
         background: rgba(255, 255, 255, 0.22) !important;
         border: 1px solid rgba(255, 255, 255, 0.45) !important;
         color: #ffffff !important;
@@ -2066,6 +2089,7 @@
         color: #1e293b !important;
       }
       .ptg-seg-btn {
+        padding: 6px 6px !important;
         background: rgba(15, 23, 42, 0.45) !important;
         border: 1px solid rgba(255, 255, 255, 0.35) !important;
         color: #f8fafc !important;
@@ -2076,8 +2100,9 @@
         color: #0f172a !important;
       }
       .ptg-drawer-foot {
-        padding: 14px 24px 22px 92px !important;
+        padding: 12px 26px 18px 145px !important;
         border-top: 1px solid rgba(255, 255, 255, 0.25) !important;
+        flex-shrink: 0 !important;
       }
       #ptgCancelDrawer {
         background: rgba(15, 23, 42, 0.45) !important;
@@ -2089,7 +2114,6 @@
         color: #ffffff !important;
         box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45);
       }
-      /* Penyesuaian ringan untuk tema Putih */
       .ptg-wrap.ptg-is-light .ptg-drawer {
         background: linear-gradient(155deg,
           rgba(59, 130, 246, 0.94) 0%,
