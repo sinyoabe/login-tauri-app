@@ -1629,6 +1629,60 @@
       .theme-light .ptg-kpi.is-yellow .ptg-kpi-val { color: #ca8a04; }
       .genie-window.theme-light .ptg-kpi.is-green .ptg-kpi-val,
       .theme-light .ptg-kpi.is-green .ptg-kpi-val { color: #15803d; }
+
+      /* === MODUL INVOICE / TAGIHAN (PT BBM) === */
+      .inv-wrap { display: flex; flex-direction: column; gap: 14px; font-family: inherit; }
+      .inv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+      .inv-title { margin: 0; font-size: 18px; font-weight: 700; color: #f8fafc; }
+      .inv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      .inv-btn { border: none; border-radius: 7px; padding: 7px 13px; font-size: 12px; font-weight: 600; cursor: pointer; transition: opacity .15s, transform .15s; }
+      .inv-btn:hover { opacity: .9; transform: translateY(-1px); }
+      .inv-green { background: #16a34a; color: #fff; }
+      .inv-blue { background: #1e40af; color: #fff; }
+      .inv-red { background: #dc2626; color: #fff; padding: 5px 9px; font-size: 11px; }
+      .inv-outline { background: rgba(255,255,255,.08); color: #e2e8f0; border: 1px solid rgba(148,163,184,.35); }
+      .inv-card { background: rgba(15,23,42,.55); border: 1px solid rgba(148,163,184,.25); border-radius: 10px; padding: 14px; }
+      .inv-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
+      .inv-field label { display: block; font-size: 11px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
+      .inv-field input, .inv-field select { width: 100%; box-sizing: border-box; padding: 7px 9px; font-size: 12px; border: 1px solid rgba(148,163,184,.35); border-radius: 6px; background: rgba(15,23,42,.85); color: #f8fafc; outline: none; }
+      .inv-field input:focus, .inv-field select:focus { border-color: #facc15; }
+      .inv-filter-foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+      .inv-form-panel { display: none; background: rgba(30,41,59,.85); border: 1px solid rgba(96,165,250,.4); border-radius: 10px; padding: 14px; }
+      .inv-form-panel.is-open { display: block; }
+      .inv-form-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
+      .inv-subhead { font-size: 12px; font-weight: 700; color: #facc15; margin: 10px 0 8px; }
+      .inv-items-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 8px; }
+      .inv-items-table th { background: rgba(15,23,42,.75); color: #cbd5e1; text-align: left; padding: 8px 10px; border: 1px solid rgba(148,163,184,.25); }
+      .inv-items-table td { padding: 6px 8px; border: 1px solid rgba(148,163,184,.2); }
+      .inv-items-table input, .inv-items-table select { width: 100%; box-sizing: border-box; padding: 6px 8px; font-size: 12px; border: 1px solid rgba(148,163,184,.35); border-radius: 5px; background: rgba(15,23,42,.85); color: #f8fafc; }
+      .inv-summary-grid { display: grid; grid-template-columns: 2fr 0.7fr 1fr 1fr; gap: 10px; margin-top: 12px; align-items: end; }
+      .inv-readonly-box { padding: 7px 10px; border-radius: 6px; background: rgba(15,23,42,.6); border: 1px solid rgba(148,163,184,.25); font-size: 13px; font-weight: 700; color: #f8fafc; text-align: right; }
+      .inv-readonly-box.is-total { color: #facc15; }
+      .inv-form-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+      .inv-table-wrap { width: 100%; overflow-x: auto; }
+      .inv-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 680px; }
+      .inv-table th { background: rgba(30,41,59,.9); color: #f8fafc; font-weight: 700; text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(148,163,184,.25); white-space: nowrap; }
+      .inv-table td { padding: 10px 12px; border-bottom: 1px solid rgba(148,163,184,.16); color: #e2e8f0; }
+      .inv-empty { text-align: center !important; padding: 26px 12px !important; color: #94a3b8 !important; font-style: italic; }
+
+      /* Adaptasi otomatis ke Tema Putih bawaan jendela Genie */
+      .genie-window.theme-light .inv-title, .theme-light .inv-title, [data-theme="light"] .inv-title { color: #0f172a; }
+      .genie-window.theme-light .inv-card, .theme-light .inv-card, [data-theme="light"] .inv-card { background: #ffffff; border-color: #e2e8f0; }
+      .genie-window.theme-light .inv-form-panel, .theme-light .inv-form-panel, [data-theme="light"] .inv-form-panel { background: #f8fafc; border-color: #bfdbfe; }
+      .genie-window.theme-light .inv-subhead, .theme-light .inv-subhead, [data-theme="light"] .inv-subhead { color: #1e3a8a; }
+      .genie-window.theme-light .inv-field label, .theme-light .inv-field label, [data-theme="light"] .inv-field label { color: #475569; }
+      .genie-window.theme-light .inv-field input, .genie-window.theme-light .inv-field select,
+      .theme-light .inv-field input, .theme-light .inv-field select,
+      .genie-window.theme-light .inv-items-table input, .genie-window.theme-light .inv-items-table select,
+      .theme-light .inv-items-table input, .theme-light .inv-items-table select { background: #ffffff; border-color: #cbd5e1; color: #0f172a; }
+      .genie-window.theme-light .inv-items-table th, .theme-light .inv-items-table th { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+      .genie-window.theme-light .inv-items-table td, .theme-light .inv-items-table td { border-color: #e2e8f0; }
+      .genie-window.theme-light .inv-readonly-box, .theme-light .inv-readonly-box { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
+      .genie-window.theme-light .inv-readonly-box.is-total, .theme-light .inv-readonly-box.is-total { color: #1d4ed8; }
+      .genie-window.theme-light .inv-outline, .theme-light .inv-outline { background: #f8fafc; color: #334155; border-color: #cbd5e1; }
+      .genie-window.theme-light .inv-table th, .theme-light .inv-table th { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+      .genie-window.theme-light .inv-table td, .theme-light .inv-table td { color: #334155; border-color: #e2e8f0; }
+      @media (max-width: 760px) { .inv-summary-grid { grid-template-columns: 1fr 1fr; } }
     </style>
   </head>
   <body>
@@ -3077,6 +3131,203 @@
         panels.forEach((p) => { p.style.display = p.dataset.ptgPanel === target ? "block" : "none"; });
       });
     });
+
+    return;
+  }
+
+  if (modName === "Invoice") {
+    body.innerHTML = `
+      <div class="inv-wrap">
+        <div class="inv-head">
+          <h2 class="inv-title">Data Invoice / Tagihan</h2>
+          <div class="inv-actions">
+            <button type="button" class="inv-btn inv-green" id="invExportExcel">Export Excel</button>
+            <button type="button" class="inv-btn inv-blue" id="invToggleForm">+ Buat Invoice Baru</button>
+          </div>
+        </div>
+
+        <div class="inv-card">
+          <div class="inv-filter-grid">
+            <div class="inv-field">
+              <label for="invSearch">Pencarian Kata Kunci</label>
+              <input id="invSearch" type="text" placeholder="Ketik kata pencarian...">
+            </div>
+            <div class="inv-field">
+              <label for="invDariTgl">Dari Tgl</label>
+              <input id="invDariTgl" type="date">
+            </div>
+            <div class="inv-field">
+              <label for="invSampaiTgl">Sampai Tgl</label>
+              <input id="invSampaiTgl" type="date">
+            </div>
+          </div>
+          <div class="inv-filter-foot">
+            <button type="button" class="inv-btn inv-outline" id="invResetFilter">&#8635; Reset Filter</button>
+          </div>
+        </div>
+
+        <div class="inv-form-panel" id="invFormPanel">
+          <div class="inv-form-grid-3">
+            <div class="inv-field">
+              <label for="invNo">No Invoice</label>
+              <input id="invNo" type="text" placeholder="INV-001">
+            </div>
+            <div class="inv-field">
+              <label for="invTanggal">Tanggal Terbit</label>
+              <input id="invTanggal" type="date">
+            </div>
+            <div class="inv-field">
+              <label for="invKonsumen">Nama Konsumen / Rekanan</label>
+              <input id="invKonsumen" type="text" placeholder="Nama Konsumen">
+            </div>
+          </div>
+
+          <div class="inv-subhead">Rincian Item Barang (Ambil dari Data Produksi):</div>
+          <div class="inv-table-wrap">
+            <table class="inv-items-table">
+              <thead>
+                <tr>
+                  <th style="width:45%;">Pilih Transaksi Produksi (Barang)</th>
+                  <th style="width:18%;">QTY / Satuan</th>
+                  <th style="width:27%;">Sub Total Harga (Rp)</th>
+                  <th style="width:10%; text-align:center;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="invItemsBody">
+                <tr class="inv-item-row">
+                  <td><select class="inv-item-prod"><option value="">-- Pilih Data Produksi --</option></select></td>
+                  <td><input type="text" class="inv-item-qty" placeholder="-"></td>
+                  <td><input type="number" class="inv-item-sub" min="0" value="0"></td>
+                  <td style="text-align:center;"><button type="button" class="inv-btn inv-red inv-del-row" title="Hapus baris">&#128465;</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button type="button" class="inv-btn inv-outline" id="invAddRow">+ Tambah Baris Produksi dari Produksi</button>
+
+          <div class="inv-summary-grid">
+            <div class="inv-field">
+              <label for="invCatatan">Keterangan / Catatan Rekap</label>
+              <input id="invCatatan" type="text" placeholder="Contoh: Tagihan Pengiriman Bulanan">
+            </div>
+            <div class="inv-field">
+              <label for="invPpn">PPN (%)</label>
+              <input id="invPpn" type="number" min="0" step="0.1" value="0">
+            </div>
+            <div class="inv-field">
+              <label>Sub Total</label>
+              <div class="inv-readonly-box" id="invSubTotal">0</div>
+            </div>
+            <div class="inv-field">
+              <label>Total + PPN (Rp)</label>
+              <div class="inv-readonly-box is-total" id="invGrandTotal">0</div>
+            </div>
+          </div>
+
+          <div class="inv-form-actions">
+            <button type="button" class="inv-btn inv-outline" id="invCancelForm">Batal</button>
+            <button type="button" class="inv-btn inv-blue" id="invSaveBtn">Simpan &amp; Terbitkan Invoice</button>
+          </div>
+        </div>
+
+        <div class="inv-card">
+          <div class="inv-table-wrap">
+            <table class="inv-table">
+              <thead>
+                <tr>
+                  <th>No Invoice</th>
+                  <th>Tanggal Terbit</th>
+                  <th>Nama Konsumen</th>
+                  <th>Uraian Produksi</th>
+                  <th>Total Tagihan (Rp)</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="invTableBody">
+                <tr><td colspan="6" class="inv-empty">Belum ada data invoice / tagihan. Siap dihubungkan ke data riil PT Beton Budi Mulya.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const formPanel = body.querySelector("#invFormPanel");
+    const btnToggle = body.querySelector("#invToggleForm");
+    const btnCancel = body.querySelector("#invCancelForm");
+    const btnReset = body.querySelector("#invResetFilter");
+    const btnAddRow = body.querySelector("#invAddRow");
+    const itemsBody = body.querySelector("#invItemsBody");
+    const ppnInput = body.querySelector("#invPpn");
+    const subTotalEl = body.querySelector("#invSubTotal");
+    const grandTotalEl = body.querySelector("#invGrandTotal");
+    const btnExport = body.querySelector("#invExportExcel");
+
+    const fmtRp = (n) => Number(n || 0).toLocaleString("id-ID");
+
+    function recalcInvoice() {
+      let sub = 0;
+      itemsBody.querySelectorAll(".inv-item-sub").forEach((inp) => {
+        sub += Number(inp.value || 0);
+      });
+      const ppnPct = Number(ppnInput.value || 0);
+      const grand = sub + (sub * ppnPct / 100);
+      subTotalEl.textContent = fmtRp(sub);
+      grandTotalEl.textContent = fmtRp(grand);
+    }
+
+    function bindRow(tr) {
+      const subInp = tr.querySelector(".inv-item-sub");
+      const delBtn = tr.querySelector(".inv-del-row");
+      if (subInp) subInp.addEventListener("input", recalcInvoice);
+      if (delBtn) {
+        delBtn.addEventListener("click", () => {
+          if (itemsBody.querySelectorAll(".inv-item-row").length > 1) {
+            tr.remove();
+            recalcInvoice();
+          } else {
+            tr.querySelector(".inv-item-qty").value = "";
+            tr.querySelector(".inv-item-sub").value = "0";
+            recalcInvoice();
+          }
+        });
+      }
+    }
+
+    itemsBody.querySelectorAll(".inv-item-row").forEach(bindRow);
+
+    if (btnToggle && formPanel) btnToggle.addEventListener("click", () => formPanel.classList.toggle("is-open"));
+    if (btnCancel && formPanel) btnCancel.addEventListener("click", () => formPanel.classList.remove("is-open"));
+    if (ppnInput) ppnInput.addEventListener("input", recalcInvoice);
+    if (btnReset) {
+      btnReset.addEventListener("click", () => {
+        body.querySelectorAll(".inv-filter-grid input").forEach((el) => { el.value = ""; });
+      });
+    }
+    if (btnAddRow && itemsBody) {
+      btnAddRow.addEventListener("click", () => {
+        const tr = document.createElement("tr");
+        tr.className = "inv-item-row";
+        tr.innerHTML = `
+          <td><select class="inv-item-prod"><option value="">-- Pilih Data Produksi --</option></select></td>
+          <td><input type="text" class="inv-item-qty" placeholder="-"></td>
+          <td><input type="number" class="inv-item-sub" min="0" value="0"></td>
+          <td style="text-align:center;"><button type="button" class="inv-btn inv-red inv-del-row" title="Hapus baris">&#128465;</button></td>
+        `;
+        itemsBody.appendChild(tr);
+        bindRow(tr);
+      });
+    }
+    if (btnExport) {
+      btnExport.addEventListener("click", () => {
+        const csv = "No Invoice,Tanggal Terbit,Nama Konsumen,Uraian Produksi,Total Tagihan (Rp)\n";
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "data_invoice_bbm.csv";
+        a.click();
+      });
+    }
 
     return;
   }
