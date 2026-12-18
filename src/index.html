@@ -2538,6 +2538,37 @@
       .bbm-arc-body [style*="grid-template-columns"] {
         gap: 8px 12px !important;
       }
+    
+      /* === KUNCI TINGGI SAMA PERSIS DENGAN PIUTANG (96vh) & LEBAR PROPORSIONAL === */
+      .bbm-arc-drawer {
+        top: 2vh !important;
+        bottom: 2vh !important;
+        height: 96vh !important;
+        width: 720px !important;
+        max-width: 90vw !important;
+        border-radius: 280px 0 0 280px !important;
+      }
+      .bbm-arc-head {
+        padding: 16px 56px 10px 145px !important;
+      }
+      .bbm-arc-body {
+        padding: 10px 24px 16px 145px !important;
+        overflow-y: auto !important;
+      }
+      .bbm-arc-body [style*="grid-template-columns"] {
+        gap: 6px 8px !important;
+      }
+      .bbm-arc-body input,
+      .bbm-arc-body select,
+      .bbm-arc-body textarea {
+        padding: 6px 8px !important;
+        font-size: 11px !important;
+        min-width: 0 !important;
+      }
+      .bbm-arc-body label {
+        font-size: 10px !important;
+        margin-bottom: 2px !important;
+      }
     </style>
   </head>
   <body>
@@ -5712,7 +5743,7 @@
         const kids = Array.from(el.children).filter((c) => c.offsetParent !== null || c.tagName === "DIV");
         if (kids.length >= 3 && el.querySelectorAll("input, select, textarea").length >= 3) {
           el.style.setProperty("display", "grid", "important");
-          el.style.setProperty("grid-template-columns", "repeat(4, minmax(135px, 1fr))", "important");
+          el.style.setProperty("grid-template-columns", "repeat(5, minmax(0, 1fr))", "important");
           el.style.setProperty("gap", "8px", "important");
         }
       }
