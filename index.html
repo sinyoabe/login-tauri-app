@@ -2888,6 +2888,8 @@
 </style>
   
 <style id="bbm-arc-arrow-style">
+#ptgDrawer::before,
+.ptg-drawer::before,
 .bbm-arc-drawer::before,
 .bbm-arc-drawer.is-open::before {
   content: "↔" !important;
@@ -5085,16 +5087,25 @@ function openArcDrawer(title, formEl) {
   var startWidth = 0;
 
   function getDrawer() {
-    return document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer.is-open") || document.querySelector(".bbm-arc-drawer");
+    return document.getElementById("ptgDrawer")
+      || document.querySelector(".ptg-drawer")
+      || document.getElementById("bbmGlobalArcDrawer")
+      || document.querySelector(".bbm-arc-drawer.is-open")
+      || document.querySelector(".bbm-arc-drawer");
+  }
+
+  function isVisible(el) {
+    if (!el) return false;
+    var st = getComputedStyle(el);
+    return st.display !== "none" && st.visibility !== "hidden" && el.getBoundingClientRect().width > 50;
   }
 
   document.addEventListener("pointerdown", function (e) {
     var drawer = getDrawer();
-    if (!drawer || !drawer.classList.contains("is-open")) return;
+    if (!isVisible(drawer)) return;
     var rect = drawer.getBoundingClientRect();
-    // Area pegangan: 32px di sepanjang tepi kiri drawer (termasuk sedikit di luar garis lengkung)
     if (e.clientY >= rect.top && e.clientY <= rect.bottom &&
-        e.clientX >= rect.left - 16 && e.clientX <= rect.left + 32) {
+        e.clientX >= rect.left - 16 && e.clientX <= rect.left + 40) {
       isResizing = true;
       activeDrawer = drawer;
       startX = e.clientX;
@@ -5118,10 +5129,10 @@ function openArcDrawer(title, formEl) {
     }
 
     var drawer = getDrawer();
-    if (!drawer || !drawer.classList.contains("is-open")) return;
+    if (!isVisible(drawer)) return;
     var rect = drawer.getBoundingClientRect();
     if (e.clientY >= rect.top && e.clientY <= rect.bottom &&
-        e.clientX >= rect.left - 16 && e.clientX <= rect.left + 32) {
+        e.clientX >= rect.left - 16 && e.clientX <= rect.left + 40) {
       drawer.style.cursor = "ew-resize";
     } else {
       drawer.style.cursor = "";
