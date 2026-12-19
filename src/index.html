@@ -3089,6 +3089,24 @@
   overscroll-behavior: contain;
 }
 </style>
+<style id="bbm-arc-produksi-scroll-only">
+.bbm-arc-drawer-v2 .bbm-arc-body-v2,
+.bbm-arc-drawer-v2 [class*="body"] {
+  overflow-y: auto !important;
+  max-height: calc(100% - 130px) !important;
+}
+.bbm-arc-drawer-v2 .bbm-arc-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.bbm-arc-drawer-v2 .bbm-arc-form-grid input,
+.bbm-arc-drawer-v2 .bbm-arc-form-grid select {
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+</style>
 </head>
   <body>
   <canvas id="genie-canvas"></canvas>
@@ -5550,6 +5568,74 @@ function openArcDrawer(title, formEl) {
     e.preventDefault();
     e.stopPropagation();
     window.openBbmArcDrawer(window.BBM_MODULE_TEMPLATES[key]);
+  }, true);
+})();
+</script>
+
+<script id="bbm-arc-produksi-template-override">
+(function () {
+  var produksiHtml = [
+    '<div class="bbm-arc-form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">',
+      '<label>Tgl Transaksi<input type="date" name="tgl_transaksi" value="2026-11-25"></label>',
+      '<label>Cabang<select name="cabang"><option value="">Pilih Cabang</option><option value="Surabaya">Surabaya</option><option value="Bojonegoro">Bojonegoro</option></select></label>',
+      '<label>Kategori<select name="kategori"><option value="">Pilih Kategori</option><option value="Sewa Alat">Sewa Alat</option><option value="Ready Mix">Ready Mix</option></select></label>',
+      '<label>No Invoice<input type="text" name="no_invoice" placeholder="No Invoice"></label>',
+      '<label>Nama Rekanan / Konsumen<input type="text" name="nama_konsumen" placeholder="Nama Rekanan / Konsumen"></label>',
+      '<label>No Telp Konsumen<input type="text" name="no_telp" placeholder="No Telp Konsumen"></label>',
+      '<label>NPWP Konsumen<input type="text" name="npwp" placeholder="NPWP Konsumen"></label>',
+      '<label>Lokasi Proyek<input type="text" name="lokasi_proyek" placeholder="Lokasi Proyek"></label>',
+      '<label>Mutu Beton<input type="text" name="mutu_beton" placeholder="K250, Fc..."></label>',
+      '<label>Tipe Produk<select name="tipe_produk"><option value="RETAIL">RETAIL</option><option value="PROJECT">PROJECT</option></select></label>',
+      '<label>Ket CPompa<select name="ket_cpompa"><option value="">CP 1, CP 2...</option><option value="CP 00">CP 00</option><option value="CP 01">CP 01</option></select></label>',
+      '<label>Volume<input type="number" step="any" name="volume" placeholder="0"></label>',
+      '<label>Satuan<select name="satuan"><option value="m3">m3</option><option value="Ls">Ls</option></select></label>',
+      '<label>Harga Pokok Satuan (IDR)<input type="number" step="any" name="harga_satuan" placeholder="0"></label>',
+      '<label>Potongan Diskon (IDR)<input type="number" step="any" name="diskon" value="0"></label>',
+      '<label>PPN (%)<input type="number" step="any" name="ppn" value="0"></label>',
+      '<label>PPh (%)<input type="number" step="any" name="pph" value="0"></label>',
+      '<label>Total Tagihan Netto<input type="text" name="total_netto" value="0" readonly></label>',
+    '</div>'
+  ].join("");
+
+  function applyProduksiTemplate() {
+    window.BBM_MODULE_TEMPLATES = window.BBM_MODULE_TEMPLATES || {};
+    window.BBM_MODULE_TEMPLATES.PRODUKSI = {
+      title: "Input Produksi",
+      saveLabel: "Simpan Data",
+      bodyHtml: produksiHtml
+    };
+  }
+
+  applyProduksiTemplate();
+  document.addEventListener("DOMContentLoaded", applyProduksiTemplate);
+
+  function isProduksiContext(el) {
+    var cur = el;
+    while (cur && cur !== document.body) {
+      var txt = (cur.getAttribute && (cur.getAttribute("data-module") || cur.getAttribute("data-page") || cur.getAttribute("aria-label"))) || "";
+      if (/produksi/i.test(txt)) return true;
+      cur = cur.parentElement;
+    }
+    var heading = document.querySelector("h1, h2, .page-title, .module-title");
+    return !!(heading && /produksi/i.test(heading.textContent || ""));
+  }
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("button, [role=\"button\"], .btn, a");
+    if (!btn) return;
+    if (btn.closest("#ptgDrawer, .bbm-arc-drawer-v2")) return;
+
+    var label = (btn.innerText || btn.textContent || "").toLowerCase().replace(/\s+/g, " ").trim();
+    var isInputBaru = label.indexOf("input baru") !== -1 || label.indexOf("input produksi") !== -1 || label.indexOf("tambah produksi") !== -1;
+    if (!isInputBaru) return;
+    if (label.indexOf("input baru") !== -1 && !isProduksiContext(btn)) return;
+
+    applyProduksiTemplate();
+    if (typeof window.openBbmArcDrawer === "function") {
+      e.preventDefault();
+      e.stopPropagation();
+      window.openBbmArcDrawer(window.BBM_MODULE_TEMPLATES.PRODUKSI);
+    }
   }, true);
 })();
 </script>
