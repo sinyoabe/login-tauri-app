@@ -5156,184 +5156,17 @@ function openArcDrawer(title, formEl) {
         drawer = document.createElement("aside");
         drawer.id = "bbmGlobalArcDrawer";
         drawer.className = "bbm-arc-drawer";
-        drawer.innerHTML =
-          '<div class="bbm-arc-head">' +
-            '<h3 id="bbmGlobalArcTitle">Input Data</h3>' +
-            '<button type="button" class="bbm-arc-close" id="bbmGlobalArcClose">&times;</button>' +
-          '</div>' +
-          '<div class="bbm-arc-body" id="bbmGlobalArcBody"></div>';
-        document.body.appendChild(drawer);
-      }
-      return {
-        drawer: drawer,
-        backdrop: backdrop,
-        bodyEl: document.getElementById("bbmGlobalArcBody") || drawer.querySelector(".bbm-arc-body"),
-        titleEl: document.getElementById("bbmGlobalArcTitle") || drawer.querySelector(".bbm-arc-head h3")
-      };
-    }
-
-    document.addEventListener("click", function (e) {
-      var btn = e.target.closest("#btn-prod-new");
-      if (!btn) return;
-      var form = document.getElementById("prod-form");
-      if (!form) return; // biarkan handler asli jika #prod-form tidak ditemukan
-
-      e.preventDefault();
-      e.stopImmediatePropagation();
-
-      var ui = __ensureGlobalArcDrawer();
-      if (!ui.drawer || !ui.bodyEl) return;
-
-      if (ui.backdrop.parentNode !== document.body && !ui.backdrop.contains(document.body)) {
-        document.body.appendChild(ui.backdrop);
-      }
-      if (ui.drawer.parentNode !== document.body && !ui.drawer.contains(document.body)) {
-        document.body.appendChild(ui.drawer);
-      }
-
-      if (ui.titleEl) ui.titleEl.textContent = "Input Data Produksi";
-      form.classList.remove("is-collapsed");
-      form.style.display = "block";
-      form.style.visibility = "visible";
-      form.style.opacity = "1";
-
-      if (form.parentNode !== ui.bodyEl && !form.contains(ui.bodyEl)) {
-        ui.bodyEl.appendChild(form);
-      }
-
-      ui.backdrop.style.display = "block";
-      ui.backdrop.style.pointerEvents = "auto";
-      ui.backdrop.classList.add("is-open");
-      ui.drawer.style.display = "flex";
-      ui.drawer.classList.add("is-open");
-
-      var igw = document.getElementById("invoice-genie-window");
-      if (igw) igw.scrollLeft = 0;
-      setTimeout(function () { if (igw) igw.scrollLeft = 0; }, 60);
-    }, true);
-
-    document.addEventListener("click", function (e) {
-      if (e.target.closest("#bbmGlobalArcClose") || e.target.classList.contains("bbm-arc-backdrop")) {
-        var drawer = document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer");
-        var backdrop = document.querySelector(".bbm-arc-backdrop");
-        if (drawer) {
-          drawer.classList.remove("is-open");
-          drawer.style.display = "none";
-        }
-        if (backdrop) {
-          backdrop.classList.remove("is-open");
-          backdrop.style.display = "none";
-          backdrop.style.pointerEvents = "none";
-        }
-      }
-    }, true);
-  })();
-</script>
-
-<script id="bbm-arc-resize-script">
-(function initArcDrawerResizeGlobal() {
-  var isResizing = false;
-  var activeDrawer = null;
-  var startX = 0;
-  var startWidth = 0;
-
-  function getDrawer() {
-    return document.getElementById("ptgDrawer")
-      || document.querySelector(".ptg-drawer")
-      || document.getElementById("bbmGlobalArcDrawer")
-      || document.querySelector(".bbm-arc-drawer.is-open")
-      || document.querySelector(".bbm-arc-drawer");
-  }
-
-  function isVisible(el) {
-    if (!el) return false;
-    var st = getComputedStyle(el);
-    return st.display !== "none" && st.visibility !== "hidden" && el.getBoundingClientRect().width > 50;
-  }
-
-  document.addEventListener("pointerdown", function (e) {
-    var drawer = getDrawer();
-    if (!isVisible(drawer)) return;
-    var rect = drawer.getBoundingClientRect();
-    if (e.clientY >= rect.top && e.clientY <= rect.bottom &&
-        e.clientX >= rect.left - 16 && e.clientX <= rect.left + 40) {
-      isResizing = true;
-      activeDrawer = drawer;
-      startX = e.clientX;
-      startWidth = rect.width;
-      drawer.classList.add("is-resizing");
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  }, true);
-
-  document.addEventListener("pointermove", function (e) {
-    if (isResizing && activeDrawer) {
-      var delta = startX - e.clientX;
-      var minW = 420;
-      var maxW = Math.floor(window.innerWidth * 0.96);
-      var newW = Math.min(maxW, Math.max(minW, startWidth + delta));
-      activeDrawer.style.setProperty("width", newW + "px", "important");
-      activeDrawer.style.setProperty("max-width", "96vw", "important");
-      e.preventDefault();
-      return;
-    }
-
-    var drawer = getDrawer();
-    if (!isVisible(drawer)) return;
-    var rect = drawer.getBoundingClientRect();
-    if (e.clientY >= rect.top && e.clientY <= rect.bottom &&
-        e.clientX >= rect.left - 16 && e.clientX <= rect.left + 40) {
-      drawer.style.cursor = "ew-resize";
-    } else {
-      drawer.style.cursor = "";
-    }
-  }, true);
-
-  window.addEventListener("pointerup", function () {
-    if (!isResizing) return;
-    isResizing = false;
-    if (activeDrawer) {
-      activeDrawer.classList.remove("is-resizing");
-      activeDrawer.style.cursor = "";
-    }
-    activeDrawer = null;
-  }, true);
-})();
-</script>
-
-
-<script id="bbm-arc-reusable-script">
-(function initReusableArcDrawer() {
-  var backdrop = null;
-  var drawer = null;
-  var titleEl = null;
-  var bodyEl = null;
-  var saveBtn = null;
-  var currentOnSave = null;
-
-  var isResizing = false;
-  var startX = 0;
-  var startWidth = 0;
-
-  function ensureElements() {
-    if (drawer) return;
-    backdrop = document.createElement("div");
-    backdrop.className = "bbm-arc-backdrop-v2";
-
-    drawer = document.createElement("aside");
-    drawer.className = "bbm-arc-drawer-v2";
-    drawer.id = "bbmSharedArcDrawer";
-    drawer.innerHTML =
-      "<div class="bbm-arc-head-v2">" +
-        "<h3 class="bbm-arc-title-v2"></h3>" +
-        "<button type="button" class="bbm-arc-close-v2" aria-label="Tutup">&times;</button>" +
-      "</div>" +
-      "<div class="bbm-arc-body-v2"></div>" +
-      "<div class="bbm-arc-foot-v2">" +
-        "<button type="button" class="bbm-arc-btn-cancel">Batal</button>" +
-        "<button type="button" class="bbm-arc-btn-save">Simpan</button>" +
-      "</div>";
+        drawer.innerHTML = `
+      <div class="bbm-arc-head-v2">
+        <h3 class="bbm-arc-title-v2"></h3>
+        <button type="button" class="bbm-arc-close-v2" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="bbm-arc-body-v2"></div>
+      <div class="bbm-arc-foot-v2">
+        <button type="button" class="bbm-arc-btn-cancel">Batal</button>
+        <button type="button" class="bbm-arc-btn-save">Simpan</button>
+      </div>
+    `;
 
     document.body.appendChild(backdrop);
     document.body.appendChild(drawer);
@@ -5402,7 +5235,7 @@ function openArcDrawer(title, formEl) {
     ensureElements();
     opts = opts || {};
     titleEl.textContent = opts.title || "Form Data";
-    bodyEl.innerHTML = opts.bodyHtml || "<p style="opacity:.85;">Konten form siap diisi.</p>";
+    bodyEl.innerHTML = opts.bodyHtml || "<p style=\"opacity:.85;\">Konten form siap diisi.</p>";
     saveBtn.textContent = opts.saveLabel || "Simpan";
     currentOnSave = opts.onSave || closeDrawer;
     backdrop.classList.add("is-open");
@@ -5415,27 +5248,27 @@ function openArcDrawer(title, formEl) {
     PRODUKSI: {
       title: "Input Produksi",
       saveLabel: "Simpan Produksi",
-      bodyHtml: "<p style="opacity:.9;">Template drawer <b>PRODUKSI</b> siap dipakai (field tanggal, batch, mutu beton, volume, lokasi).</p>"
+      bodyHtml: "<p style=\"opacity:.9;\">Template drawer <b>PRODUKSI</b> siap dipakai (field tanggal, batch, mutu beton, volume, lokasi).</p>"
     },
     INVOICE: {
       title: "Buat Invoice Baru",
       saveLabel: "Simpan Invoice",
-      bodyHtml: "<p style="opacity:.9;">Template drawer <b>INVOICE</b> siap dipakai (field konsumen, no. invoice, tanggal, jatuh tempo, total).</p>"
+      bodyHtml: "<p style=\"opacity:.9;\">Template drawer <b>INVOICE</b> siap dipakai (field konsumen, no. invoice, tanggal, jatuh tempo, total).</p>"
     },
     BIAYA_OPERASIONAL: {
       title: "Catat Biaya Operasional",
       saveLabel: "Simpan Biaya",
-      bodyHtml: "<p style="opacity:.9;">Template drawer <b>BIAYA OPERASIONAL</b> siap dipakai (field kategori, tanggal, nominal, metode bayar, catatan).</p>"
+      bodyHtml: "<p style=\"opacity:.9;\">Template drawer <b>BIAYA OPERASIONAL</b> siap dipakai (field kategori, tanggal, nominal, metode bayar, catatan).</p>"
     },
     HUTANG_EKSTERNAL: {
       title: "Catat Hutang Eksternal",
       saveLabel: "Simpan Hutang",
-      bodyHtml: "<p style="opacity:.9;">Template drawer <b>HUTANG EKSTERNAL</b> siap dipakai (field kreditur/vendor, nominal, bunga/tenor, jatuh tempo).</p>"
+      bodyHtml: "<p style=\"opacity:.9;\">Template drawer <b>HUTANG EKSTERNAL</b> siap dipakai (field kreditur/vendor, nominal, bunga/tenor, jatuh tempo).</p>"
     },
     MANAJEMEN_GUDANG: {
       title: "Input Stok / Manajemen Gudang",
       saveLabel: "Simpan Stok",
-      bodyHtml: "<p style="opacity:.9;">Template drawer <b>MANAJEMEN GUDANG</b> siap dipakai (field material, jenis transaksi masuk/keluar, jumlah, satuan).</p>"
+      bodyHtml: "<p style=\"opacity:.9;\">Template drawer <b>MANAJEMEN GUDANG</b> siap dipakai (field material, jenis transaksi masuk/keluar, jumlah, satuan).</p>"
     }
   };
 })();
