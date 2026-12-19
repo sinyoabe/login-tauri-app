@@ -5440,5 +5440,72 @@ function openArcDrawer(title, formEl) {
   })();
 </script>
 
+
+<script id="bbm-ptg-drag-force-fix">
+(function () {
+  var resizing = false;
+  var sx = 0;
+  var sw = 0;
+  var activeEl = null;
+
+  function getDrawer() {
+    return document.getElementById("ptgDrawer");
+  }
+
+  function isOnLeftEdge(el, e) {
+    if (!el) return false;
+    var rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return false;
+    return (
+      e.clientY >= rect.top &&
+      e.clientY <= rect.bottom &&
+      e.clientX >= rect.left - 24 &&
+      e.clientX <= rect.left + 56
+    );
+  }
+
+  document.addEventListener("pointerdown", function (e) {
+    var ptg = getDrawer();
+    if (!isOnLeftEdge(ptg, e)) return;
+    resizing = true;
+    activeEl = ptg;
+    sx = e.clientX;
+    sw = ptg.getBoundingClientRect().width;
+    ptg.style.setProperty("transition", "none", "important");
+    document.body.style.cursor = "ew-resize";
+    document.body.style.userSelect = "none";
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
+  window.addEventListener("pointermove", function (e) {
+    if (resizing && activeEl) {
+      var delta = sx - e.clientX;
+      var minW = 420;
+      var maxW = Math.floor(window.innerWidth * 0.96);
+      var newW = Math.min(maxW, Math.max(minW, sw + delta));
+      activeEl.style.setProperty("width", newW + "px", "important");
+      activeEl.style.setProperty("max-width", "96vw", "important");
+      return;
+    }
+    var ptg = getDrawer();
+    if (isOnLeftEdge(ptg, e)) {
+      ptg.style.cursor = "ew-resize";
+    } else if (ptg) {
+      ptg.style.cursor = "";
+    }
+  }, true);
+
+  window.addEventListener("pointerup", function () {
+    if (!resizing) return;
+    if (activeEl) activeEl.style.removeProperty("transition");
+    resizing = false;
+    activeEl = null;
+    document.body.style.cursor = "";
+    document.body.style.userSelect = "";
+  }, true);
+})();
+</script>
+
 </body>
 </html>
