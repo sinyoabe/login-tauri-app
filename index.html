@@ -1999,10 +1999,8 @@
       .ptg-drawer {
         width: 540px !important;
         max-width: 96vw !important;
-        top: 10vh !important;
-        bottom: 10vh !important;
-        height: 80vh !important;
-        max-height: 80vh !important;
+        top: 2vh !important;
+        bottom: 2vh !important;
         border-radius: 280px 0 0 280px !important;
         background: linear-gradient(155deg,
           rgba(37, 99, 235, 0.94) 0%,
@@ -2598,10 +2596,8 @@
       .bbm-arc-drawer {
         position: fixed;
         right: 0;
-        top: 10vh !important;
-        bottom: 10vh !important;
-        height: 80vh !important;
-        max-height: 80vh !important;
+        top: 2vh !important;
+        bottom: 2vh !important;
         width: 540px !important;
         max-width: 96vw !important;
         z-index: 9999;
@@ -2782,27 +2778,25 @@
         scroll-behavior: auto !important;
       }
     
-      
-      /* === HANYA RAPIKAN ISI FORM PRODUKSI (TIDAK SENTUH UKURAN DRAWER) === */
-      #bbmGlobalArcBody #prod-form {
-        margin: 0 !important;
-        padding: 0 0 20px 0 !important;
-        border: none !important;
-        background: transparent !important;
-      }
-      #bbmGlobalArcBody #prod-form .prod-grid,
-      #bbmGlobalArcBody #prod-form .prod-form-grid,
-      #bbmGlobalArcBody #prod-form [class*="grid"] {
+      /* === RAPIKAN GRID FORM PRODUKSI DI DALAM DRAWER (2 KOLOM) === */
+      #bbmGlobalArcBody .prod-grid,
+      #bbmGlobalArcBody .prod-form-grid,
+      #bbmGlobalArcBody [class*="grid"] {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 8px 12px !important;
+        gap: 10px 12px !important;
       }
-      #bbmGlobalArcBody #prod-form input,
-      #bbmGlobalArcBody #prod-form select,
-      #bbmGlobalArcBody #prod-form textarea {
+      #bbmGlobalArcBody input,
+      #bbmGlobalArcBody select,
+      #bbmGlobalArcBody textarea {
         width: 100% !important;
         min-width: 0 !important;
         box-sizing: border-box !important;
+      }
+      #bbmGlobalArcBody .bbm-arc-body,
+      #bbmGlobalArcDrawer .bbm-arc-body {
+        padding: 16px 24px 28px 64px !important;
+        overflow-y: auto !important;
       }
     </style>
   </head>
@@ -6062,20 +6056,6 @@ function openArcDrawer(title, formEl) {
       ui.drawer.style.display = "flex";
       ui.drawer.classList.add("is-open");
 
-      // Kunci posisi & tinggi drawer mengikuti kotak jendela gelap Produksi (persis Piutang)
-      var winEl = document.getElementById("invoice-genie-window") || document.querySelector(".prod-window, .app-window, #prod-view");
-      if (winEl) {
-        var r = winEl.getBoundingClientRect();
-        var inset = 14;
-        var h = Math.max(360, Math.round(r.height - inset * 2));
-        ui.drawer.style.top = Math.round(r.top + inset) + "px";
-        ui.drawer.style.bottom = "auto";
-        ui.drawer.style.height = h + "px";
-        ui.drawer.style.maxHeight = h + "px";
-        ui.drawer.style.right = Math.max(0, Math.round(window.innerWidth - r.right)) + "px";
-      }
-
-
       var igw = document.getElementById("invoice-genie-window");
       if (igw) igw.scrollLeft = 0;
       setTimeout(function () { if (igw) igw.scrollLeft = 0; }, 60);
@@ -6098,7 +6078,5 @@ function openArcDrawer(title, formEl) {
     }, true);
   })();
 </script>
-
-
 </body>
 </html>
