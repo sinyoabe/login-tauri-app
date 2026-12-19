@@ -2799,26 +2799,27 @@
         overflow-y: auto !important;
       }
     
-      /* === UKURAN & POSISI PRESISI DRAWER SETENGAH LINGKARAN === */
+      
+      /* === PROPORSI PRESISI DRAWER PRODUKSI = MENU PIUTANG === */
       #bbmGlobalArcDrawer,
       .bbm-arc-drawer {
-        width: 590px !important;
+        width: 540px !important;
         max-width: 96vw !important;
-        top: 1.5vh !important;
-        bottom: 1.5vh !important;
+        top: 2vh !important;
+        bottom: 2vh !important;
         right: 0 !important;
-        border-radius: 300px 0 0 300px !important;
+        border-radius: 280px 0 0 280px !important;
         overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
       }
       #bbmGlobalArcDrawer .bbm-arc-head {
-        padding: 20px 26px 10px 105px !important;
+        padding: 24px 28px 12px 92px !important;
         flex-shrink: 0 !important;
       }
       #bbmGlobalArcDrawer .bbm-arc-body,
       #bbmGlobalArcBody {
-        padding: 8px 26px 34px 105px !important;
+        padding: 12px 28px 36px 92px !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
         flex: 1 1 auto !important;
@@ -2827,7 +2828,7 @@
       }
       #bbmGlobalArcBody #prod-form {
         margin: 0 !important;
-        padding: 0 0 24px 0 !important;
+        padding: 0 0 28px 0 !important;
         border: none !important;
         background: transparent !important;
       }
@@ -2836,7 +2837,12 @@
       #bbmGlobalArcBody [class*="grid"] {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 8px 12px !important;
+        gap: 10px 12px !important;
+      }
+      #bbmGlobalArcBody .prod-section-title,
+      #bbmGlobalArcBody h4 {
+        margin-top: 8px !important;
+        margin-bottom: 6px !important;
       }
     </style>
   </head>
