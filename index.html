@@ -2782,67 +2782,27 @@
         scroll-behavior: auto !important;
       }
     
-      /* === RAPIKAN GRID FORM PRODUKSI DI DALAM DRAWER (2 KOLOM) === */
-      #bbmGlobalArcBody .prod-grid,
-      #bbmGlobalArcBody .prod-form-grid,
-      #bbmGlobalArcBody [class*="grid"] {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 10px 12px !important;
-      }
-      #bbmGlobalArcBody input,
-      #bbmGlobalArcBody select,
-      #bbmGlobalArcBody textarea {
-        width: 100% !important;
-        min-width: 0 !important;
-        box-sizing: border-box !important;
-      }
-      #bbmGlobalArcBody .bbm-arc-body,
-      #bbmGlobalArcDrawer .bbm-arc-body {
-        padding: 16px 24px 28px 64px !important;
-        overflow-y: auto !important;
-      }
-    
       
-      
-      
-      /* === FINAL DRAWER PRODUKSI = PRESISI PIUTANG === */
-      #bbmGlobalArcDrawer,
-      .bbm-arc-drawer {
-        position: fixed !important;
-        width: 540px !important;
-        max-width: 96vw !important;
-        border-radius: 280px 0 0 280px !important;
-        overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        box-sizing: border-box !important;
-      }
-      #bbmGlobalArcDrawer .bbm-arc-head {
-        padding: 20px 28px 10px 92px !important;
-        flex-shrink: 0 !important;
-      }
-      #bbmGlobalArcDrawer .bbm-arc-body,
-      #bbmGlobalArcBody {
-        padding: 8px 28px 28px 92px !important;
-        overflow-y: auto !important;
-        overflow-x: hidden !important;
-        flex: 1 1 auto !important;
-        display: block !important;
-        box-sizing: border-box !important;
-      }
+      /* === HANYA RAPIKAN ISI FORM PRODUKSI (TIDAK SENTUH UKURAN DRAWER) === */
       #bbmGlobalArcBody #prod-form {
         margin: 0 !important;
         padding: 0 0 20px 0 !important;
         border: none !important;
         background: transparent !important;
       }
-      #bbmGlobalArcBody .prod-grid,
-      #bbmGlobalArcBody .prod-form-grid,
-      #bbmGlobalArcBody [class*="grid"] {
+      #bbmGlobalArcBody #prod-form .prod-grid,
+      #bbmGlobalArcBody #prod-form .prod-form-grid,
+      #bbmGlobalArcBody #prod-form [class*="grid"] {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 8px 12px !important;
+      }
+      #bbmGlobalArcBody #prod-form input,
+      #bbmGlobalArcBody #prod-form select,
+      #bbmGlobalArcBody #prod-form textarea {
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
       }
     </style>
   </head>
@@ -6139,30 +6099,6 @@ function openArcDrawer(title, formEl) {
   })();
 </script>
 
-<script>
-  (function () {
-    function lockProdDrawerToWindow() {
-      var drawer = document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer");
-      if (!drawer || !drawer.classList.contains("is-open")) return;
-      var winEl = document.getElementById("invoice-genie-window") || document.querySelector(".prod-window, .app-window, #prod-view");
-      if (!winEl) return;
-      var r = winEl.getBoundingClientRect();
-      var inset = 10;
-      var h = Math.max(360, Math.round(r.height - inset * 2));
-      drawer.style.setProperty("top", Math.round(r.top + inset) + "px", "important");
-      drawer.style.setProperty("bottom", "auto", "important");
-      drawer.style.setProperty("height", h + "px", "important");
-      drawer.style.setProperty("max-height", h + "px", "important");
-      drawer.style.setProperty("right", Math.max(0, Math.round(window.innerWidth - r.right)) + "px", "important");
-    }
-    document.addEventListener("click", function (e) {
-      if (e.target.closest("#btn-prod-new")) {
-        setTimeout(lockProdDrawerToWindow, 20);
-        setTimeout(lockProdDrawerToWindow, 120);
-      }
-    }, true);
-    window.addEventListener("resize", lockProdDrawerToWindow);
-  })();
-</script>
+
 </body>
 </html>
