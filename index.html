@@ -6109,6 +6109,20 @@ function openArcDrawer(title, formEl) {
       ui.drawer.style.display = "flex";
       ui.drawer.classList.add("is-open");
 
+      // Kunci posisi & tinggi drawer mengikuti kotak jendela gelap Produksi (persis Piutang)
+      var winEl = document.getElementById("invoice-genie-window") || document.querySelector(".prod-window, .app-window, #prod-view");
+      if (winEl) {
+        var r = winEl.getBoundingClientRect();
+        var inset = 14;
+        var h = Math.max(360, Math.round(r.height - inset * 2));
+        ui.drawer.style.top = Math.round(r.top + inset) + "px";
+        ui.drawer.style.bottom = "auto";
+        ui.drawer.style.height = h + "px";
+        ui.drawer.style.maxHeight = h + "px";
+        ui.drawer.style.right = Math.max(0, Math.round(window.innerWidth - r.right)) + "px";
+      }
+
+
       var igw = document.getElementById("invoice-genie-window");
       if (igw) igw.scrollLeft = 0;
       setTimeout(function () { if (igw) igw.scrollLeft = 0; }, 60);
