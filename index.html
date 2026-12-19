@@ -2798,7 +2798,27 @@
         padding: 16px 24px 28px 64px !important;
         overflow-y: auto !important;
       }
-    </style>
+    
+/* === FITUR RESIZE KIRI .bbm-arc-drawer (tanpa ubah baseline 4c4b1a3) === */
+.bbm-arc-drawer.is-resizing {
+  transition: none !important;
+  user-select: none !important;
+}
+.bbm-arc-resize-handle {
+  position: absolute;
+  top: 0;
+  left: -8px;
+  width: 18px;
+  height: 100%;
+  cursor: ew-resize;
+  z-index: 9999;
+  background: transparent;
+}
+.bbm-arc-resize-handle:hover,
+.bbm-arc-drawer.is-resizing .bbm-arc-resize-handle {
+  background: linear-gradient(90deg, rgba(255,255,255,0.22), transparent);
+}
+</style>
   </head>
   <body>
   <canvas id="genie-canvas"></canvas>
@@ -4961,5 +4981,60 @@ function openArcDrawer(title, formEl) {
     }, true);
   })();
 </script>
+
+<script id="bbm-arc-resize-script">
+(function initArcDrawerResize() {
+  function attachHandle() {
+    var drawer = document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer");
+    if (!drawer) return false;
+    if (drawer.querySelector(".bbm-arc-resize-handle")) return true;
+
+    var handle = document.createElement("div");
+    handle.className = "bbm-arc-resize-handle";
+    handle.title = "Geser ke kiri/kanan untuk mengubah lebar";
+    drawer.appendChild(handle);
+
+    var isResizing = false;
+    var startX = 0;
+    var startWidth = 0;
+
+    handle.addEventListener("pointerdown", function (e) {
+      isResizing = true;
+      startX = e.clientX;
+      startWidth = drawer.getBoundingClientRect().width;
+      drawer.classList.add("is-resizing");
+      try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    window.addEventListener("pointermove", function (e) {
+      if (!isResizing) return;
+      var delta = startX - e.clientX;
+      var minW = 420;
+      var maxW = Math.floor(window.innerWidth * 0.92);
+      var newW = Math.min(maxW, Math.max(minW, startWidth + delta));
+      drawer.style.setProperty("width", newW + "px", "important");
+      drawer.style.setProperty("max-width", "92vw", "important");
+    });
+
+    window.addEventListener("pointerup", function () {
+      if (!isResizing) return;
+      isResizing = false;
+      drawer.classList.remove("is-resizing");
+    });
+
+    return true;
+  }
+
+  if (!attachHandle()) {
+    var obs = new MutationObserver(function () {
+      if (attachHandle()) obs.disconnect();
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  }
+})();
+</script>
+
 </body>
 </html>
