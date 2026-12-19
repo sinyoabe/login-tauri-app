@@ -2860,6 +2860,31 @@
   background: rgba(255, 255, 255, 0.4);
   transform: translate(-2px, -50%) scale(1.08);
 }
+
+/* === INDIKATOR VISUAL PANAH GESER ↔ LANGSUNG DI DRAWER === */
+.bbm-arc-drawer.is-open::before {
+  content: "↔";
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+  z-index: 99999;
+  cursor: ew-resize;
+  pointer-events: none;
+}
 </style>
   </head>
   <body>
