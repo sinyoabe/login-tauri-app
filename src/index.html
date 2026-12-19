@@ -3999,7 +3999,7 @@
           document.getElementById("btn-prod-new")?.addEventListener("click", () => {
             const form = document.getElementById("prod-form");
             if (form) {
-              form.classList.toggle("is-collapsed");
+              form.classList.remove("is-collapsed"); if (typeof openArcDrawer === "function") { openArcDrawer("Input Data Produksi", form); return; }
               if (!form.classList.contains("is-collapsed")) {
                 document.getElementById("in-rekanan")?.focus();
               }
@@ -5925,12 +5925,13 @@
 }
 
 function openArcDrawer(title, formEl) {
-  var _drawer = document.querySelector(".bbm-arc-drawer");
+  var _drawer = document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer");
   var _backdrop = document.querySelector(".bbm-arc-backdrop");
-  var _bodyEl = document.querySelector(".bbm-arc-body");
-  var _titleEl = document.querySelector(".bbm-arc-title");
-  if (!_drawer || !_backdrop || !_bodyEl) return;
-  drawer = _drawer; backdrop = _backdrop; bodyEl = _bodyEl; titleEl = _titleEl;
+  var _bodyEl = document.getElementById("bbmGlobalArcBody") || document.querySelector(".bbm-arc-body");
+  var _titleEl = document.getElementById("bbmGlobalArcTitle") || document.querySelector(".bbm-arc-title");
+  if (!_drawer || !_bodyEl) return;
+  drawer = _drawer; bodyEl = _bodyEl; titleEl = _titleEl;
+  if (_backdrop) backdrop = _backdrop;
   if (titleEl && title) titleEl.textContent = title;
 
   // Pastikan backdrop & drawer selalu di document.body (tidak pernah masuk ke dalam formEl)
