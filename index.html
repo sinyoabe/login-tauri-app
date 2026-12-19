@@ -2894,25 +2894,41 @@
 .bbm-arc-drawer.is-open::before {
   content: "↔" !important;
   position: absolute !important;
-  left: 8px !important;
+  left: 10px !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
-  width: 30px !important;
-  height: 46px !important;
+  width: 24px !important;
+  height: 44px !important;
   border-radius: 999px !important;
-  background: rgba(255, 255, 255, 0.28) !important;
-  border: 2px solid rgba(255, 255, 255, 0.85) !important;
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.72) !important;
   color: #ffffff !important;
-  font-size: 18px !important;
-  font-weight: bold !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
   line-height: 1 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
   backdrop-filter: blur(8px) !important;
   z-index: 99999 !important;
   pointer-events: none !important;
+  transition: background 0.15s ease, transform 0.15s ease !important;
+}
+
+#ptgDrawer.is-resizing::before,
+.ptg-drawer.is-resizing::before,
+.bbm-arc-drawer.is-resizing::before {
+  background: rgba(255, 255, 255, 0.4) !important;
+  transform: translateY(-50%) scale(1.06) !important;
+}
+
+/* Beri ruang aman di kiri form agar tidak bertabrakan dengan pil panah */
+#ptgDrawer .ptg-drawer-head,
+#ptgDrawer .ptg-drawer-body,
+.ptg-drawer .ptg-drawer-head,
+.ptg-drawer .ptg-drawer-body {
+  padding-left: 44px !important;
 }
 </style>
 
@@ -4891,7 +4907,7 @@ if (modName === "Manajemen Gudang") {
     setTimeout(syncInvoiceTheme, 60);
   });
   setInterval(syncInvoiceTheme, 250);
-})();
+}
 </script>
 
 <script id="bbm-logout-auto-refresh">
