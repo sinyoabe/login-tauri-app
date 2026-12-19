@@ -4810,17 +4810,17 @@ if (modName === "Manajemen Gudang") {
             suppressClick = false;
           }
         }, true);
-
-        const initContainer = getDockContainer();
+const initContainer = getDockContainer();
         if (initContainer) {
           restoreOrder(initContainer);
         } else {
           window.addEventListener("DOMContentLoaded", function () {
             const c = getDockContainer();
             if (c) restoreOrder(c);
-          });
-        }
-    </script>
+});
+}
+})();
+</script>
   
     <!-- === HALAMAN UTAMA (SHELL BERSIH) === -->
     <div id="main-dashboard" aria-hidden="true">
@@ -5268,9 +5268,9 @@ function openArcDrawer(title, formEl) {
     drawer.classList.remove("is-open");
     backdrop.classList.remove("is-open");
     currentOnSave = null;
-  }
-
-  })();
+}
+}
+})();
 </script>
 
 <script id="bbm-arc-reusable-script">
