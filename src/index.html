@@ -5221,18 +5221,14 @@
             c.textAlign = "left";
             c.fillStyle = "#cbd5e1";
             c.font = "400 13px system-ui, -apple-system, sans-serif";
-            c.fillText(`Modul ${modName} siap dihubungkan ke data PT Beton Budi Mulya.`, 22, 76);
+            // dikosongkan
 
             const pad = 22;
             const gap = 14;
             const cardW = (w - pad * 2 - gap * 2) / 3;
             const cardY = 98;
             const cardH = 74;
-            const cards = [
-              { label: "Status Modul", val: "Sampel UI Aktif" },
-              { label: "Efek Transisi", val: "macOS Genie S-Curve" },
-              { label: "Target Berikutnya", val: "Koneksi Data Riil" }
-            ];
+            const cards = [];
             cards.forEach((item, i) => {
               const cx = pad + i * (cardW + gap);
               roundRect(c, cx, cardY, cardW, cardH, 12);
