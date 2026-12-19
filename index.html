@@ -2799,7 +2799,15 @@
         overflow-y: auto !important;
       }
     
-      /* === RAPIKAN ISI FORM PRODUKSI DI DALAM .bbm-arc-drawer (2 KOLOM) === */
+      
+      /* === FIX PADDING LENGKUNGAN & KONTRAS FORM PRODUKSI === */
+      #bbmGlobalArcDrawer .bbm-arc-body,
+      #bbmGlobalArcBody {
+        padding: 14px 28px 40px 112px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+      }
       #bbmGlobalArcBody #prod-form {
         margin: 0 !important;
         padding: 0 0 28px 0 !important;
@@ -2811,7 +2819,7 @@
       #bbmGlobalArcBody #prod-form [class*="grid"] {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 10px 12px !important;
+        gap: 8px 10px !important;
       }
       #bbmGlobalArcBody #prod-form input,
       #bbmGlobalArcBody #prod-form select,
@@ -2819,6 +2827,18 @@
         width: 100% !important;
         min-width: 0 !important;
         box-sizing: border-box !important;
+        font-size: 12px !important;
+        padding: 6px 8px !important;
+      }
+      #bbmGlobalArcBody #prod-form h4,
+      #bbmGlobalArcBody #prod-form .prod-section-label,
+      #bbmGlobalArcBody #prod-form .prod-section-title {
+        color: #ffffff !important;
+        font-size: 11px !important;
+        letter-spacing: 0.4px !important;
+        margin: 10px 0 6px 0 !important;
+        padding-bottom: 3px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.35) !important;
       }
     </style>
   </head>
