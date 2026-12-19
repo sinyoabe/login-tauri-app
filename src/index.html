@@ -2807,8 +2807,8 @@
 .bbm-arc-resize-handle {
   position: absolute;
   top: 0;
-  left: -8px;
-  width: 18px;
+  left: 0px;
+  width: 24px;
   height: 100%;
   cursor: ew-resize;
   z-index: 9999;
@@ -4987,41 +4987,66 @@ function openArcDrawer(title, formEl) {
   function attachHandle() {
     var drawer = document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer");
     if (!drawer) return false;
-    if (drawer.querySelector(".bbm-arc-resize-handle")) return true;
+    if (drawer.dataset.resizeAttached === "1") return true;
+    drawer.dataset.resizeAttached = "1";
 
-    var handle = document.createElement("div");
-    handle.className = "bbm-arc-resize-handle";
-    handle.title = "Geser ke kiri/kanan untuk mengubah lebar";
-    drawer.appendChild(handle);
+    var handle = drawer.querySelector(".bbm-arc-resize-handle");
+    if (!handle) {
+      handle = document.createElement("div");
+      handle.className = "bbm-arc-resize-handle";
+      handle.title = "Geser ke kiri/kanan untuk mengubah lebar";
+      drawer.appendChild(handle);
+    }
 
     var isResizing = false;
     var startX = 0;
     var startWidth = 0;
 
-    handle.addEventListener("pointerdown", function (e) {
+    function beginResize(e) {
       isResizing = true;
       startX = e.clientX;
       startWidth = drawer.getBoundingClientRect().width;
       drawer.classList.add("is-resizing");
-      try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+      try { drawer.setPointerCapture(e.pointerId); } catch (_) {}
       e.preventDefault();
       e.stopPropagation();
+    }
+
+    handle.addEventListener("pointerdown", beginResize);
+
+    // Fallback: drag langsung dari tepi kiri drawer (28px dari sisi kiri)
+    drawer.addEventListener("pointerdown", function (e) {
+      var rect = drawer.getBoundingClientRect();
+      if (e.clientX - rect.left <= 28) {
+        beginResize(e);
+      }
+    });
+
+    drawer.addEventListener("pointermove", function (e) {
+      if (isResizing) return;
+      var rect = drawer.getBoundingClientRect();
+      if (e.clientX - rect.left <= 28) {
+        drawer.style.cursor = "ew-resize";
+      } else {
+        drawer.style.cursor = "";
+      }
     });
 
     window.addEventListener("pointermove", function (e) {
       if (!isResizing) return;
       var delta = startX - e.clientX;
       var minW = 420;
-      var maxW = Math.floor(window.innerWidth * 0.92);
+      var maxW = Math.floor(window.innerWidth * 0.96);
       var newW = Math.min(maxW, Math.max(minW, startWidth + delta));
       drawer.style.setProperty("width", newW + "px", "important");
-      drawer.style.setProperty("max-width", "92vw", "important");
+      drawer.style.setProperty("max-width", "96vw", "important");
     });
 
     window.addEventListener("pointerup", function () {
       if (!isResizing) return;
       isResizing = false;
       drawer.classList.remove("is-resizing");
+      drawer.style.cursor = "";
     });
 
     return true;
