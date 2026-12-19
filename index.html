@@ -5260,36 +5260,6 @@ function openArcDrawer(title, formEl) {
   window.closeBbmArcDrawer = closeDrawer;
 
   // Template placeholder cepat untuk 5 menu
-  window.BBM_MODULE_TEMPLATES = {
-    PRODUKSI: {
-      title: "Input Produksi",
-      saveLabel: "Simpan Produksi",
-      bodyHtml: "<p style=\"opacity:.9;\">Template drawer <b>PRODUKSI</b> siap dipakai (field tanggal, batch, mutu beton, volume, lokasi).</p>"
-    },
-    INVOICE: {
-      title: "Buat Invoice Baru",
-      saveLabel: "Simpan Invoice",
-      bodyHtml: "<p style=\"opacity:.9;\">Template drawer <b>INVOICE</b> siap dipakai (field konsumen, no. invoice, tanggal, jatuh tempo, total).</p>"
-    },
-    BIAYA_OPERASIONAL: {
-      title: "Catat Biaya Operasional",
-      saveLabel: "Simpan Biaya",
-      bodyHtml: "<p style=\"opacity:.9;\">Template drawer <b>BIAYA OPERASIONAL</b> siap dipakai (field kategori, tanggal, nominal, metode bayar, catatan).</p>"
-    },
-    HUTANG_EKSTERNAL: {
-      title: "Catat Hutang Eksternal",
-      saveLabel: "Simpan Hutang",
-      bodyHtml: "<p style=\"opacity:.9;\">Template drawer <b>HUTANG EKSTERNAL</b> siap dipakai (field kreditur/vendor, nominal, bunga/tenor, jatuh tempo).</p>"
-    },
-    MANAJEMEN_GUDANG: {
-      title: "Input Stok / Manajemen Gudang",
-      saveLabel: "Simpan Stok",
-      bodyHtml: "<p style=\"opacity:.9;\">Template drawer <b>MANAJEMEN GUDANG</b> siap dipakai (field material, jenis transaksi masuk/keluar, jumlah, satuan).</p>"
-    }
-  };
-})();
-</script>
-
 
 <script id="bbm-arc-reusable-script">
 (function initReusableArcDrawer() {
@@ -5424,6 +5394,50 @@ function openArcDrawer(title, formEl) {
     }
   };
 })();
+
+  (function enablePtgDragResize() {
+    var ptg = document.getElementById("ptgDrawer");
+    if (!ptg || ptg.dataset.bbmResizeBound) return;
+    ptg.dataset.bbmResizeBound = "1";
+    var resizing = false, sx = 0, sw = 0;
+
+    ptg.addEventListener("pointerdown", function (e) {
+      var rect = ptg.getBoundingClientRect();
+      if (e.clientX >= rect.left - 12 && e.clientX <= rect.left + 40) {
+        resizing = true;
+        sx = e.clientX;
+        sw = rect.width;
+        ptg.classList.add("is-resizing");
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
+
+    window.addEventListener("pointermove", function (e) {
+      if (resizing) {
+        var delta = sx - e.clientX;
+        var minW = 420;
+        var maxW = Math.floor(window.innerWidth * 0.96);
+        var newW = Math.min(maxW, Math.max(minW, sw + delta));
+        ptg.style.setProperty("width", newW + "px", "important");
+        return;
+      }
+      var rect = ptg.getBoundingClientRect();
+      if (rect.width > 0 && e.clientY >= rect.top && e.clientY <= rect.bottom &&
+          e.clientX >= rect.left - 12 && e.clientX <= rect.left + 40) {
+        ptg.style.cursor = "ew-resize";
+      } else if (!resizing) {
+        ptg.style.cursor = "";
+      }
+    });
+
+    window.addEventListener("pointerup", function () {
+      if (!resizing) return;
+      resizing = false;
+      ptg.classList.remove("is-resizing");
+      ptg.style.cursor = "";
+    });
+  })();
 </script>
 
 </body>
