@@ -3082,6 +3082,13 @@
   box-sizing: border-box !important;
 }
 </style>
+<style id="bbm-arc-scroll-only">
+.bbm-arc-drawer-v2,
+.bbm-arc-body-v2 {
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+</style>
 </head>
   <body>
   <canvas id="genie-canvas"></canvas>
@@ -5507,5 +5514,44 @@ function openArcDrawer(title, formEl) {
 })();
 </script>
 
+
+<script id="bbm-arc-menu-triggers">
+(function () {
+  var map = [
+    { key: "PRODUKSI", patterns: ["produksi", "input produksi", "tambah produksi"] },
+    { key: "INVOICE", patterns: ["invoice", "buat invoice", "tambah invoice"] },
+    { key: "BIAYA_OPERASIONAL", patterns: ["biaya operasional", "catat biaya", "tambah biaya"] },
+    { key: "HUTANG_EKSTERNAL", patterns: ["hutang eksternal", "catat hutang", "tambah hutang"] },
+    { key: "MANAJEMEN_GUDANG", patterns: ["manajemen gudang", "gudang", "input stok", "tambah stok"] }
+  ];
+
+  function matchModule(text) {
+    var t = (text || "").toLowerCase().trim();
+    if (!t || t.indexOf("piutang") !== -1) return null;
+    for (var i = 0; i < map.length; i++) {
+      for (var j = 0; j < map[i].patterns.length; j++) {
+        if (t.indexOf(map[i].patterns[j]) !== -1) return map[i].key;
+      }
+    }
+    return null;
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest("button, [role="button"], .btn, [data-bbm-drawer]");
+    if (!target) return;
+    if (target.closest("#ptgDrawer, .bbm-arc-drawer-v2")) return;
+
+    var explicit = target.getAttribute("data-bbm-drawer");
+    var key = explicit || matchModule(target.innerText || target.textContent || "");
+    if (!key) return;
+    if (typeof window.openBbmArcDrawer !== "function") return;
+    if (!window.BBM_MODULE_TEMPLATES || !window.BBM_MODULE_TEMPLATES[key]) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    window.openBbmArcDrawer(window.BBM_MODULE_TEMPLATES[key]);
+  }, true);
+})();
+</script>
 </body>
 </html>
