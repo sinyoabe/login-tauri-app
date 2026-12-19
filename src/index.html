@@ -2805,28 +2805,26 @@
     
       
       
-      /* === PROPORSI PRESISI DRAWER PRODUKSI = MENU PIUTANG === */
+      
+      /* === FINAL DRAWER PRODUKSI = PRESISI PIUTANG === */
       #bbmGlobalArcDrawer,
       .bbm-arc-drawer {
+        position: fixed !important;
         width: 540px !important;
         max-width: 96vw !important;
-        top: 26vh !important;
-        bottom: 11vh !important;
-        height: 63vh !important;
-        max-height: 63vh !important;
-        right: 0 !important;
         border-radius: 280px 0 0 280px !important;
         overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
+        box-sizing: border-box !important;
       }
       #bbmGlobalArcDrawer .bbm-arc-head {
-        padding: 22px 28px 10px 92px !important;
+        padding: 20px 28px 10px 92px !important;
         flex-shrink: 0 !important;
       }
       #bbmGlobalArcDrawer .bbm-arc-body,
       #bbmGlobalArcBody {
-        padding: 8px 28px 32px 92px !important;
+        padding: 8px 28px 28px 92px !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
         flex: 1 1 auto !important;
@@ -2835,7 +2833,7 @@
       }
       #bbmGlobalArcBody #prod-form {
         margin: 0 !important;
-        padding: 0 0 24px 0 !important;
+        padding: 0 0 20px 0 !important;
         border: none !important;
         background: transparent !important;
       }
@@ -2845,11 +2843,6 @@
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 8px 12px !important;
-      }
-      #bbmGlobalArcBody .prod-section-title,
-      #bbmGlobalArcBody h4 {
-        margin-top: 6px !important;
-        margin-bottom: 4px !important;
       }
     </style>
   </head>
@@ -6143,6 +6136,32 @@ function openArcDrawer(title, formEl) {
         }
       }
     }, true);
+  })();
+</script>
+
+<script>
+  (function () {
+    function lockProdDrawerToWindow() {
+      var drawer = document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer");
+      if (!drawer || !drawer.classList.contains("is-open")) return;
+      var winEl = document.getElementById("invoice-genie-window") || document.querySelector(".prod-window, .app-window, #prod-view");
+      if (!winEl) return;
+      var r = winEl.getBoundingClientRect();
+      var inset = 10;
+      var h = Math.max(360, Math.round(r.height - inset * 2));
+      drawer.style.setProperty("top", Math.round(r.top + inset) + "px", "important");
+      drawer.style.setProperty("bottom", "auto", "important");
+      drawer.style.setProperty("height", h + "px", "important");
+      drawer.style.setProperty("max-height", h + "px", "important");
+      drawer.style.setProperty("right", Math.max(0, Math.round(window.innerWidth - r.right)) + "px", "important");
+    }
+    document.addEventListener("click", function (e) {
+      if (e.target.closest("#btn-prod-new")) {
+        setTimeout(lockProdDrawerToWindow, 20);
+        setTimeout(lockProdDrawerToWindow, 120);
+      }
+    }, true);
+    window.addEventListener("resize", lockProdDrawerToWindow);
   })();
 </script>
 </body>
