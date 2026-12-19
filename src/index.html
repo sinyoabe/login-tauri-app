@@ -2818,6 +2818,48 @@
 .bbm-arc-drawer.is-resizing .bbm-arc-resize-handle {
   background: linear-gradient(90deg, rgba(255,255,255,0.22), transparent);
 }
+
+/* === INDIKATOR VISUAL TANDA PANAH GESER (.bbm-arc-resize-handle) === */
+.bbm-arc-resize-handle {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 26px !important;
+  height: 100% !important;
+  cursor: ew-resize !important;
+  z-index: 99999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+}
+.bbm-arc-resize-handle::after {
+  content: "↔";
+  position: fixed;
+  top: 50%;
+  transform: translate(-2px, -50%);
+  width: 28px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  color: #fff;
+  font-size: 16px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+  cursor: ew-resize;
+  pointer-events: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.bbm-arc-resize-handle:hover::after,
+.bbm-arc-drawer.is-resizing .bbm-arc-resize-handle::after {
+  background: rgba(255, 255, 255, 0.4);
+  transform: translate(-2px, -50%) scale(1.08);
+}
 </style>
   </head>
   <body>
