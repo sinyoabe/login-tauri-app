@@ -2771,6 +2771,12 @@
       }
     
 
+    
+      /* === KUNCI #invoice-genie-window AGAR TIDAK PERNAH GESER KE KIRI === */
+      #invoice-genie-window {
+        overflow-x: hidden !important;
+        scroll-behavior: auto !important;
+      }
     </style>
   </head>
   <body>
@@ -5927,6 +5933,7 @@ function __resetProdScroll() {
       }
     });
     if (document.documentElement) document.documentElement.scrollLeft = 0;
+    var igw = document.getElementById("invoice-genie-window"); if (igw) igw.scrollLeft = 0;
     if (document.body) document.body.scrollLeft = 0;
   } catch (e) {}
 }
@@ -5939,8 +5946,8 @@ function openArcDrawer(title, formEl) {
     activeFormEl = formEl;
   const hostWin = formEl.closest(".window, .app-window, .module-window, .win-body, .win-content") || formEl.parentNode;
   if (hostWin && backdrop.parentNode !== hostWin) {
-    hostWin.appendChild(backdrop);
-    hostWin.appendChild(drawer);
+    if (!backdrop.contains(hostWin) && backdrop.parentNode !== hostWin) { hostWin.appendChild(backdrop); }
+  if (!drawer.contains(hostWin) && drawer.parentNode !== hostWin) { hostWin.appendChild(drawer); }
   }
 
     placeholder = document.createComment("bbm-arc-placeholder");
@@ -5949,7 +5956,7 @@ function openArcDrawer(title, formEl) {
     titleEl.textContent = title;
     bodyEl.innerHTML = "";
     formEl.style.display = "block"; drawer.style.display = "flex"; backdrop.classList.add("is-open"); drawer.classList.add("is-open"); if (drawer.parentNode && typeof drawer.parentNode.scrollLeft === "number") drawer.parentNode.scrollLeft = 0;
-    bodyEl.appendChild(formEl);
+    if (!formEl.contains(bodyEl)) { bodyEl.appendChild(formEl); }
   backdrop.classList.add("is-open");
   drawer.classList.add("is-open"); if (drawer.parentNode && typeof drawer.parentNode.scrollLeft === "number") drawer.parentNode.scrollLeft = 0;
 
