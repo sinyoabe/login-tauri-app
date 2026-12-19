@@ -6051,6 +6051,7 @@ function openArcDrawer(title, formEl) {
       }
 
       ui.backdrop.style.display = "block";
+      ui.backdrop.style.pointerEvents = "auto";
       ui.backdrop.classList.add("is-open");
       ui.drawer.style.display = "flex";
       ui.drawer.classList.add("is-open");
@@ -6064,8 +6065,15 @@ function openArcDrawer(title, formEl) {
       if (e.target.closest("#bbmGlobalArcClose") || e.target.classList.contains("bbm-arc-backdrop")) {
         var drawer = document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer");
         var backdrop = document.querySelector(".bbm-arc-backdrop");
-        if (drawer) drawer.classList.remove("is-open");
-        if (backdrop) backdrop.classList.remove("is-open");
+        if (drawer) {
+          drawer.classList.remove("is-open");
+          drawer.style.display = "none";
+        }
+        if (backdrop) {
+          backdrop.classList.remove("is-open");
+          backdrop.style.display = "none";
+          backdrop.style.pointerEvents = "none";
+        }
       }
     }, true);
   })();
