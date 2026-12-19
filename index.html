@@ -2800,45 +2800,35 @@
       }
     
       
-      /* === FIX PADDING LENGKUNGAN & KONTRAS FORM PRODUKSI === */
+      
+      /* === 100% PERSIS REFERENSI UKURAN PIUTANG (NOTEPAD) === */
+      #bbmGlobalArcDrawer,
+      .bbm-arc-drawer {
+        position: fixed;
+        right: 0;
+        top: 2vh !important;
+        bottom: 2vh !important;
+        width: 540px !important;
+        max-width: 96vw !important;
+        z-index: 9999;
+        border-radius: 280px 0 0 280px !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        transform: translateX(100%);
+        transition: transform .25s ease;
+      }
+      #bbmGlobalArcDrawer.is-open,
+      .bbm-arc-drawer.is-open {
+        transform: translateX(0);
+      }
+      #bbmGlobalArcDrawer .bbm-arc-head,
+      .bbm-arc-head {
+        padding: 18px 60px 12px 145px !important;
+      }
       #bbmGlobalArcDrawer .bbm-arc-body,
-      #bbmGlobalArcBody {
-        padding: 14px 28px 40px 112px !important;
-        overflow-y: auto !important;
-        overflow-x: hidden !important;
-        box-sizing: border-box !important;
-      }
-      #bbmGlobalArcBody #prod-form {
-        margin: 0 !important;
-        padding: 0 0 28px 0 !important;
-        border: none !important;
-        background: transparent !important;
-      }
-      #bbmGlobalArcBody #prod-form .prod-grid,
-      #bbmGlobalArcBody #prod-form .prod-form-grid,
-      #bbmGlobalArcBody #prod-form [class*="grid"] {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 8px 10px !important;
-      }
-      #bbmGlobalArcBody #prod-form input,
-      #bbmGlobalArcBody #prod-form select,
-      #bbmGlobalArcBody #prod-form textarea {
-        width: 100% !important;
-        min-width: 0 !important;
-        box-sizing: border-box !important;
-        font-size: 12px !important;
-        padding: 6px 8px !important;
-      }
-      #bbmGlobalArcBody #prod-form h4,
-      #bbmGlobalArcBody #prod-form .prod-section-label,
-      #bbmGlobalArcBody #prod-form .prod-section-title {
-        color: #ffffff !important;
-        font-size: 11px !important;
-        letter-spacing: 0.4px !important;
-        margin: 10px 0 6px 0 !important;
-        padding-bottom: 3px !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.35) !important;
+      .bbm-arc-body {
+        padding: 16px 24px 28px 64px !important;
       }
     </style>
   </head>
