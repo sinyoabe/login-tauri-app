@@ -2886,7 +2886,35 @@
   pointer-events: none;
 }
 </style>
-  </head>
+  
+<style id="bbm-arc-arrow-style">
+.bbm-arc-drawer::before,
+.bbm-arc-drawer.is-open::before {
+  content: "↔" !important;
+  position: absolute !important;
+  left: 8px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 30px !important;
+  height: 46px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.28) !important;
+  border: 2px solid rgba(255, 255, 255, 0.85) !important;
+  color: #ffffff !important;
+  font-size: 18px !important;
+  font-weight: bold !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(8px) !important;
+  z-index: 99999 !important;
+  pointer-events: none !important;
+}
+</style>
+
+</head>
   <body>
   <canvas id="genie-canvas"></canvas>
     <div id="bg-slideshow" aria-hidden="true">
