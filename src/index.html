@@ -5925,7 +5925,12 @@
 }
 
 function openArcDrawer(title, formEl) {
-  if (!drawer || !backdrop || !bodyEl) return;
+  var _drawer = document.querySelector(".bbm-arc-drawer");
+  var _backdrop = document.querySelector(".bbm-arc-backdrop");
+  var _bodyEl = document.querySelector(".bbm-arc-body");
+  var _titleEl = document.querySelector(".bbm-arc-title");
+  if (!_drawer || !_backdrop || !_bodyEl) return;
+  drawer = _drawer; backdrop = _backdrop; bodyEl = _bodyEl; titleEl = _titleEl;
   if (titleEl && title) titleEl.textContent = title;
 
   // Pastikan backdrop & drawer selalu di document.body (tidak pernah masuk ke dalam formEl)
