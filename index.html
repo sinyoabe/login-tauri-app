@@ -4983,81 +4983,65 @@ function openArcDrawer(title, formEl) {
 </script>
 
 <script id="bbm-arc-resize-script">
-(function initArcDrawerResize() {
-  function attachHandle() {
-    var drawer = document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer");
-    if (!drawer) return false;
-    if (drawer.dataset.resizeAttached === "1") return true;
-    drawer.dataset.resizeAttached = "1";
+(function initArcDrawerResizeGlobal() {
+  var isResizing = false;
+  var activeDrawer = null;
+  var startX = 0;
+  var startWidth = 0;
 
-    var handle = drawer.querySelector(".bbm-arc-resize-handle");
-    if (!handle) {
-      handle = document.createElement("div");
-      handle.className = "bbm-arc-resize-handle";
-      handle.title = "Geser ke kiri/kanan untuk mengubah lebar";
-      drawer.appendChild(handle);
-    }
+  function getDrawer() {
+    return document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer.is-open") || document.querySelector(".bbm-arc-drawer");
+  }
 
-    var isResizing = false;
-    var startX = 0;
-    var startWidth = 0;
-
-    function beginResize(e) {
+  document.addEventListener("pointerdown", function (e) {
+    var drawer = getDrawer();
+    if (!drawer || !drawer.classList.contains("is-open")) return;
+    var rect = drawer.getBoundingClientRect();
+    // Area pegangan: 32px di sepanjang tepi kiri drawer (termasuk sedikit di luar garis lengkung)
+    if (e.clientY >= rect.top && e.clientY <= rect.bottom &&
+        e.clientX >= rect.left - 16 && e.clientX <= rect.left + 32) {
       isResizing = true;
+      activeDrawer = drawer;
       startX = e.clientX;
-      startWidth = drawer.getBoundingClientRect().width;
+      startWidth = rect.width;
       drawer.classList.add("is-resizing");
-      try { drawer.setPointerCapture(e.pointerId); } catch (_) {}
       e.preventDefault();
       e.stopPropagation();
     }
+  }, true);
 
-    handle.addEventListener("pointerdown", beginResize);
-
-    // Fallback: drag langsung dari tepi kiri drawer (28px dari sisi kiri)
-    drawer.addEventListener("pointerdown", function (e) {
-      var rect = drawer.getBoundingClientRect();
-      if (e.clientX - rect.left <= 28) {
-        beginResize(e);
-      }
-    });
-
-    drawer.addEventListener("pointermove", function (e) {
-      if (isResizing) return;
-      var rect = drawer.getBoundingClientRect();
-      if (e.clientX - rect.left <= 28) {
-        drawer.style.cursor = "ew-resize";
-      } else {
-        drawer.style.cursor = "";
-      }
-    });
-
-    window.addEventListener("pointermove", function (e) {
-      if (!isResizing) return;
+  document.addEventListener("pointermove", function (e) {
+    if (isResizing && activeDrawer) {
       var delta = startX - e.clientX;
       var minW = 420;
       var maxW = Math.floor(window.innerWidth * 0.96);
       var newW = Math.min(maxW, Math.max(minW, startWidth + delta));
-      drawer.style.setProperty("width", newW + "px", "important");
-      drawer.style.setProperty("max-width", "96vw", "important");
-    });
+      activeDrawer.style.setProperty("width", newW + "px", "important");
+      activeDrawer.style.setProperty("max-width", "96vw", "important");
+      e.preventDefault();
+      return;
+    }
 
-    window.addEventListener("pointerup", function () {
-      if (!isResizing) return;
-      isResizing = false;
-      drawer.classList.remove("is-resizing");
+    var drawer = getDrawer();
+    if (!drawer || !drawer.classList.contains("is-open")) return;
+    var rect = drawer.getBoundingClientRect();
+    if (e.clientY >= rect.top && e.clientY <= rect.bottom &&
+        e.clientX >= rect.left - 16 && e.clientX <= rect.left + 32) {
+      drawer.style.cursor = "ew-resize";
+    } else {
       drawer.style.cursor = "";
-    });
+    }
+  }, true);
 
-    return true;
-  }
-
-  if (!attachHandle()) {
-    var obs = new MutationObserver(function () {
-      if (attachHandle()) obs.disconnect();
-    });
-    obs.observe(document.documentElement, { childList: true, subtree: true });
-  }
+  window.addEventListener("pointerup", function () {
+    if (!isResizing) return;
+    isResizing = false;
+    if (activeDrawer) {
+      activeDrawer.classList.remove("is-resizing");
+      activeDrawer.style.cursor = "";
+    }
+    activeDrawer = null;
+  }, true);
 })();
 </script>
 
