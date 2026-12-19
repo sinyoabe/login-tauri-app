@@ -2798,6 +2798,28 @@
         padding: 16px 24px 28px 64px !important;
         overflow-y: auto !important;
       }
+    
+      /* === RAPIKAN ISI FORM PRODUKSI DI DALAM .bbm-arc-drawer (2 KOLOM) === */
+      #bbmGlobalArcBody #prod-form {
+        margin: 0 !important;
+        padding: 0 0 28px 0 !important;
+        border: none !important;
+        background: transparent !important;
+      }
+      #bbmGlobalArcBody #prod-form .prod-grid,
+      #bbmGlobalArcBody #prod-form .prod-form-grid,
+      #bbmGlobalArcBody #prod-form [class*="grid"] {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px 12px !important;
+      }
+      #bbmGlobalArcBody #prod-form input,
+      #bbmGlobalArcBody #prod-form select,
+      #bbmGlobalArcBody #prod-form textarea {
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+      }
     </style>
   </head>
   <body>
