@@ -2798,6 +2798,46 @@
         padding: 16px 24px 28px 64px !important;
         overflow-y: auto !important;
       }
+    
+      /* === UKURAN & POSISI PRESISI DRAWER SETENGAH LINGKARAN === */
+      #bbmGlobalArcDrawer,
+      .bbm-arc-drawer {
+        width: 590px !important;
+        max-width: 96vw !important;
+        top: 1.5vh !important;
+        bottom: 1.5vh !important;
+        right: 0 !important;
+        border-radius: 300px 0 0 300px !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      #bbmGlobalArcDrawer .bbm-arc-head {
+        padding: 20px 26px 10px 105px !important;
+        flex-shrink: 0 !important;
+      }
+      #bbmGlobalArcDrawer .bbm-arc-body,
+      #bbmGlobalArcBody {
+        padding: 8px 26px 34px 105px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        flex: 1 1 auto !important;
+        display: block !important;
+        box-sizing: border-box !important;
+      }
+      #bbmGlobalArcBody #prod-form {
+        margin: 0 !important;
+        padding: 0 0 24px 0 !important;
+        border: none !important;
+        background: transparent !important;
+      }
+      #bbmGlobalArcBody .prod-grid,
+      #bbmGlobalArcBody .prod-form-grid,
+      #bbmGlobalArcBody [class*="grid"] {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px 12px !important;
+      }
     </style>
   </head>
   <body>
