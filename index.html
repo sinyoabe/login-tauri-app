@@ -5968,57 +5968,77 @@ function openArcDrawer(title, formEl) {
 </script>
 
 
+
+
 <script>
   (function () {
-    function __bbmForceOpenProdDrawer(e) {
+    function __ensureGlobalArcDrawer() {
+      var drawer = document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer");
+      var backdrop = document.querySelector(".bbm-arc-backdrop");
+      if (!backdrop) {
+        backdrop = document.createElement("div");
+        backdrop.className = "bbm-arc-backdrop";
+        document.body.appendChild(backdrop);
+      }
+      if (!drawer) {
+        drawer = document.createElement("aside");
+        drawer.id = "bbmGlobalArcDrawer";
+        drawer.className = "bbm-arc-drawer";
+        drawer.innerHTML =
+          '<div class="bbm-arc-head">' +
+            '<h3 id="bbmGlobalArcTitle">Input Data</h3>' +
+            '<button type="button" class="bbm-arc-close" id="bbmGlobalArcClose">&times;</button>' +
+          '</div>' +
+          '<div class="bbm-arc-body" id="bbmGlobalArcBody"></div>';
+        document.body.appendChild(drawer);
+      }
+      return {
+        drawer: drawer,
+        backdrop: backdrop,
+        bodyEl: document.getElementById("bbmGlobalArcBody") || drawer.querySelector(".bbm-arc-body"),
+        titleEl: document.getElementById("bbmGlobalArcTitle") || drawer.querySelector(".bbm-arc-head h3")
+      };
+    }
+
+    document.addEventListener("click", function (e) {
       var btn = e.target.closest("#btn-prod-new");
       if (!btn) return;
+      var form = document.getElementById("prod-form");
+      if (!form) return; // biarkan handler asli jika #prod-form tidak ditemukan
+
       e.preventDefault();
       e.stopImmediatePropagation();
 
-      var form = document.getElementById("prod-form");
-      var drawer = document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer");
-      var bodyEl = document.getElementById("bbmGlobalArcBody") || document.querySelector(".bbm-arc-body");
-      var titleEl = document.getElementById("bbmGlobalArcTitle") || document.querySelector(".bbm-arc-title");
-      var backdrop = document.querySelector(".bbm-arc-backdrop");
+      var ui = __ensureGlobalArcDrawer();
+      if (!ui.drawer || !ui.bodyEl) return;
 
-      if (!form || !drawer || !bodyEl) return;
-
-      // Pastikan drawer & backdrop selalu langsung di document.body
-      if (backdrop && backdrop.parentNode !== document.body && !backdrop.contains(document.body)) {
-        document.body.appendChild(backdrop);
+      if (ui.backdrop.parentNode !== document.body && !ui.backdrop.contains(document.body)) {
+        document.body.appendChild(ui.backdrop);
       }
-      if (drawer.parentNode !== document.body && !drawer.contains(document.body)) {
-        document.body.appendChild(drawer);
+      if (ui.drawer.parentNode !== document.body && !ui.drawer.contains(document.body)) {
+        document.body.appendChild(ui.drawer);
       }
 
-      if (titleEl) titleEl.textContent = "Input Data Produksi";
+      if (ui.titleEl) ui.titleEl.textContent = "Input Data Produksi";
       form.classList.remove("is-collapsed");
       form.style.display = "block";
       form.style.visibility = "visible";
       form.style.opacity = "1";
 
-      if (form.parentNode !== bodyEl && !form.contains(bodyEl)) {
-        bodyEl.appendChild(form);
+      if (form.parentNode !== ui.bodyEl && !form.contains(ui.bodyEl)) {
+        ui.bodyEl.appendChild(form);
       }
 
-      if (backdrop) {
-        backdrop.style.display = "block";
-        backdrop.classList.add("is-open");
-      }
-      drawer.style.display = "flex";
-      drawer.classList.add("is-open");
+      ui.backdrop.style.display = "block";
+      ui.backdrop.classList.add("is-open");
+      ui.drawer.style.display = "flex";
+      ui.drawer.classList.add("is-open");
 
       var igw = document.getElementById("invoice-genie-window");
       if (igw) igw.scrollLeft = 0;
       setTimeout(function () { if (igw) igw.scrollLeft = 0; }, 60);
-      setTimeout(function () { if (igw) igw.scrollLeft = 0; }, 260);
-    }
+    }, true);
 
-    // Intercept klik di fase capture agar selalu mengalahkan listener lama
-    document.addEventListener("click", __bbmForceOpenProdDrawer, true);
-
-    // Pastikan tombol X selalu menutup bersih tanpa menghapus form
     document.addEventListener("click", function (e) {
       if (e.target.closest("#bbmGlobalArcClose") || e.target.classList.contains("bbm-arc-backdrop")) {
         var drawer = document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer");
