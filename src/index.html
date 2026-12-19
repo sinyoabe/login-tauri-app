@@ -3823,6 +3823,11 @@
         const body = document.querySelector("#invoice-genie-window .genie-body");
         if (!body) return;
 
+  if (modName !== "Piutang") {
+    body.innerHTML = "";
+    return;
+  }
+
         if (modName === "Produksi") {
           body.innerHTML = `
             <div class="prod-wrap">
