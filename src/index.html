@@ -2769,6 +2769,11 @@
         overflow-x: hidden !important;
         max-width: 100% !important;
       }
+    
+      /* === OVERFLOW-X CLIP AGAR TIDAK ADA AUTO-SCROLL HORIZONTAL === */
+      html, body, #invoice-genie-window, #invoice-genie-window .genie-body, .prod-wrap {
+        overflow-x: clip !important;
+      }
     </style>
   </head>
   <body>
@@ -5919,12 +5924,13 @@
 
 function __resetProdScroll() {
   try {
-    document.querySelectorAll("#invoice-genie-window, #invoice-genie-window *, .genie-window, .genie-body, .prod-wrap").forEach(function(el) {
-      if (el.scrollLeft && !el.closest(".prod-table-wrap") && !el.closest(".bbm-arc-drawer")) {
+    document.querySelectorAll("*").forEach(function(el) {
+      if (el.scrollLeft > 0 && !el.closest(".prod-table-wrap") && !el.closest(".bbm-arc-drawer")) {
         el.scrollLeft = 0;
       }
     });
-    window.scrollTo(0, window.scrollY || 0);
+    if (document.documentElement) document.documentElement.scrollLeft = 0;
+    if (document.body) document.body.scrollLeft = 0;
   } catch (e) {}
 }
 
