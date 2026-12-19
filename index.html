@@ -5920,116 +5920,44 @@
   let placeholder = null;
 
   function closeArcDrawer() {
-  drawer.classList.remove("is-open");
-  backdrop.classList.remove("is-open");
-}
-
-
-function __resetProdScroll() {
-  try {
-    document.querySelectorAll("*").forEach(function(el) {
-      if (el.scrollLeft > 0 && !el.closest(".prod-table-wrap") && !el.closest(".bbm-arc-drawer")) {
-        el.scrollLeft = 0;
-      }
-    });
-    if (document.documentElement) document.documentElement.scrollLeft = 0;
-    var igw = document.getElementById("invoice-genie-window"); if (igw) igw.scrollLeft = 0;
-    if (document.body) document.body.scrollLeft = 0;
-  } catch (e) {}
+  if (typeof drawer !== "undefined" && drawer) drawer.classList.remove("is-open");
+  if (typeof backdrop !== "undefined" && backdrop) backdrop.classList.remove("is-open");
 }
 
 function openArcDrawer(title, formEl) {
-    if (!formEl) return;
-    if (activeFormEl === formEl) { formEl.style.display = "block"; drawer.style.display = "flex"; backdrop.classList.add("is-open"); drawer.classList.add("is-open"); __resetProdScroll(); setTimeout(__resetProdScroll, 50); setTimeout(__resetProdScroll, 280); if (drawer.parentNode && typeof drawer.parentNode.scrollLeft === "number") drawer.parentNode.scrollLeft = 0; return; }
-  if (activeFormEl && activeFormEl !== formEl) closeArcDrawer();
+  if (!drawer || !backdrop || !bodyEl) return;
+  if (titleEl && title) titleEl.textContent = title;
 
+  // Pastikan backdrop & drawer selalu di document.body (tidak pernah masuk ke dalam formEl)
+  if (backdrop.parentNode !== document.body && !backdrop.contains(document.body)) {
+    document.body.appendChild(backdrop);
+  }
+  if (drawer.parentNode !== document.body && !drawer.contains(document.body)) {
+    document.body.appendChild(drawer);
+  }
+
+  // Pindahkan formEl ke dalam bodyEl HANYA jika belum ada di dalam bodyEl dan tidak menyebabkan loop
+  if (formEl && !formEl.contains(bodyEl)) {
+    if (formEl.parentNode !== bodyEl) {
+      // Kosongkan bodyEl hanya jika sedang menampung form lain
+      bodyEl.appendChild(formEl);
+    }
+    formEl.style.display = "block";
+    formEl.style.visibility = "visible";
+    formEl.style.opacity = "1";
     activeFormEl = formEl;
-  const hostWin = formEl.closest(".window, .app-window, .module-window, .win-body, .win-content") || formEl.parentNode;
-  if (hostWin && backdrop.parentNode !== hostWin) {
-    if (!backdrop.contains(hostWin) && backdrop.parentNode !== hostWin) { hostWin.appendChild(backdrop); }
-  if (!drawer.contains(hostWin) && drawer.parentNode !== hostWin) { hostWin.appendChild(drawer); }
   }
 
-    placeholder = document.createComment("bbm-arc-placeholder");
-    formEl.parentNode.insertBefore(placeholder, formEl);
-
-    titleEl.textContent = title;
-    bodyEl.innerHTML = "";
-    formEl.style.display = "block"; drawer.style.display = "flex"; backdrop.classList.add("is-open"); drawer.classList.add("is-open"); if (drawer.parentNode && typeof drawer.parentNode.scrollLeft === "number") drawer.parentNode.scrollLeft = 0;
-    if (!formEl.contains(bodyEl)) { bodyEl.appendChild(formEl); }
+  backdrop.style.display = "block";
+  drawer.style.display = "flex";
   backdrop.classList.add("is-open");
-  drawer.classList.add("is-open"); if (drawer.parentNode && typeof drawer.parentNode.scrollLeft === "number") drawer.parentNode.scrollLeft = 0;
+  drawer.classList.add("is-open");
 
-    // Paksa semua baris grid/flex di dalam drawer jadi 2 kolom rapi (terutama form Produksi)
-    formEl.querySelectorAll("div").forEach((el) => {
-      const cs = window.getComputedStyle(el);
-      if (cs.display === "grid" || cs.display === "flex") {
-        const kids = Array.from(el.children).filter((c) => c.offsetParent !== null || c.tagName === "DIV");
-        if (kids.length >= 3 && el.querySelectorAll("input, select, textarea").length >= 3) {
-          el.style.setProperty("display", "grid", "important");
-          el.style.setProperty("grid-template-columns", "repeat(2, minmax(0, 1fr))", "important");
-          el.style.setProperty("gap", "8px", "important");
-        }
-      }
-    });
-
-
-    
-    void drawer.offsetWidth;
-    requestAnimationFrame(() => drawer.classList.add("is-open"));
-
-    backdrop.classList.add("is-open");
-
-    // Hubungkan tombol Batal di dalam form agar ikut menutup drawer
-    formEl.querySelectorAll("button").forEach((b) => {
-      const txt = (b.textContent || "").trim().toLowerCase();
-      if (txt === "batal" || txt === "cancel" || txt === "tutup") {
-        b.addEventListener("click", closeArcDrawer, { once: true });
-      }
-    });
-  }
-
-  closeBtn.addEventListener("click", closeArcDrawer);
-  backdrop.addEventListener("click", closeArcDrawer);
-
-  // Deteksi klik tombol pada 5 modul secara otomatis (Event Delegation)
-  const triggerMap = [
-    { match: "+ input baru", title: "Input Data Produksi" },
-    { match: "input data", title: "Input Data Produksi" },
-    { match: "+ buat invoice baru", title: "Buat Invoice Baru" },
-    { match: "buat invoice baru", title: "Buat Invoice Baru" },
-    { match: "+ input pengajuan", title: "Input Pengajuan" },
-    { match: "+ input hutang", title: "Input Hutang" },
-    { match: "+ daftarkan part", title: "Daftarkan Part / Material Baru" },
-    { match: "daftarkan part / material baru", title: "Daftarkan Part / Material Baru" }
-  ];
-
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
-    if (!btn || drawer.contains(btn)) return;
-
-    const btnText = (btn.textContent || "").trim().toLowerCase().replace(/\s+/g, " ");
-    const hit = triggerMap.find((t) => btnText.includes(t.match));
-    if (!hit) return;
-
-    // Tunggu 1 frame agar handler bawaan modul sempat menampilkan form-nya
-    setTimeout(() => {
-      const root = document.querySelector("#genie-window-body, .genie-window-body, main") || document.body;
-      // Cari elemen form/panel input yang baru saja terbuka atau mengandung teks tombol Simpan/Batal
-      const candidates = Array.from(root.querySelectorAll("form, div")).filter((el) => {
-        if (el.contains(btn) || el.offsetParent === null) return false;
-        const txt = (el.textContent || "").toLowerCase();
-        const hasAction = (txt.includes("batal") && (txt.includes("simpan") || txt.includes("terbitkan"))) || txt.includes("identitas transaksi");
-        const hasInput = el.querySelectorAll("input, select, textarea").length >= 3;
-        return hasAction && hasInput;
-      });
-      // Ambil container paling dalam (paling spesifik)
-      if (candidates.length > 0) {
-        const targetForm = candidates[candidates.length - 1];
-        openArcDrawer(hit.title, targetForm);
-      }
-    }, 30);
-  });
+  // Reset scroll horizontal agar #invoice-genie-window tidak pernah geser ke kiri
+  var igw = document.getElementById("invoice-genie-window");
+  if (igw) igw.scrollLeft = 0;
+  setTimeout(function() { if (igw) igw.scrollLeft = 0; }, 60);
+  setTimeout(function() { if (igw) igw.scrollLeft = 0; }, 260);
 })();
 </script>
 
