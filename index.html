@@ -5876,6 +5876,132 @@ function openArcDrawer(title, formEl) {
     }
   }, true);
 })();
+
+
+(function() {
+  const STORAGE_KEY = "PTG_PRODUKSI_DATA_V1";
+  window.PTG_PRODUKSI_ROWS = window.PTG_PRODUKSI_ROWS || (() => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    catch { return []; }
+  })();
+
+  function num(v) {
+    const n = parseFloat(String(v || "0").replace(/[^0-9.-]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function fmtIdr(n) {
+    return "IDR " + (n || 0).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  window.renderProduksiTableAndKpi = function() {
+    const tbody = document.getElementById("prdTableBody");
+    const rows = window.PTG_PRODUKSI_ROWS || [];
+    const kpiVol = document.getElementById("prdKpiVol");
+    const kpiNetto = document.getElementById("prdKpiNetto");
+    const kpiCount = document.getElementById("prdKpiCount");
+
+    const totalVol = rows.reduce((a, r) => a + num(r.volume), 0);
+    const totalNetto = rows.reduce((a, r) => a + num(r.nettoRaw), 0);
+    if (kpiVol) kpiVol.textContent = `${totalVol} m3`;
+    if (kpiNetto) kpiNetto.textContent = fmtIdr(totalNetto);
+    if (kpiCount) kpiCount.textContent = String(rows.length);
+
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="16" style="padding:24px;text-align:center;opacity:0.8;">Belum ada data Produksi. Klik <strong>+ Input Baru</strong> untuk menambah catatan.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr>
+        <td style="padding:8px 10px;">${r.tgl || "-"}</td>
+        <td style="padding:8px 10px;">${r.cabang || "-"}</td>
+        <td style="padding:8px 10px;">${r.noInvoice || "-"}</td>
+        <td style="padding:8px 10px;">${r.konsumen || "-"}</td>
+        <td style="padding:8px 10px;">${r.telp || "-"}</td>
+        <td style="padding:8px 10px;">${r.npwp || "-"}</td>
+        <td style="padding:8px 10px;">${r.lokasi || "-"}</td>
+        <td style="padding:8px 10px;">${r.kategori || "-"}</td>
+        <td style="padding:8px 10px;">${r.mutu || "-"}</td>
+        <td style="padding:8px 10px;">${r.tipe || "-"}</td>
+        <td style="padding:8px 10px;">${r.cpompa || "-"}</td>
+        <td style="padding:8px 10px;">${r.volume || 0} ${r.satuan || "m3"}</td>
+        <td style="padding:8px 10px;">${fmtIdr(num(r.harga))}</td>
+        <td style="padding:8px 10px;">${fmtIdr(num(r.diskon))}</td>
+        <td style="padding:8px 10px;">${fmtIdr(num(r.nettoRaw))}</td>
+        <td style="padding:8px 10px;"><button type="button" onclick="window.__delProduksiRow(${i})" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button></td>
+      </tr>
+    `).join("");
+  };
+
+  window.__delProduksiRow = function(idx) {
+    window.PTG_PRODUKSI_ROWS.splice(idx, 1);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(window.PTG_PRODUKSI_ROWS));
+    window.renderProduksiTableAndKpi();
+  };
+
+  const origRender = window.renderModuleBody;
+  if (typeof origRender === "function" && !origRender.__ptgHooked) {
+    const wrapped = function(modName) {
+      const res = origRender.apply(this, arguments);
+      if (modName === "Produksi") setTimeout(() => window.renderProduksiTableAndKpi(), 0);
+      return res;
+    };
+    wrapped.__ptgHooked = true;
+    window.renderModuleBody = wrapped;
+  }
+
+  document.addEventListener("click", function(ev) {
+    const btn = ev.target.closest("button");
+    if (!btn) return;
+    const drawer = btn.closest("#ptgDrawer");
+    if (!drawer) return;
+    const label = (btn.textContent || "").trim().toLowerCase();
+    if (label !== "simpan data" && label !== "simpan") return;
+    if ((window.__activeModName || "Produksi") !== "Produksi") return;
+
+    const fields = [...drawer.querySelectorAll("input, select, textarea")];
+    const byLabel = (needle) => {
+      const el = fields.find(f => {
+        const wrapText = (f.closest("label, div")?.textContent || "").toLowerCase();
+        return wrapText.includes(needle);
+      });
+      return el ? el.value : "";
+    };
+
+    const volume = num(byLabel("volume"));
+    const harga = num(byLabel("harga pokok satuan"));
+    const diskon = num(byLabel("potongan diskon"));
+    const ppn = num(byLabel("ppn"));
+    const pph = num(byLabel("pph"));
+    const base = Math.max(0, volume * harga - diskon);
+    const nettoRaw = base + (base * ppn / 100) - (base * pph / 100);
+
+    window.PTG_PRODUKSI_ROWS.unshift({
+      tgl: byLabel("tgl transaksi") || new Date().toISOString().slice(0, 10),
+      cabang: byLabel("cabang"),
+      noInvoice: byLabel("no invoice"),
+      konsumen: byLabel("nama rekanan"),
+      telp: byLabel("no telp"),
+      npwp: byLabel("npwp"),
+      lokasi: byLabel("lokasi proyek"),
+      kategori: byLabel("kategori"),
+      mutu: byLabel("mutu beton"),
+      tipe: byLabel("tipe produk"),
+      cpompa: byLabel("ket cpompa"),
+      volume,
+      satuan: byLabel("satuan") || "m3",
+      harga,
+      diskon,
+      nettoRaw
+    });
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(window.PTG_PRODUKSI_ROWS));
+    setTimeout(() => window.renderProduksiTableAndKpi(), 50);
+  }, true);
+})();
+
 </script>
 </body>
 </html>
