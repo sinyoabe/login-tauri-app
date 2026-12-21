@@ -6857,10 +6857,6 @@ function openArcDrawer(title, formEl) {
   const PRD_KEY = "PTG_PRODUKSI_DATA_V1";
   const INV_KEY = "PTG_INVOICE_DATA_V1";
   const PANEL_ID = "ptg-invoice-half-panel";
-  const HIDE_STYLE_ID = "ptg-hide-native-inv-drawer";
-  let invRendering = false;
-  let invTimer = null;
-  let lastInvSig = "";
 
   const num = (v) => {
     if (typeof v === "number") return Number.isFinite(v) ? v : 0;
@@ -6880,15 +6876,12 @@ function openArcDrawer(title, formEl) {
   });
 
   const readJson = (k) => {
-    try {
-      const d = JSON.parse(localStorage.getItem(k) || "[]");
-      return Array.isArray(d) ? d : [];
-    } catch {
-      return [];
-    }
+    try { const d = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(d) ? d : []; }
+    catch { return []; }
   };
 
   const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
   const todayIso = () => new Date().toISOString().slice(0, 10);
 
   const fmtDate = (raw) => {
@@ -6914,55 +6907,32 @@ function openArcDrawer(title, formEl) {
     return /modul invoice|invoice — pt beton budi mulya/i.test(bodyVis) && !/login\s*username\s*password/i.test(bodyVis.slice(0, 120));
   }
 
-  function findInvoiceTbody() {
-    const wrap = [...document.querySelectorAll("section, main, div")].find(
-      (el) => /modul invoice|invoice — pt beton budi mulya/i.test((el.textContent || "").slice(0, 220)) && el.querySelector("table tbody")
-    );
-    return wrap ? wrap.querySelector("table tbody") : null;
-  }
-
   function ensureStyles() {
-    if (!document.getElementById("ptg-invoice-half-style")) {
-      const st = document.createElement("style");
-      st.id = "ptg-invoice-half-style";
-      st.textContent = `
-        #${PANEL_ID} {
-          position: fixed; top: 56px; right: 0; bottom: 0;
-          width: min(760px, 92vw); z-index: 9999;
-          background: linear-gradient(135deg, #1b2448 0%, #2c1f5e 45%, #5b21b6 100%);
-          color: #f8fafc; border-top-left-radius: 260px; border-bottom-left-radius: 260px;
-          box-shadow: -18px 0 48px rgba(0,0,0,0.45);
-          padding: 28px 32px 28px 115px; overflow-y: auto;
-          font-family: inherit;
-        }
-        #${PANEL_ID} .ptg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-        #${PANEL_ID} label { display: block; font-size: 12px; opacity: 0.9; margin-bottom: 4px; }
-        #${PANEL_ID} input, #${PANEL_ID} select, #${PANEL_ID} textarea {
-          width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
-          background: rgba(15, 23, 42, 0.72); color: #fff; box-sizing: border-box;
-        }
-        #${PANEL_ID} table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-        #${PANEL_ID} th, #${PANEL_ID} td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.14); text-align: left; }
-        #${PANEL_ID} .ptg-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
-        #${PANEL_ID} button { padding: 9px 14px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; }
-      `;
-      document.head.appendChild(st);
-    }
-    if (!document.getElementById(HIDE_STYLE_ID)) {
-      const stHide = document.createElement("style");
-      stHide.id = HIDE_STYLE_ID;
-      stHide.textContent = `
-        [class*="drawer"]:not(#${PANEL_ID}), [class*="modal"]:not(#${PANEL_ID}) {
-          opacity: 0 !important; pointer-events: none !important;
-        }
-      `;
-      document.head.appendChild(stHide);
-    }
-  }
-
-  function closeInvoicePanel() {
-    document.getElementById(HIDE_STYLE_ID)?.remove();
-    document.getElementById(PANEL_ID)?.remove();
+    if (document.getElementById("ptg-invoice-half-style")) return;
+    const st = document.createElement("style");
+    st.id = "ptg-invoice-half-style";
+    st.textContent = `
+      #${PANEL_ID} {
+        position: fixed; top: 56px; right: 0; bottom: 0;
+        width: min(760px, 92vw); z-index: 9999;
+        background: linear-gradient(135deg, #1b2448 0%, #2c1f5e 45%, #5b21b6 100%);
+        color: #f8fafc; border-top-left-radius: 260px; border-bottom-left-radius: 260px;
+        box-shadow: -18px 0 48px rgba(0,0,0,0.45);
+        padding: 28px 32px 28px 115px; overflow-y: auto;
+        font-family: inherit;
+      }
+      #${PANEL_ID} .ptg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      #${PANEL_ID} label { display: block; font-size: 12px; opacity: 0.9; margin-bottom: 4px; }
+      #${PANEL_ID} input, #${PANEL_ID} select, #${PANEL_ID} textarea {
+        width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
+        background: rgba(15, 23, 42, 0.72); color: #fff; box-sizing: border-box;
+      }
+      #${PANEL_ID} table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+      #${PANEL_ID} th, #${PANEL_ID} td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.14); text-align: left; }
+      #${PANEL_ID} .ptg-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+      #${PANEL_ID} button { padding: 9px 14px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; }
+    `;
+    document.head.appendChild(st);
   }
 
   function prdOptionsHtml() {
@@ -6976,72 +6946,66 @@ function openArcDrawer(title, formEl) {
     return `<option value="">-- Pilih Data Produksi --</option>` + opts.join("");
   }
 
+  let invRendering = false, invTimer = null, lastInvSig = "";
   function renderInvoiceTableAndKpi() {
-    if (invRendering || !isInvoiceScreen()) return;
+    if (invRendering) return;
     invRendering = true;
     try {
-      const rows = readJson(INV_KEY);
-      const tbody = findInvoiceTbody();
-      const sig = JSON.stringify(rows.map((r) => [r.id, r.noInvoice, r.total, r.status]));
-      if (sig === lastInvSig && tbody && tbody.dataset.ptgRendered === "1") return;
-      lastInvSig = sig;
+    if (!isInvoiceScreen()) return;
+    const rows = readJson(INV_KEY);
+    const totalAll = rows.reduce((a, r) => a + num(r.total), 0);
+    const draftSum = rows.filter((r) => r.status === "Draft").reduce((a, r) => a + num(r.total), 0);
+    const paidSum = rows.filter((r) => r.status === "Terbayar").reduce((a, r) => a + num(r.total), 0);
+    const waitSum = Math.max(0, totalAll - draftSum - paidSum);
 
-      const totalAll = rows.reduce((a, r) => a + num(r.total), 0);
-      const draftSum = rows.filter((r) => r.status === "Draft").reduce((a, r) => a + num(r.total), 0);
-      const paidSum = rows.filter((r) => r.status === "Terbayar").reduce((a, r) => a + num(r.total), 0);
-      const waitSum = Math.max(0, totalAll - draftSum - paidSum);
+    const kpiCards = [...document.querySelectorAll("div, section")].filter((el) => {
+      const t = (el.textContent || "");
+      return el.children.length <= 4 && /IDR\s*0,00|IDR\s*[0-9.]+,[0-9]{2}/.test(t) &&
+        (/total draft invoice/i.test(t) || /menunggu pembayaran/i.test(t) || /invoice terbayar/i.test(t));
+    });
+    kpiCards.forEach((el) => {
+      const t = el.textContent || "";
+      const valNode = [...el.querySelectorAll("*")].find((n) => n.children.length === 0 && /IDR/i.test(n.textContent || ""));
+      if (!valNode) return;
+      if (/total draft invoice/i.test(t)) valNode.textContent = fmtIdr(draftSum);
+      else if (/menunggu pembayaran/i.test(t)) valNode.textContent = fmtIdr(waitSum);
+      else if (/invoice terbayar/i.test(t)) valNode.textContent = fmtIdr(paidSum);
+    });
 
-      const kpiCards = [...document.querySelectorAll("div, section")].filter((el) => {
-        const t = el.textContent || "";
-        return el.children.length <= 4 && /IDR\s*[0-9.,]+/.test(t) &&
-          (/total draft invoice/i.test(t) || /menunggu pembayaran/i.test(t) || /invoice terbayar/i.test(t));
-      });
-      kpiCards.forEach((el) => {
-        const t = el.textContent || "";
-        const valNode = [...el.querySelectorAll("*")].find((n) => n.children.length === 0 && /IDR/i.test(n.textContent || ""));
-        if (!valNode) return;
-        const nextVal = /total draft invoice/i.test(t) ? fmtIdr(draftSum)
-          : /menunggu pembayaran/i.test(t) ? fmtIdr(waitSum)
-          : /invoice terbayar/i.test(t) ? fmtIdr(paidSum) : null;
-        if (nextVal && valNode.textContent !== nextVal) valNode.textContent = nextVal;
-      });
-
-      if (!tbody) return;
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="padding:18px;text-align:center;opacity:0.8;">Belum ada data Invoice. Siap dihubungkan ke data real PT Beton Budi Mulya.</td></tr>`;
-        tbody.dataset.ptgRendered = "1";
-        return;
-      }
-      tbody.innerHTML = rows.map((r) => `
-        <tr>
-          <td style="padding:8px;">${r.noInvoice || "-"}</td>
-          <td style="padding:8px;">${r.konsumen || "-"}</td>
-          <td style="padding:8px;">${fmtDate(r.tanggal)}</td>
-          <td style="padding:8px;">${r.cabang || "-"}</td>
-          <td style="padding:8px;font-weight:600;">${fmtIdr(num(r.total))}</td>
-          <td style="padding:8px;">${r.status || "Menunggu"}</td>
-          <td style="padding:8px;">
-            <button type="button" data-inv-del="${r.id}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button>
-          </td>
-        </tr>
-      `).join("");
-      tbody.dataset.ptgRendered = "1";
-    } finally {
-      invRendering = false;
+    const modWrap = [...document.querySelectorAll("section, main, div")].find(
+      (el) => /modul invoice|invoice — pt beton budi mulya/i.test((el.textContent || "").slice(0, 200)) && el.querySelector("table tbody")
+    );
+    const tbody = modWrap ? modWrap.querySelector("table tbody") : null;
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="padding:18px;text-align:center;opacity:0.8;">Belum ada data Invoice. Siap dihubungkan ke data real PT Beton Budi Mulya.</td></tr>`;
+      return;
     }
+    tbody.innerHTML = rows.map((r) => `
+      <tr>
+        <td style="padding:8px;">${r.noInvoice || "-"}</td>
+        <td style="padding:8px;">${r.konsumen || "-"}</td>
+        <td style="padding:8px;">${fmtDate(r.tanggal)}</td>
+        <td style="padding:8px;">${r.cabang || "-"}</td>
+        <td style="padding:8px;font-weight:600;">${fmtIdr(num(r.total))}</td>
+        <td style="padding:8px;">${r.status || "Menunggu"}</td>
+        <td style="padding:8px;">
+          <button type="button" data-inv-del="${r.id}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button>
+        </td>
+      </tr>
+    `).join("");
   }
 
+    } finally { invRendering = false; }
+  }
   function scheduleInvoiceRender() {
     clearTimeout(invTimer);
-    invTimer = setTimeout(() => {
-      lastInvSig = "";
-      renderInvoiceTableAndKpi();
-    }, 180);
+    invTimer = setTimeout(() => { if (isInvoiceScreen()) renderInvoiceTableAndKpi(); }, 250);
   }
 
   function openInvoicePanel() {
-    closeInvoicePanel();
     ensureStyles();
+    document.getElementById(PANEL_ID)?.remove();
 
     const seq = String(readJson(INV_KEY).length + 1).padStart(3, "0");
     const panel = document.createElement("aside");
@@ -7094,6 +7058,14 @@ function openArcDrawer(title, formEl) {
         <button type="button" id="ptgInvSave" style="background:#16a34a;color:#fff;">Simpan & Terbitkan Invoice</button>
       </div>
     `;
+    const stHide = document.getElementById("ptg-hide-native-inv-drawer") || document.createElement("style");
+    stHide.id = "ptg-hide-native-inv-drawer";
+    stHide.textContent = `
+      [class*="drawer"]:not(#${PANEL_ID}), [class*="modal"]:not(#${PANEL_ID}) {
+        opacity: 0 !important; pointer-events: none !important;
+      }
+    `;
+    document.head.appendChild(stHide);
     document.body.appendChild(panel);
 
     const recalc = () => {
@@ -7135,8 +7107,8 @@ function openArcDrawer(title, formEl) {
       }
     });
 
-    panel.querySelector("#ptgInvClose").onclick = closeInvoicePanel;
-    panel.querySelector("#ptgInvCancel").onclick = closeInvoicePanel;
+    panel.querySelector("#ptgInvClose").onclick = () => document.getElementById("ptg-hide-native-inv-drawer")?.remove(); panel.remove();
+    panel.querySelector("#ptgInvCancel").onclick = () => document.getElementById("ptg-hide-native-inv-drawer")?.remove(); panel.remove();
 
     panel.querySelector("#ptgInvSave").onclick = () => {
       const sub = [...panel.querySelectorAll(".inv-sub")].reduce((a, i) => a + num(i.value), 0);
@@ -7157,35 +7129,30 @@ function openArcDrawer(title, formEl) {
       const rows = readJson(INV_KEY);
       rows.unshift(rec);
       writeJson(INV_KEY, rows);
-      closeInvoicePanel();
-      scheduleInvoiceRender();
+      document.getElementById("ptg-hide-native-inv-drawer")?.remove(); panel.remove();
+      renderInvoiceTableAndKpi();
     };
   }
 
-  window.addEventListener("click", (ev) => {
+  document.addEventListener("click", (ev) => {
     const del = ev.target.closest?.("[data-inv-del]");
     if (del) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
+      ev.preventDefault(); ev.stopImmediatePropagation();
       const id = del.getAttribute("data-inv-del");
       writeJson(INV_KEY, readJson(INV_KEY).filter((r) => r.id !== id));
-      scheduleInvoiceRender();
+      renderInvoiceTableAndKpi();
       return;
     }
-    const navOrBtn = ev.target.closest?.("button, a, [role='tab']");
-    if (!navOrBtn) return;
-    if (!navOrBtn.closest(`#${PANEL_ID}`) && isInvoiceScreen() && /\+\s*input baru|buat invoice/i.test(navOrBtn.textContent || "")) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
+    if (!isInvoiceScreen()) return;
+    const btn = ev.target.closest?.("button");
+    if (!btn || btn.closest(`#${PANEL_ID}`)) return;
+    if (/\+\s*input baru|buat invoice/i.test(btn.textContent || "")) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
       openInvoicePanel();
-      return;
     }
-    scheduleInvoiceRender();
   }, true);
 
-  window.addEventListener("hashchange", scheduleInvoiceRender);
-  window.addEventListener("DOMContentLoaded", scheduleInvoiceRender);
-})();
+  })();
 </script>
 
 <script id="ptg-inv-safe-trigger">
