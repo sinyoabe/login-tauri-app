@@ -6006,12 +6006,11 @@ function openArcDrawer(title, formEl) {
 
 
 
+
 <script id="ptg-produksi-direct-bind">
 (function() {
   const KEY = "PTG_PRODUKSI_DATA_V1";
   let painting = false;
-  let rafId = 0;
-  let lastSig = "";
 
   const num = (v) => {
     const n = parseFloat(String(v || "0").replace(/[^0-9.-]/g, ""));
@@ -6024,13 +6023,31 @@ function openArcDrawer(title, formEl) {
     catch { return []; }
   }
 
+  function writeRows(rows) {
+    localStorage.setItem(KEY, JSON.stringify(rows));
+    window.PTG_PRODUKSI_ROWS = rows;
+  }
+
+  function getDrawerFieldValue(drawer, needles) {
+    const fields = [...drawer.querySelectorAll("input, select, textarea")];
+    for (const needle of needles) {
+      const el = fields.find(f => {
+        const label = (f.getAttribute("aria-label") || f.name || f.id || f.placeholder || "").toLowerCase();
+        const ctx = (f.closest("label, .form-group, .field, div")?.textContent || "").toLowerCase();
+        return label.includes(needle) || ctx.includes(needle);
+      });
+      if (el) return el.value;
+    }
+    return "";
+  }
+
   function paint() {
     if (painting) return;
     painting = true;
     try {
       const rows = readRows();
       window.PTG_PRODUKSI_ROWS = rows;
-      const tbody = document.getElementById("prdTableBody");
+
       const kpiVol = document.getElementById("prdKpiVol");
       const kpiNetto = document.getElementById("prdKpiNetto");
       const kpiCount = document.getElementById("prdKpiCount");
@@ -6039,16 +6056,14 @@ function openArcDrawer(title, formEl) {
       if (kpiNetto) kpiNetto.textContent = fmt(rows.reduce((a, r) => a + num(r.nettoRaw), 0));
       if (kpiCount) kpiCount.textContent = String(rows.length);
 
+      const tbody = document.getElementById("prdTableBody");
       if (!tbody) return;
-      const sig = JSON.stringify(rows);
-      if (sig === lastSig && tbody.dataset.prdRendered === "1") return;
-      lastSig = sig;
-      tbody.dataset.prdRendered = "1";
 
       if (!rows.length) {
         tbody.innerHTML = '<tr><td colspan="16" style="padding:24px;text-align:center;opacity:0.8;">Belum ada data Produksi. Klik <strong>+ Input Baru</strong> untuk menambah catatan.</td></tr>';
         return;
       }
+
       tbody.innerHTML = rows.map((r, i) => `
         <tr>
           <td style="padding:8px 10px;">${r.tgl || "-"}</td>
@@ -6074,58 +6089,39 @@ function openArcDrawer(title, formEl) {
     }
   }
 
-  function schedulePaint() {
-    if (rafId) return;
-    rafId = requestAnimationFrame(() => {
-      rafId = 0;
-      paint();
-    });
-  }
+  function handleSaveFromDrawer(drawer) {
+    const volume = num(getDrawerFieldValue(drawer, ["volume"]));
+    const harga = num(getDrawerFieldValue(drawer, ["harga pokok satuan", "harga"]));
+    const diskon = num(getDrawerFieldValue(drawer, ["potongan diskon", "diskon"]));
+    const ppn = num(getDrawerFieldValue(drawer, ["ppn"]));
+    const pph = num(getDrawerFieldValue(drawer, ["pph"]));
+    const base = Math.max(0, volume * harga - diskon);
+    const nettoRaw = base + (base * ppn / 100) - (base * pph / 100);
 
-  function bindDrawerSave() {
-    const drawer = document.getElementById("ptgDrawer");
-    if (!drawer) return;
-    const saveBtn = [...drawer.querySelectorAll("button")].find(b => /simpan/i.test(b.textContent || ""));
-    if (!saveBtn || saveBtn.dataset.prdBound === "1") return;
-    saveBtn.dataset.prdBound = "1";
+    const row = {
+      tgl: getDrawerFieldValue(drawer, ["tgl transaksi", "tanggal"]) || new Date().toISOString().slice(0, 10),
+      cabang: getDrawerFieldValue(drawer, ["cabang"]),
+      noInvoice: getDrawerFieldValue(drawer, ["no invoice", "invoice"]),
+      konsumen: getDrawerFieldValue(drawer, ["nama rekanan", "konsumen"]),
+      telp: getDrawerFieldValue(drawer, ["no telp", "telp"]),
+      npwp: getDrawerFieldValue(drawer, ["npwp"]),
+      lokasi: getDrawerFieldValue(drawer, ["lokasi proyek", "lokasi"]),
+      kategori: getDrawerFieldValue(drawer, ["kategori"]),
+      mutu: getDrawerFieldValue(drawer, ["mutu beton", "mutu"]),
+      tipe: getDrawerFieldValue(drawer, ["tipe produk", "tipe"]),
+      cpompa: getDrawerFieldValue(drawer, ["ket cpompa", "cpompa"]),
+      volume,
+      satuan: getDrawerFieldValue(drawer, ["satuan"]) || "m3",
+      harga,
+      diskon,
+      nettoRaw
+    };
 
-    saveBtn.addEventListener("click", () => {
-      const fields = [...drawer.querySelectorAll("input, select, textarea")];
-      const val = (needle) => {
-        const el = fields.find(f => ((f.closest("label, div")?.textContent || "").toLowerCase()).includes(needle));
-        return el ? el.value : "";
-      };
-      const volume = num(val("volume"));
-      const harga = num(val("harga pokok satuan"));
-      const diskon = num(val("potongan diskon"));
-      const ppn = num(val("ppn"));
-      const pph = num(val("pph"));
-      const base = Math.max(0, volume * harga - diskon);
-      const nettoRaw = base + (base * ppn / 100) - (base * pph / 100);
-
-      const rows = readRows();
-      rows.unshift({
-        tgl: val("tgl transaksi") || new Date().toISOString().slice(0, 10),
-        cabang: val("cabang"),
-        noInvoice: val("no invoice"),
-        konsumen: val("nama rekanan"),
-        telp: val("no telp"),
-        npwp: val("npwp"),
-        lokasi: val("lokasi proyek"),
-        kategori: val("kategori"),
-        mutu: val("mutu beton"),
-        tipe: val("tipe produk"),
-        cpompa: val("ket cpompa"),
-        volume,
-        satuan: val("satuan") || "m3",
-        harga,
-        diskon,
-        nettoRaw
-      });
-      localStorage.setItem(KEY, JSON.stringify(rows));
-      lastSig = "";
-      setTimeout(schedulePaint, 150);
-    }, true);
+    const rows = readRows();
+    rows.unshift(row);
+    writeRows(rows);
+    requestAnimationFrame(paint);
+    setTimeout(paint, 200);
   }
 
   document.addEventListener("click", (ev) => {
@@ -6134,22 +6130,25 @@ function openArcDrawer(title, formEl) {
       const idx = Number(del.getAttribute("data-prd-del"));
       const rows = readRows();
       rows.splice(idx, 1);
-      localStorage.setItem(KEY, JSON.stringify(rows));
-      lastSig = "";
-      schedulePaint();
+      writeRows(rows);
+      paint();
+      return;
     }
-  });
 
-  window.addEventListener("DOMContentLoaded", () => {
-    bindDrawerSave();
-    schedulePaint();
-  });
+    const btn = ev.target.closest?.("button");
+    if (!btn) return;
+    const drawer = btn.closest?.("#ptgDrawer");
+    if (!drawer) return;
+    if (!/simpan/i.test(btn.textContent || "")) return;
 
-  setInterval(() => {
-    if (document.getElementById("ptgDrawer")) bindDrawerSave();
-    const tbody = document.getElementById("prdTableBody");
-    if (tbody && tbody.dataset.prdRendered !== "1") schedulePaint();
-  }, 600);
+    handleSaveFromDrawer(drawer);
+  }, true);
+
+  window.addEventListener("DOMContentLoaded", () => requestAnimationFrame(paint));
+  window.addEventListener("hashchange", () => requestAnimationFrame(paint));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) requestAnimationFrame(paint);
+  });
 })();
 </script>
 
