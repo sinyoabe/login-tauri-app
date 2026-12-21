@@ -6386,9 +6386,11 @@ function openArcDrawer(title, formEl) {
 
 
 
+
 <script id="ptg-produksi-netto-live">
 (function() {
-  const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "SVG", "PATH"]);
+  const valDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  let syncing = false;
 
   const num = (v) => {
     if (typeof v === "number") return Number.isFinite(v) ? v : 0;
@@ -6408,76 +6410,92 @@ function openArcDrawer(title, formEl) {
     maximumFractionDigits: 2
   });
 
-  function findFormContainer(el) {
+  function visibleInputs(root) {
+    return [...(root || document).querySelectorAll("input")].filter(
+      (inp) => inp.type !== "hidden" && inp.offsetParent !== null
+    );
+  }
+
+  function findFormRoot(el) {
     let cur = el?.parentElement;
-    for (let i = 0; i < 12 && cur && cur !== document.body; i++) {
-      if (/input produksi/i.test(cur.textContent || "") && cur.querySelectorAll("input, select, textarea").length >= 6) {
-        return cur;
-      }
+    for (let i = 0; i < 18 && cur && cur !== document.body; i++) {
+      const hasTitle = /input produksi/i.test(cur.textContent || "");
+      const hasBtn = [...cur.querySelectorAll("button")].some((b) => /simpan data/i.test(b.textContent || ""));
+      if (hasTitle && hasBtn) return cur;
       cur = cur.parentElement;
     }
     return null;
   }
 
-  function findInputByLabel(container, needle) {
-    const walker = document.createTreeWalker(container, NodeFilter.SHOW_ELEMENT);
-    let node = walker.currentNode;
-    while (node) {
-      if (!SKIP_TAGS.has(node.tagName) && node.children.length === 0) {
-        const txt = (node.textContent || "").trim().toLowerCase();
-        if (txt && txt.includes(needle)) {
-          const inp =
-            node.parentElement?.querySelector("input, textarea") ||
-            node.nextElementSibling?.querySelector?.("input, textarea") ||
-            node.parentElement?.nextElementSibling?.querySelector?.("input, textarea") ||
-            null;
-          if (inp) return inp;
-        }
-      }
-      node = walker.nextNode();
-    }
-    return null;
+  function findFields(root) {
+    const inputs = visibleInputs(root);
+    if (!inputs.length) return null;
+
+    const byKey = (re) => inputs.find((i) => re.test(`${i.name || ""} ${i.id || ""} ${i.placeholder || ""} ${i.getAttribute("aria-label") || ""}`));
+
+    const pphEl   = byKey(/pph/i);
+    const pIdx    = pphEl ? inputs.indexOf(pphEl) : -1;
+
+    const nettoEl = byKey(/netto/i) || (pIdx >= 0 ? inputs[pIdx + 1] : null);
+    const ppnEl   = byKey(/ppn/i)   || (pIdx >= 1 ? inputs[pIdx - 1] : null);
+    const discEl  = byKey(/diskon|disc/i) || (pIdx >= 2 ? inputs[pIdx - 2] : null);
+    const hrgEl   = byKey(/harga/i) || (pIdx >= 3 ? inputs[pIdx - 3] : null);
+    const volEl   = byKey(/vol|qty/i) || (pIdx >= 4 ? inputs[pIdx - 4] : null);
+
+    if (!nettoEl || nettoEl === pphEl) return null;
+    return { volEl, hrgEl, discEl, ppnEl, pphEl, nettoEl };
   }
 
-  function syncDrawerNettoPreview(target) {
-    const box = findFormContainer(target);
-    if (!box) return;
-    const nettoEl = findInputByLabel(box, "total tagihan netto");
-    if (!nettoEl) return;
+  function setNativeValue(el, text) {
+    if (!el || el.value === text) return;
+    syncing = true;
+    try {
+      if (valDesc && valDesc.set) valDesc.set.call(el, text);
+      else el.value = text;
+      el.setAttribute("data-ptg-auto-netto", "1");
+    } finally {
+      syncing = false;
+    }
+  }
 
-    const vol = num(findInputByLabel(box, "volume")?.value);
-    const harga = num(findInputByLabel(box, "harga pokok satuan")?.value);
-    const diskon = num(findInputByLabel(box, "potongan diskon")?.value);
-    const ppn = num(findInputByLabel(box, "ppn")?.value);
-    const pph = num(findInputByLabel(box, "pph")?.value);
+  function syncRoot(root) {
+    if (!root || syncing) return;
+    const f = findFields(root);
+    if (!f) return;
+
+    const vol    = num(f.volEl?.value);
+    const harga  = num(f.hrgEl?.value);
+    const diskon = num(f.discEl?.value);
+    const ppn    = num(f.ppnEl?.value);
+    const pph    = num(f.pphEl?.value);
 
     const gross = Math.max(0, vol * harga);
     const afterDisc = Math.max(0, gross - diskon);
     const netto = afterDisc + afterDisc * (ppn / 100) - afterDisc * (pph / 100);
-    const text = fmtIdr(netto);
 
-    if (nettoEl.value !== text) {
-      nettoEl.value = text;
-      nettoEl.dataset.ptgAutoNetto = "1";
-    }
+    setNativeValue(f.nettoEl, fmtIdr(netto));
   }
 
-  function onDrawerFieldChange(ev) {
+  function onFieldEvent(ev) {
+    if (syncing) return;
     const el = ev.target;
-    if (!(el instanceof HTMLElement)) return;
-    if (!el.matches("input, select, textarea")) return;
-    if (el.dataset.ptgAutoNetto === "1") return;
-    requestAnimationFrame(() => syncDrawerNettoPreview(el));
+    if (!(el instanceof HTMLElement) || !el.matches("input, select, textarea")) return;
+    if (el.getAttribute("data-ptg-auto-netto") === "1" && ev.type === "focusin") return;
+    const root = findFormRoot(el);
+    if (root) requestAnimationFrame(() => syncRoot(root));
   }
 
-  document.addEventListener("input", onDrawerFieldChange, true);
-  document.addEventListener("change", onDrawerFieldChange, true);
-  document.addEventListener("focusin", (ev) => {
-    const el = ev.target;
-    if (el instanceof HTMLElement && el.matches("input, select, textarea")) {
-      requestAnimationFrame(() => syncDrawerNettoPreview(el));
-    }
-  }, true);
+  document.addEventListener("input", onFieldEvent, true);
+  document.addEventListener("change", onFieldEvent, true);
+  document.addEventListener("focusin", onFieldEvent, true);
+
+  setInterval(() => {
+    if (syncing) return;
+    const btn = [...document.querySelectorAll("button")].find((b) => /simpan data/i.test(b.textContent || "") && b.offsetParent !== null);
+    if (!btn) return;
+    const root = findFormRoot(btn);
+    if (root) syncRoot(root);
+  }, 400);
 })();
 </script>
 
