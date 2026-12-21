@@ -5100,7 +5100,50 @@ const initContainer = getDockContainer();
         if (initContainer) {
           restoreOrder(initContainer);
         } else {
-          window.addEventListener("DOMContentLoaded", function () {
+          
+  function findFieldEl(container, needles) {
+    const fields = [...container.querySelectorAll("input, select, textarea")];
+    for (const needle of needles) {
+      const el = fields.find(f => {
+        const meta = (f.getAttribute("aria-label") || f.name || f.id || f.placeholder || "").toLowerCase();
+        const ctx = (f.closest("label, .form-group, .field, div")?.textContent || "").toLowerCase();
+        return meta.includes(needle) || ctx.includes(needle);
+      });
+      if (el) return el;
+    }
+    return null;
+  }
+
+  function syncDrawerNettoPreview(container) {
+    if (!container || !/input produksi/i.test(container.textContent || "")) return;
+    const nettoEl = findFieldEl(container, ["total tagihan netto", "tagihan netto", "total netto"]);
+    if (!nettoEl) return;
+
+    const volume = num(valByNeedles(container, ["volume", "qty"]));
+    const harga = num(valByNeedles(container, ["harga pokok satuan", "harga satuan", "harga"]));
+    const diskon = num(valByNeedles(container, ["potongan diskon", "diskon"]));
+    const ppn = num(valByNeedles(container, ["ppn"]));
+    const pph = num(valByNeedles(container, ["pph"]));
+    const netto = computeNetto(volume, harga, diskon, ppn, pph);
+
+    const formatted = fmtIdr(netto);
+    if (document.activeElement !== nettoEl && nettoEl.value !== formatted) {
+      nettoEl.value = formatted;
+    }
+  }
+
+  function onDrawerFieldChange(ev) {
+    const el = ev.target?.closest?.("input, select, textarea");
+    if (!el) return;
+    const container = findFormContainer(el);
+    if (!container || !/input produksi/i.test(container.textContent || "")) return;
+    requestAnimationFrame(() => syncDrawerNettoPreview(container));
+  }
+
+  document.addEventListener("input", onDrawerFieldChange, true);
+  document.addEventListener("change", onDrawerFieldChange, true);
+
+  window.addEventListener("DOMContentLoaded", function () {
             const c = getDockContainer();
             if (c) restoreOrder(c);
 });
