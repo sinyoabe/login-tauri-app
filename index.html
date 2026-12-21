@@ -6127,11 +6127,17 @@ function openArcDrawer(title, formEl) {
   document.addEventListener("click", (ev) => {
     const del = ev.target.closest?.("[data-prd-del]");
     if (del) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      if (del.dataset.busy === "1") return;
+      del.dataset.busy = "1";
       const idx = Number(del.getAttribute("data-prd-del"));
-      const rows = readRows();
-      rows.splice(idx, 1);
-      writeRows(rows);
-      paint();
+      const rows = readRows().slice();
+      if (Number.isInteger(idx) && idx >= 0 && idx < rows.length) {
+        rows.splice(idx, 1);
+        writeRows(rows);
+        paint();
+      }
       return;
     }
 
@@ -6452,6 +6458,7 @@ function openArcDrawer(title, formEl) {
     try {
       if (valDesc && valDesc.set) valDesc.set.call(el, text);
       else el.value = text;
+      el.readOnly = true;
       el.setAttribute("data-ptg-auto-netto", "1");
     } finally {
       syncing = false;
@@ -6496,6 +6503,351 @@ function openArcDrawer(title, formEl) {
     const root = findFormRoot(btn);
     if (root) syncRoot(root);
   }, 400);
+})();
+</script>
+
+
+<script id="ptg-modules-universal-bind">
+(function() {
+  const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "SVG", "PATH"]);
+  const valDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  const lastClick = new WeakMap();
+
+  const num = (v) => {
+    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+    let s = String(v ?? "").trim().replace(/[^0-9.,-]/g, "");
+    if (!s) return 0;
+    if (s.includes(",") && s.includes(".")) s = s.replace(/\./g, "").replace(",", ".");
+    else if (s.includes(",")) {
+      const p = s.split(",");
+      s = p[p.length - 1].length <= 2 ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+    } else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, "");
+    const n = parseFloat(s);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  const fmtIdr = (n) => "IDR " + (Number.isFinite(n) ? n : 0).toLocaleString("id-ID", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  const fmtNum = (n) => (Number.isFinite(n) ? n : 0).toLocaleString("id-ID", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  });
+
+  const fmtDate = (raw) => {
+    const s = String(raw || "").trim();
+    if (!s) return "-";
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+    m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (m) return `${m[1]}/${m[2]}/${m[3]}`;
+    return s;
+  };
+
+  const uid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
+  const MODULES = [
+    {
+      key: "invoice",
+      storageKey: "PTG_INVOICE_DATA_V1",
+      titleRe: /\binvoice\b/i,
+      formRe: /input invoice|buat invoice|tambah invoice/i,
+      tbodyIds: ["invTableBody", "invoiceTableBody"],
+      kpiQtyIds: ["invKpiCount", "invoiceKpiCount"],
+      kpiAmtIds: ["invKpiTotal", "invKpiNetto", "invoiceKpiTotal"],
+      qtyUnit: " Dok",
+      mode: "invoice",
+      cols: [
+        { label: "Tanggal", get: (r) => fmtDate(r.tgl) },
+        { label: "No Invoice", get: (r) => r.noDoc || "-" },
+        { label: "Rekanan", get: (r) => r.pihak || "-" },
+        { label: "Subtotal", get: (r) => fmtIdr(num(r.qty) * num(r.harga)) },
+        { label: "Diskon", get: (r) => fmtIdr(num(r.diskon)) },
+        { label: "Total Netto", get: (r) => fmtIdr(num(r.netto)), bold: true }
+      ]
+    },
+    {
+      key: "opex",
+      storageKey: "PTG_OPEX_DATA_V1",
+      titleRe: /biaya operasional|opex/i,
+      formRe: /input biaya operasional|tambah biaya operasional/i,
+      tbodyIds: ["opexTableBody", "biayaTableBody"],
+      kpiQtyIds: ["opexKpiCount", "biayaKpiCount"],
+      kpiAmtIds: ["opexKpiTotal", "biayaKpiTotal"],
+      qtyUnit: " Item",
+      mode: "simple",
+      cols: [
+        { label: "Tanggal", get: (r) => fmtDate(r.tgl) },
+        { label: "Kategori", get: (r) => r.kategori || "-" },
+        { label: "Keterangan", get: (r) => r.pihak || "-" },
+        { label: "Jumlah", get: (r) => fmtNum(num(r.qty)) },
+        { label: "Harga Satuan", get: (r) => fmtIdr(num(r.harga)) },
+        { label: "Total Netto", get: (r) => fmtIdr(num(r.netto)), bold: true }
+      ]
+    },
+    {
+      key: "hutang",
+      storageKey: "PTG_HUTANG_EKSTERNAL_DATA_V1",
+      titleRe: /hutang eksternal/i,
+      formRe: /input hutang eksternal|tambah hutang/i,
+      tbodyIds: ["hutangTableBody", "debtTableBody"],
+      kpiQtyIds: ["hutangKpiCount", "debtKpiCount"],
+      kpiAmtIds: ["hutangKpiTotal", "debtKpiTotal"],
+      qtyUnit: " Akun",
+      mode: "simple",
+      cols: [
+        { label: "Tanggal", get: (r) => fmtDate(r.tgl) },
+        { label: "Kreditur", get: (r) => r.pihak || "-" },
+        { label: "No Ref", get: (r) => r.noDoc || "-" },
+        { label: "Jatuh Tempo", get: (r) => fmtDate(r.tempo) },
+        { label: "Pokok", get: (r) => fmtIdr(num(r.harga)) },
+        { label: "Total Netto", get: (r) => fmtIdr(num(r.netto)), bold: true }
+      ]
+    },
+    {
+      key: "gudang",
+      storageKey: "PTG_GUDANG_DATA_V1",
+      titleRe: /manajemen gudang|gudang/i,
+      formRe: /input gudang|stok masuk|stok keluar|manajemen gudang/i,
+      tbodyIds: ["gudangTableBody", "warehouseTableBody"],
+      kpiQtyIds: ["gudangKpiStok", "gudangKpiCount"],
+      kpiAmtIds: ["gudangKpiNilai", "gudangKpiTotal"],
+      qtyUnit: " Unit",
+      mode: "gudang",
+      cols: [
+        { label: "Tanggal", get: (r) => fmtDate(r.tgl) },
+        { label: "Kode / Item", get: (r) => r.pihak || "-" },
+        { label: "Jenis", get: (r) => r.kategori || "Stok" },
+        { label: "Qty", get: (r) => `${fmtNum(num(r.qty))} ${r.satuan || "unit"}` },
+        { label: "Harga Satuan", get: (r) => fmtIdr(num(r.harga)) },
+        { label: "Nilai Total", get: (r) => fmtIdr(num(r.netto)), bold: true }
+      ]
+    }
+  ];
+
+  const paintingMap = new Map();
+
+  function readRows(storageKey) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      if (!Array.isArray(raw)) return [];
+      let mutated = false;
+      const out = raw.map((r) => {
+        if (r && typeof r === "object" && !r.id) {
+          mutated = true;
+          return { ...r, id: uid() };
+        }
+        return r;
+      });
+      if (mutated) localStorage.setItem(storageKey, JSON.stringify(out));
+      return out;
+    } catch {
+      return [];
+    }
+  }
+
+  function writeRows(storageKey, rows) {
+    localStorage.setItem(storageKey, JSON.stringify(rows));
+  }
+
+  function computeAmount(mode, qty, harga, diskon, ppn, pph) {
+    if (mode === "invoice") {
+      const afterDisc = Math.max(0, qty * harga - diskon);
+      return afterDisc + afterDisc * (ppn / 100) - afterDisc * (pph / 100);
+    }
+    if (mode === "gudang") {
+      return Math.max(0, qty * harga);
+    }
+    const base = harga > 0 ? (qty > 0 ? qty * harga : harga) : qty;
+    return Math.max(0, base - diskon);
+  }
+
+  function findByIds(ids) {
+    for (const id of ids || []) {
+      const el = document.getElementById(id);
+      if (el) return el;
+    }
+    return null;
+  }
+
+  function findFormRoot(btnOrEl, mod) {
+    let cur = btnOrEl?.parentElement;
+    for (let i = 0; i < 16 && cur && cur !== document.body; i++) {
+      const txt = cur.textContent || "";
+      const cnt = cur.querySelectorAll("input, select, textarea").length;
+      if (mod.formRe.test(txt) && cnt >= 3) return cur;
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  function findField(root, needles) {
+    const fields = [...root.querySelectorAll("input, select, textarea")].filter(
+      (f) => f.type !== "hidden" && f.offsetParent !== null
+    );
+    for (const needle of needles) {
+      const el = fields.find((f) => {
+        const meta = `${f.name || ""} ${f.id || ""} ${f.placeholder || ""} ${f.getAttribute("aria-label") || ""}`.toLowerCase();
+        if (meta.includes(needle)) return true;
+        const lbl = f.closest("label, .form-group, .field, div")?.textContent || "";
+        return lbl.length < 120 && lbl.toLowerCase().includes(needle);
+      });
+      if (el) return el;
+    }
+    return null;
+  }
+
+  function setNativeValue(el, text) {
+    if (!el || el.value === text) return;
+    if (valDesc && valDesc.set) valDesc.set.call(el, text);
+    else el.value = text;
+    el.readOnly = true;
+    el.setAttribute("data-ptg-auto-calc", "1");
+  }
+
+  function paintModule(mod) {
+    if (paintingMap.get(mod.key)) return;
+    paintingMap.set(mod.key, true);
+    try {
+      const rows = readRows(mod.storageKey);
+      window[`PTG_${mod.key.toUpperCase()}_ROWS`] = rows;
+
+      const totalQty = rows.reduce((a, r) => a + num(r.qty), 0);
+      const totalAmt = rows.reduce((a, r) => a + num(r.netto), 0);
+
+      const qtyEl = findByIds(mod.kpiQtyIds);
+      const amtEl = findByIds(mod.kpiAmtIds);
+      if (qtyEl) qtyEl.textContent = `${fmtNum(totalQty)}${mod.qtyUnit}`;
+      if (amtEl) amtEl.textContent = fmtIdr(totalAmt);
+
+      const tbody = findByIds(mod.tbodyIds);
+      if (!tbody) return;
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="${mod.cols.length + 1}" style="padding:20px;text-align:center;opacity:0.8;">Belum ada data.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r) => {
+        const tds = mod.cols.map((c) => {
+          const style = c.bold ? "padding:8px 10px;white-space:nowrap;font-weight:600;" : "padding:8px 10px;white-space:nowrap;";
+          return `<td style="${style}">${c.get(r)}</td>`;
+        }).join("");
+        return `
+          <tr>
+            ${tds}
+            <td style="padding:8px 10px;white-space:nowrap;">
+              <button type="button" data-ptg-del="${mod.key}" data-ptg-id="${r.id}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    } finally {
+      paintingMap.set(mod.key, false);
+    }
+  }
+
+  function paintAll() {
+    MODULES.forEach(paintModule);
+  }
+
+  function syncPreview(root, mod) {
+    const nettoEl = findField(root, ["total tagihan netto", "total netto", "nilai total", "total"]);
+    if (!nettoEl) return;
+    const qty = num(findField(root, ["volume", "qty", "jumlah", "stok"])?.value);
+    const harga = num(findField(root, ["harga", "pokok", "nominal", "nilai"])?.value);
+    const diskon = num(findField(root, ["diskon", "potongan"])?.value);
+    const ppn = num(findField(root, ["ppn"])?.value);
+    const pph = num(findField(root, ["pph"])?.value);
+    const amt = computeAmount(mod.mode, qty, harga, diskon, ppn, pph);
+    setNativeValue(nettoEl, fmtIdr(amt));
+  }
+
+  function activeModuleContext() {
+    const h = (document.body.innerText || "").slice(0, 1200);
+    return MODULES.find((m) => m.titleRe.test(h)) || null;
+  }
+
+  document.addEventListener("click", (ev) => {
+    const del = ev.target.closest?.("[data-ptg-del]");
+    if (del) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      if (del.dataset.busy === "1") return;
+      del.dataset.busy = "1";
+      const modKey = del.getAttribute("data-ptg-del");
+      const id = del.getAttribute("data-ptg-id");
+      const mod = MODULES.find((m) => m.key === modKey);
+      if (!mod) return;
+      const rows = readRows(mod.storageKey).filter((r) => r.id !== id);
+      writeRows(mod.storageKey, rows);
+      paintModule(mod);
+      return;
+    }
+
+    const btn = ev.target.closest?.("button, [role='button'], input[type='submit']");
+    if (!btn) return;
+    const txt = (btn.textContent || btn.value || "").trim().toLowerCase();
+    if (!txt.includes("simpan")) return;
+
+    const now = Date.now();
+    if (now - (lastClick.get(btn) || 0) < 350) return;
+    lastClick.set(btn, now);
+
+    const mod = MODULES.find((m) => !!findFormRoot(btn, m)) || activeModuleContext();
+    if (!mod) return;
+    const root = findFormRoot(btn, mod) || document.body;
+
+    const qty = num(findField(root, ["volume", "qty", "jumlah", "stok"])?.value);
+    const harga = num(findField(root, ["harga", "pokok", "nominal", "nilai"])?.value);
+    const diskon = num(findField(root, ["diskon", "potongan"])?.value);
+    const ppn = num(findField(root, ["ppn"])?.value);
+    const pph = num(findField(root, ["pph"])?.value);
+    const netto = computeAmount(mod.mode, qty, harga, diskon, ppn, pph);
+
+    const row = {
+      id: uid(),
+      tgl: findField(root, ["tgl", "tanggal"])?.value || "",
+      noDoc: findField(root, ["no invoice", "invoice", "no ref", "kode"])?.value || "",
+      pihak: findField(root, ["rekanan", "konsumen", "kreditur", "keterangan", "item", "nama"])?.value || "",
+      kategori: findField(root, ["kategori", "jenis", "tipe"])?.value || "",
+      tempo: findField(root, ["tempo", "jatuh tempo"])?.value || "",
+      satuan: findField(root, ["satuan", "unit"])?.value || "unit",
+      qty,
+      harga,
+      diskon,
+      ppn,
+      pph,
+      netto
+    };
+
+    const hasAny = row.pihak || row.noDoc || qty > 0 || harga > 0 || netto > 0;
+    if (!hasAny) return;
+
+    const rows = readRows(mod.storageKey);
+    rows.unshift(row);
+    writeRows(mod.storageKey, rows);
+    requestAnimationFrame(() => paintModule(mod));
+  }, true);
+
+  const onInput = (ev) => {
+    const el = ev.target;
+    if (!(el instanceof HTMLElement) || !el.matches("input, select, textarea")) return;
+    if (el.getAttribute("data-ptg-auto-calc") === "1") return;
+    const mod = MODULES.find((m) => !!findFormRoot(el, m));
+    if (!mod) return;
+    const root = findFormRoot(el, mod);
+    if (root) requestAnimationFrame(() => syncPreview(root, mod));
+  };
+
+  document.addEventListener("input", onInput, true);
+  document.addEventListener("change", onInput, true);
+
+  window.addEventListener("DOMContentLoaded", () => requestAnimationFrame(paintAll));
+  window.addEventListener("hashchange", () => requestAnimationFrame(paintAll));
+  setInterval(paintAll, 1200);
 })();
 </script>
 
