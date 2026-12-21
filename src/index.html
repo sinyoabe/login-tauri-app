@@ -4127,23 +4127,132 @@
         });
       }
 
-      function renderModuleBody(modName) {
+      
+(function ensurePtgDrawerSystem() {
+  if (!document.getElementById("ptgDrawerStyle")) {
+    const st = document.createElement("style");
+    st.id = "ptgDrawerStyle";
+    st.textContent = `
+      #ptgDrawer {
+        position: fixed;
+        top: 127px;
+        bottom: 109px;
+        right: 28px;
+        width: 540px;
+        height: 577px;
+        max-width: calc(100vw - 56px);
+        max-height: calc(100vh - 236px);
+        border-radius: 280px 0px 0px 280px;
+        overflow-y: auto;
+        z-index: 9999;
+        background: rgba(15, 23, 42, 0.96);
+        color: #f8fafc;
+        border: 1px solid rgba(255,255,255,0.16);
+        box-shadow: -12px 18px 40px rgba(0,0,0,0.45);
+        padding: 28px 28px 28px 56px;
+        transform: translateX(calc(100% + 48px));
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #ptgDrawer.is-open { transform: translateX(0); }
+      #ptgDrawerResize {
+        position: fixed;
+        top: 127px;
+        bottom: 109px;
+        width: 10px;
+        cursor: ew-resize;
+        z-index: 10000;
+        display: none;
+      }
+      #ptgDrawerResize.is-open { display: block; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function ensureDrawerDom() {
+    let drawer = document.getElementById("ptgDrawer");
+    if (!drawer) {
+      drawer = document.createElement("aside");
+      drawer.id = "ptgDrawer";
+      drawer.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+          <h3 id="ptgDrawerTitle" style="margin:0;font-size:18px;">Input Baru</h3>
+          <button type="button" id="ptgDrawerClose" style="padding:6px 12px;cursor:pointer;">Tutup</button>
+        </div>
+        <form id="ptgDrawerForm" style="display:grid;gap:12px;">
+          <label style="display:grid;gap:4px;font-size:13px;">
+            <span>Modul</span>
+            <input id="ptgModInput" name="modul" type="text" readonly style="padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;" />
+          </label>
+          <label style="display:grid;gap:4px;font-size:13px;">
+            <span>Referensi / No. Dokumen</span>
+            <input name="ref" type="text" required placeholder="Contoh: PRD-2026-001" style="padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;" />
+          </label>
+          <label style="display:grid;gap:4px;font-size:13px;">
+            <span>Catatan</span>
+            <textarea name="catatan" rows="4" placeholder="Detail input..." style="padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;"></textarea>
+          </label>
+          <button type="submit" style="padding:10px 14px;border-radius:10px;border:0;background:#f59e0b;color:#111827;font-weight:700;cursor:pointer;">Simpan</button>
+        </form>
+      `;
+      document.body.appendChild(drawer);
+      drawer.querySelector("#ptgDrawerClose").addEventListener("click", () => window.closePtgDrawer());
+      drawer.querySelector("#ptgDrawerForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        window.closePtgDrawer();
+      });
+    }
+
+    let handle = document.getElementById("ptgDrawerResize");
+    if (!handle) {
+      handle = document.createElement("div");
+      handle.id = "ptgDrawerResize";
+      document.body.appendChild(handle);
+      let dragging = false;
+      handle.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        handle.setPointerCapture(e.pointerId);
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const rect = drawer.getBoundingClientRect();
+        const nextW = Math.max(360, Math.min(window.innerWidth - 64, rect.right - e.clientX));
+        drawer.style.width = nextW + "px";
+        handle.style.right = (28 + nextW - 5) + "px";
+      });
+      window.addEventListener("pointerup", () => { dragging = false; });
+    }
+    return { drawer, handle };
+  }
+
+  window.openPtgDrawer = function(modName) {
+    const { drawer, handle } = ensureDrawerDom();
+    const title = drawer.querySelector("#ptgDrawerTitle");
+    const modInput = drawer.querySelector("#ptgModInput");
+    if (title) title.textContent = `+ Input Baru — ${modName || "Modul"}`;
+    if (modInput) modInput.value = modName || "Produksi";
+    drawer.classList.add("is-open");
+    const w = drawer.getBoundingClientRect().width || 540;
+    handle.style.right = (28 + w - 5) + "px";
+    handle.classList.add("is-open");
+  };
+
+  window.closePtgDrawer = function() {
+    const drawer = document.getElementById("ptgDrawer");
+    const handle = document.getElementById("ptgDrawerResize");
+    if (drawer) drawer.classList.remove("is-open");
+    if (handle) handle.classList.remove("is-open");
+  };
+})();
+
+function renderModuleBody(modName) {
         const body = document.querySelector("#invoice-genie-window .genie-body");
         if (!body) return;
 
-  if (modName !== "Piutang") {
-    body.innerHTML = "";
-    return;
-  }
-
-    if (modName === "Produksi") {
-      body.innerHTML = "";
-      return;
-    }
+  if (!["Piutang","Produksi","Invoice","Biaya Operasional","Hutang Eksternal","Manajemen Gudang"].includes(modName)) { body.innerHTML = ""; return; }
 
         if (modName === "Piutang") {
     body.innerHTML = `
-      <div class="ptg-wrap">
+      <div class="ptg-wrap"><div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><button type="button" id="btnPtgInputBaru" onclick="window.openPtgDrawer(window.__activeModName || 'Produksi')" style="padding:8px 14px;border-radius:10px;border:0;background:#f59e0b;color:#111827;font-weight:700;cursor:pointer;">+ Input Baru</button></div>
         <div class="ptg-kpi-row">
           <div class="ptg-kpi ptg-kpi-blue">
             <div><div class="ptg-kpi-label">Total Belum Di-Invoice</div><div class="ptg-kpi-val">IDR 0,00</div></div>
@@ -4356,6 +4465,7 @@ if (modName === "Invoice") {
   body.innerHTML = "";
   return;
 }
+window.renderModuleBody = renderModuleBody;
 
 if (modName === "Biaya Operasional") {
   body.innerHTML = "";
