@@ -6152,5 +6152,155 @@ function openArcDrawer(title, formEl) {
 })();
 </script>
 
+
+<script id="ptg-produksi-universal-bind">
+(function() {
+  const KEY = "PTG_PRODUKSI_DATA_V1";
+  let painting = false;
+
+  const num = (v) => {
+    const n = parseFloat(String(v || "0").replace(/[^0-9.-]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  };
+  const fmt = (n) => "IDR " + (n || 0).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function readRows() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+    catch { return []; }
+  }
+
+  function writeRows(rows) {
+    localStorage.setItem(KEY, JSON.stringify(rows));
+    window.PTG_PRODUKSI_ROWS = rows;
+  }
+
+  function paint() {
+    if (painting) return;
+    painting = true;
+    try {
+      const rows = readRows();
+      window.PTG_PRODUKSI_ROWS = rows;
+
+      const kpiVol = document.getElementById("prdKpiVol");
+      const kpiNetto = document.getElementById("prdKpiNetto");
+      const kpiCount = document.getElementById("prdKpiCount");
+
+      if (kpiVol) kpiVol.textContent = rows.reduce((a, r) => a + num(r.volume), 0) + " m3";
+      if (kpiNetto) kpiNetto.textContent = fmt(rows.reduce((a, r) => a + num(r.nettoRaw), 0));
+      if (kpiCount) kpiCount.textContent = String(rows.length);
+
+      const tbody = document.getElementById("prdTableBody");
+      if (!tbody) return;
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="16" style="padding:24px;text-align:center;opacity:0.8;">Belum ada data Produksi. Klik <strong>+ Input Baru</strong> untuk menambah catatan.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td style="padding:8px 10px;">${r.tgl || "-"}</td>
+          <td style="padding:8px 10px;">${r.cabang || "-"}</td>
+          <td style="padding:8px 10px;">${r.noInvoice || "-"}</td>
+          <td style="padding:8px 10px;">${r.konsumen || "-"}</td>
+          <td style="padding:8px 10px;">${r.telp || "-"}</td>
+          <td style="padding:8px 10px;">${r.npwp || "-"}</td>
+          <td style="padding:8px 10px;">${r.lokasi || "-"}</td>
+          <td style="padding:8px 10px;">${r.kategori || "-"}</td>
+          <td style="padding:8px 10px;">${r.mutu || "-"}</td>
+          <td style="padding:8px 10px;">${r.tipe || "-"}</td>
+          <td style="padding:8px 10px;">${r.cpompa || "-"}</td>
+          <td style="padding:8px 10px;">${r.volume || 0} ${r.satuan || "m3"}</td>
+          <td style="padding:8px 10px;">${fmt(num(r.harga))}</td>
+          <td style="padding:8px 10px;">${fmt(num(r.diskon))}</td>
+          <td style="padding:8px 10px;">${fmt(num(r.nettoRaw))}</td>
+          <td style="padding:8px 10px;"><button type="button" data-prd-del="${i}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button></td>
+        </tr>
+      `).join("");
+    } finally {
+      painting = false;
+    }
+  }
+
+  function findFormContainer(btn) {
+    let cur = btn.parentElement;
+    for (let i = 0; i < 8 && cur && cur !== document.body; i++) {
+      const cnt = cur.querySelectorAll("input, select, textarea").length;
+      if (cnt >= 4) return cur;
+      cur = cur.parentElement;
+    }
+    return document.body;
+  }
+
+  function valByNeedles(container, needles) {
+    const fields = [...container.querySelectorAll("input, select, textarea")];
+    for (const needle of needles) {
+      const el = fields.find(f => {
+        const meta = (f.getAttribute("aria-label") || f.name || f.id || f.placeholder || "").toLowerCase();
+        const ctx = (f.closest("label, .form-group, .field, div")?.textContent || "").toLowerCase();
+        return meta.includes(needle) || ctx.includes(needle);
+      });
+      if (el) return el.value;
+    }
+    return "";
+  }
+
+  document.addEventListener("click", (ev) => {
+    const del = ev.target.closest?.("[data-prd-del]");
+    if (del) {
+      const idx = Number(del.getAttribute("data-prd-del"));
+      const rows = readRows();
+      rows.splice(idx, 1);
+      writeRows(rows);
+      paint();
+      return;
+    }
+
+    const btn = ev.target.closest?.("button, [role='button'], input[type='submit']");
+    if (!btn) return;
+    const txt = (btn.textContent || btn.value || "").trim().toLowerCase();
+    if (!txt.includes("simpan")) return;
+    if (!document.getElementById("prdTableBody")) return;
+
+    const container = findFormContainer(btn);
+    if (!/input produksi/i.test(container.textContent || "")) return;
+
+    const volume = num(valByNeedles(container, ["volume"]));
+    const harga = num(valByNeedles(container, ["harga pokok satuan", "harga"]));
+    const diskon = num(valByNeedles(container, ["potongan diskon", "diskon"]));
+    const ppn = num(valByNeedles(container, ["ppn"]));
+    const pph = num(valByNeedles(container, ["pph"]));
+    const base = Math.max(0, volume * harga - diskon);
+    const nettoRaw = base + (base * ppn / 100) - (base * pph / 100);
+
+    const rows = readRows();
+    rows.unshift({
+      tgl: valByNeedles(container, ["tgl transaksi", "tanggal"]) || new Date().toISOString().slice(0, 10),
+      cabang: valByNeedles(container, ["cabang"]),
+      noInvoice: valByNeedles(container, ["no invoice", "invoice"]),
+      konsumen: valByNeedles(container, ["nama rekanan", "konsumen"]),
+      telp: valByNeedles(container, ["no telp", "telp"]),
+      npwp: valByNeedles(container, ["npwp"]),
+      lokasi: valByNeedles(container, ["lokasi proyek", "lokasi"]),
+      kategori: valByNeedles(container, ["kategori"]),
+      mutu: valByNeedles(container, ["mutu beton", "mutu"]),
+      tipe: valByNeedles(container, ["tipe produk", "tipe"]),
+      cpompa: valByNeedles(container, ["ket cpompa", "cpompa"]),
+      volume,
+      satuan: valByNeedles(container, ["satuan"]) || "m3",
+      harga,
+      diskon,
+      nettoRaw
+    });
+    writeRows(rows);
+    requestAnimationFrame(paint);
+    setTimeout(paint, 200);
+  }, true);
+
+  window.addEventListener("DOMContentLoaded", () => requestAnimationFrame(paint));
+  window.addEventListener("hashchange", () => requestAnimationFrame(paint));
+})();
+</script>
+
 </body>
 </html>
