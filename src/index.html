@@ -6004,9 +6004,14 @@ function openArcDrawer(title, formEl) {
 
 </script>
 
+
 <script id="ptg-produksi-direct-bind">
 (function() {
   const KEY = "PTG_PRODUKSI_DATA_V1";
+  let painting = false;
+  let rafId = 0;
+  let lastSig = "";
+
   const num = (v) => {
     const n = parseFloat(String(v || "0").replace(/[^0-9.-]/g, ""));
     return Number.isFinite(n) ? n : 0;
@@ -6019,49 +6024,67 @@ function openArcDrawer(title, formEl) {
   }
 
   function paint() {
-    const rows = readRows();
-    window.PTG_PRODUKSI_ROWS = rows;
-    const tbody = document.getElementById("prdTableBody");
-    const kpiVol = document.getElementById("prdKpiVol");
-    const kpiNetto = document.getElementById("prdKpiNetto");
-    const kpiCount = document.getElementById("prdKpiCount");
+    if (painting) return;
+    painting = true;
+    try {
+      const rows = readRows();
+      window.PTG_PRODUKSI_ROWS = rows;
+      const tbody = document.getElementById("prdTableBody");
+      const kpiVol = document.getElementById("prdKpiVol");
+      const kpiNetto = document.getElementById("prdKpiNetto");
+      const kpiCount = document.getElementById("prdKpiCount");
 
-    if (kpiVol) kpiVol.textContent = rows.reduce((a, r) => a + num(r.volume), 0) + " m3";
-    if (kpiNetto) kpiNetto.textContent = fmt(rows.reduce((a, r) => a + num(r.nettoRaw), 0));
-    if (kpiCount) kpiCount.textContent = String(rows.length);
+      if (kpiVol) kpiVol.textContent = rows.reduce((a, r) => a + num(r.volume), 0) + " m3";
+      if (kpiNetto) kpiNetto.textContent = fmt(rows.reduce((a, r) => a + num(r.nettoRaw), 0));
+      if (kpiCount) kpiCount.textContent = String(rows.length);
 
-    if (!tbody) return;
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="16" style="padding:24px;text-align:center;opacity:0.8;">Belum ada data Produksi. Klik <strong>+ Input Baru</strong> untuk menambah catatan.</td></tr>';
-      return;
+      if (!tbody) return;
+      const sig = JSON.stringify(rows);
+      if (sig === lastSig && tbody.dataset.prdRendered === "1") return;
+      lastSig = sig;
+      tbody.dataset.prdRendered = "1";
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="16" style="padding:24px;text-align:center;opacity:0.8;">Belum ada data Produksi. Klik <strong>+ Input Baru</strong> untuk menambah catatan.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td style="padding:8px 10px;">${r.tgl || "-"}</td>
+          <td style="padding:8px 10px;">${r.cabang || "-"}</td>
+          <td style="padding:8px 10px;">${r.noInvoice || "-"}</td>
+          <td style="padding:8px 10px;">${r.konsumen || "-"}</td>
+          <td style="padding:8px 10px;">${r.telp || "-"}</td>
+          <td style="padding:8px 10px;">${r.npwp || "-"}</td>
+          <td style="padding:8px 10px;">${r.lokasi || "-"}</td>
+          <td style="padding:8px 10px;">${r.kategori || "-"}</td>
+          <td style="padding:8px 10px;">${r.mutu || "-"}</td>
+          <td style="padding:8px 10px;">${r.tipe || "-"}</td>
+          <td style="padding:8px 10px;">${r.cpompa || "-"}</td>
+          <td style="padding:8px 10px;">${r.volume || 0} ${r.satuan || "m3"}</td>
+          <td style="padding:8px 10px;">${fmt(num(r.harga))}</td>
+          <td style="padding:8px 10px;">${fmt(num(r.diskon))}</td>
+          <td style="padding:8px 10px;">${fmt(num(r.nettoRaw))}</td>
+          <td style="padding:8px 10px;"><button type="button" data-prd-del="${i}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button></td>
+        </tr>
+      `).join("");
+    } finally {
+      painting = false;
     }
-    tbody.innerHTML = rows.map((r, i) => `
-      <tr>
-        <td style="padding:8px 10px;">${r.tgl || "-"}</td>
-        <td style="padding:8px 10px;">${r.cabang || "-"}</td>
-        <td style="padding:8px 10px;">${r.noInvoice || "-"}</td>
-        <td style="padding:8px 10px;">${r.konsumen || "-"}</td>
-        <td style="padding:8px 10px;">${r.telp || "-"}</td>
-        <td style="padding:8px 10px;">${r.npwp || "-"}</td>
-        <td style="padding:8px 10px;">${r.lokasi || "-"}</td>
-        <td style="padding:8px 10px;">${r.kategori || "-"}</td>
-        <td style="padding:8px 10px;">${r.mutu || "-"}</td>
-        <td style="padding:8px 10px;">${r.tipe || "-"}</td>
-        <td style="padding:8px 10px;">${r.cpompa || "-"}</td>
-        <td style="padding:8px 10px;">${r.volume || 0} ${r.satuan || "m3"}</td>
-        <td style="padding:8px 10px;">${fmt(num(r.harga))}</td>
-        <td style="padding:8px 10px;">${fmt(num(r.diskon))}</td>
-        <td style="padding:8px 10px;">${fmt(num(r.nettoRaw))}</td>
-        <td style="padding:8px 10px;"><button type="button" data-prd-del="${i}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button></td>
-      </tr>
-    `).join("");
+  }
+
+  function schedulePaint() {
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      paint();
+    });
   }
 
   function bindDrawerSave() {
     const drawer = document.getElementById("ptgDrawer");
     if (!drawer) return;
-    const btns = [...drawer.querySelectorAll("button")];
-    const saveBtn = btns.find(b => /simpan/i.test(b.textContent || ""));
+    const saveBtn = [...drawer.querySelectorAll("button")].find(b => /simpan/i.test(b.textContent || ""));
     if (!saveBtn || saveBtn.dataset.prdBound === "1") return;
     saveBtn.dataset.prdBound = "1";
 
@@ -6099,7 +6122,8 @@ function openArcDrawer(title, formEl) {
         nettoRaw
       });
       localStorage.setItem(KEY, JSON.stringify(rows));
-      setTimeout(paint, 120);
+      lastSig = "";
+      setTimeout(schedulePaint, 150);
     }, true);
   }
 
@@ -6110,16 +6134,21 @@ function openArcDrawer(title, formEl) {
       const rows = readRows();
       rows.splice(idx, 1);
       localStorage.setItem(KEY, JSON.stringify(rows));
-      paint();
+      lastSig = "";
+      schedulePaint();
     }
   });
 
-  const mo = new MutationObserver(() => {
+  window.addEventListener("DOMContentLoaded", () => {
     bindDrawerSave();
-    if (document.getElementById("prdTableBody")) paint();
+    schedulePaint();
   });
-  mo.observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener("DOMContentLoaded", () => { bindDrawerSave(); paint(); });
+
+  setInterval(() => {
+    if (document.getElementById("ptgDrawer")) bindDrawerSave();
+    const tbody = document.getElementById("prdTableBody");
+    if (tbody && tbody.dataset.prdRendered !== "1") schedulePaint();
+  }, 600);
 })();
 </script>
 
