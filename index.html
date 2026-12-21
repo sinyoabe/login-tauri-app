@@ -6427,5 +6427,97 @@ function openArcDrawer(title, formEl) {
 })();
 </script>
 
+
+<script id="ptg-produksi-netto-live">
+(function() {
+  const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "SVG", "PATH"]);
+  const num = (v) => {
+    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+    let s = String(v ?? "").trim().replace(/[^0-9.,-]/g, "");
+    if (!s) return 0;
+    if (s.includes(",") && s.includes(".")) s = s.replace(/\./g, "").replace(",", ".");
+    else if (s.includes(",")) {
+      const p = s.split(",");
+      s = p[p.length - 1].length <= 2 ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+    } else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, "");
+    const n = parseFloat(s);
+    return Number.isFinite(n) ? n : 0;
+  };
+  const fmtIdr = (n) => "IDR " + (Number.isFinite(n) ? n : 0).toLocaleString("id-ID", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+
+  function findContainer(el) {
+    let cur = el?.parentElement;
+    for (let i = 0; i < 12 && cur && cur !== document.body; i++) {
+      if (/input produksi/i.test(cur.textContent || "") && cur.querySelectorAll("input, select").length >= 6) {
+        return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  function findInputByLabel(container, needle) {
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_ELEMENT);
+    let node = walker.currentNode;
+    while (node) {
+      if (!SKIP_TAGS.has(node.tagName) && node.children.length === 0) {
+        const txt = (node.textContent || "").trim().toLowerCase();
+        if (txt && txt.includes(needle)) {
+          const inp =
+            node.parentElement?.querySelector("input, textarea") ||
+            node.nextElementSibling?.querySelector?.("input, textarea") ||
+            node.parentElement?.nextElementSibling?.querySelector?.("input, textarea") ||
+            null;
+          if (inp) return inp;
+        }
+      }
+      node = walker.nextNode();
+    }
+    return null;
+  }
+
+  function syncDrawerNettoPreview(target) {
+    const box = findContainer(target);
+    if (!box) return;
+    const vol = num(findInputByLabel(box, "volume")?.value);
+    const harga = num(findInputByLabel(box, "harga pokok satuan")?.value);
+    const diskon = num(findInputByLabel(box, "potongan diskon")?.value);
+    const ppn = num(findInputByLabel(box, "ppn")?.value);
+    const pph = num(findInputByLabel(box, "pph")?.value);
+    const nettoEl = findInputByLabel(box, "total tagihan netto");
+    if (!nettoEl) return;
+
+    const gross = Math.max(0, vol * harga);
+    const afterDisc = Math.max(0, gross - diskon);
+    const netto = afterDisc + afterDisc * (ppn / 100) - afterDisc * (pph / 100);
+    const text = fmtIdr(netto);
+
+    if (nettoEl.value !== text) {
+      nettoEl.value = text;
+      nettoEl.dataset.ptgAutoNetto = "1";
+    }
+  }
+
+  const handler = (ev) => {
+    const el = ev.target;
+    if (!(el instanceof HTMLElement)) return;
+    if (!el.matches("input, select, textarea")) return;
+    if (el.dataset.ptgAutoNetto === "1") return;
+    requestAnimationFrame(() => syncDrawerNettoPreview(el));
+  };
+
+  document.addEventListener("input", handler, true);
+  document.addEventListener("change", handler, true);
+  document.addEventListener("focusin", (ev) => {
+    const el = ev.target;
+    if (el instanceof HTMLElement && el.matches("input, select, textarea")) {
+      requestAnimationFrame(() => syncDrawerNettoPreview(el));
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
