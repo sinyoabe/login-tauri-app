@@ -4352,12 +4352,13 @@ window.buildPtgModuleTemplate = function(modName) {
 };
 
 function renderModuleBody(modName) {
-        window.__activeModName = modName;
+        const body = document.querySelector("#invoice-genie-window .genie-body");
+  if (!body) return;
+  window.__activeModName = modName;
   if (["Invoice","Biaya Operasional","Hutang Eksternal","Manajemen Gudang"].includes(modName)) {
     body.innerHTML = window.buildPtgModuleTemplate(modName);
     return;
   }
-const body = document.querySelector("#invoice-genie-window .genie-body");
         if (!body) return;
 
   if (!["Piutang","Produksi","Invoice","Biaya Operasional","Hutang Eksternal","Manajemen Gudang"].includes(modName)) { body.innerHTML = ""; return; }
