@@ -6003,5 +6003,125 @@ function openArcDrawer(title, formEl) {
 })();
 
 </script>
+
+<script id="ptg-produksi-direct-bind">
+(function() {
+  const KEY = "PTG_PRODUKSI_DATA_V1";
+  const num = (v) => {
+    const n = parseFloat(String(v || "0").replace(/[^0-9.-]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  };
+  const fmt = (n) => "IDR " + (n || 0).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function readRows() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+    catch { return []; }
+  }
+
+  function paint() {
+    const rows = readRows();
+    window.PTG_PRODUKSI_ROWS = rows;
+    const tbody = document.getElementById("prdTableBody");
+    const kpiVol = document.getElementById("prdKpiVol");
+    const kpiNetto = document.getElementById("prdKpiNetto");
+    const kpiCount = document.getElementById("prdKpiCount");
+
+    if (kpiVol) kpiVol.textContent = rows.reduce((a, r) => a + num(r.volume), 0) + " m3";
+    if (kpiNetto) kpiNetto.textContent = fmt(rows.reduce((a, r) => a + num(r.nettoRaw), 0));
+    if (kpiCount) kpiCount.textContent = String(rows.length);
+
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="16" style="padding:24px;text-align:center;opacity:0.8;">Belum ada data Produksi. Klik <strong>+ Input Baru</strong> untuk menambah catatan.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr>
+        <td style="padding:8px 10px;">${r.tgl || "-"}</td>
+        <td style="padding:8px 10px;">${r.cabang || "-"}</td>
+        <td style="padding:8px 10px;">${r.noInvoice || "-"}</td>
+        <td style="padding:8px 10px;">${r.konsumen || "-"}</td>
+        <td style="padding:8px 10px;">${r.telp || "-"}</td>
+        <td style="padding:8px 10px;">${r.npwp || "-"}</td>
+        <td style="padding:8px 10px;">${r.lokasi || "-"}</td>
+        <td style="padding:8px 10px;">${r.kategori || "-"}</td>
+        <td style="padding:8px 10px;">${r.mutu || "-"}</td>
+        <td style="padding:8px 10px;">${r.tipe || "-"}</td>
+        <td style="padding:8px 10px;">${r.cpompa || "-"}</td>
+        <td style="padding:8px 10px;">${r.volume || 0} ${r.satuan || "m3"}</td>
+        <td style="padding:8px 10px;">${fmt(num(r.harga))}</td>
+        <td style="padding:8px 10px;">${fmt(num(r.diskon))}</td>
+        <td style="padding:8px 10px;">${fmt(num(r.nettoRaw))}</td>
+        <td style="padding:8px 10px;"><button type="button" data-prd-del="${i}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function bindDrawerSave() {
+    const drawer = document.getElementById("ptgDrawer");
+    if (!drawer) return;
+    const btns = [...drawer.querySelectorAll("button")];
+    const saveBtn = btns.find(b => /simpan/i.test(b.textContent || ""));
+    if (!saveBtn || saveBtn.dataset.prdBound === "1") return;
+    saveBtn.dataset.prdBound = "1";
+
+    saveBtn.addEventListener("click", () => {
+      const fields = [...drawer.querySelectorAll("input, select, textarea")];
+      const val = (needle) => {
+        const el = fields.find(f => ((f.closest("label, div")?.textContent || "").toLowerCase()).includes(needle));
+        return el ? el.value : "";
+      };
+      const volume = num(val("volume"));
+      const harga = num(val("harga pokok satuan"));
+      const diskon = num(val("potongan diskon"));
+      const ppn = num(val("ppn"));
+      const pph = num(val("pph"));
+      const base = Math.max(0, volume * harga - diskon);
+      const nettoRaw = base + (base * ppn / 100) - (base * pph / 100);
+
+      const rows = readRows();
+      rows.unshift({
+        tgl: val("tgl transaksi") || new Date().toISOString().slice(0, 10),
+        cabang: val("cabang"),
+        noInvoice: val("no invoice"),
+        konsumen: val("nama rekanan"),
+        telp: val("no telp"),
+        npwp: val("npwp"),
+        lokasi: val("lokasi proyek"),
+        kategori: val("kategori"),
+        mutu: val("mutu beton"),
+        tipe: val("tipe produk"),
+        cpompa: val("ket cpompa"),
+        volume,
+        satuan: val("satuan") || "m3",
+        harga,
+        diskon,
+        nettoRaw
+      });
+      localStorage.setItem(KEY, JSON.stringify(rows));
+      setTimeout(paint, 120);
+    }, true);
+  }
+
+  document.addEventListener("click", (ev) => {
+    const del = ev.target.closest?.("[data-prd-del]");
+    if (del) {
+      const idx = Number(del.getAttribute("data-prd-del"));
+      const rows = readRows();
+      rows.splice(idx, 1);
+      localStorage.setItem(KEY, JSON.stringify(rows));
+      paint();
+    }
+  });
+
+  const mo = new MutationObserver(() => {
+    bindDrawerSave();
+    if (document.getElementById("prdTableBody")) paint();
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("DOMContentLoaded", () => { bindDrawerSave(); paint(); });
+})();
+</script>
+
 </body>
 </html>
