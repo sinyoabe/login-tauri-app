@@ -4175,7 +4175,7 @@
       drawer.id = "ptgDrawer";
       drawer.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
-          <h3 id="ptgDrawerTitle" style="margin:0;font-size:18px;">Input Baru</h3>
+          <h3 id="ptgDrawerTitle" style="margin:0;padding-left:18px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Input Baru</h3>
           <button type="button" id="ptgDrawerClose" style="padding:6px 12px;cursor:pointer;">Tutup</button>
         </div>
         <form id="ptgDrawerForm" style="display:grid;gap:12px;">
@@ -4246,7 +4246,19 @@
 
 
 window.PTG_MODULE_CONFIGS = window.PTG_MODULE_CONFIGS || {
-  "Invoice": {
+  
+  "Produksi": {
+    kpis: [
+      { label: "Target Produksi", value: "0 m3", tone: "blue" },
+      { label: "Batch Berjalan", value: "0", tone: "amber" },
+      { label: "Selesai Diproduksi", value: "0 m3", tone: "green" }
+    ],
+    searchPlaceholder: "Cari No. Batch / Mutu Beton...",
+    tabs: ["Batch Aktif", "Riwayat Produksi", "Quality Control"],
+    columns: ["No. Batch", "Mutu / Formula", "Tanggal", "Cabang", "Volume", "Status", "Aksi"],
+    emptyText: "Belum ada data Produksi. Siap dihubungkan ke data real PT Beton Budi Mulya."
+  },
+"Invoice": {
     kpis: [
       { label: "Total Draft Invoice", value: "IDR 0,00", tone: "blue" },
       { label: "Menunggu Pembayaran", value: "IDR 0,00", tone: "amber" },
@@ -4355,7 +4367,7 @@ function renderModuleBody(modName) {
         const body = document.querySelector("#invoice-genie-window .genie-body");
   if (!body) return;
   window.__activeModName = modName;
-  if (["Invoice","Biaya Operasional","Hutang Eksternal","Manajemen Gudang"].includes(modName)) {
+  if (["Produksi","Invoice","Biaya Operasional","Hutang Eksternal","Manajemen Gudang"].includes(modName)) {
     body.innerHTML = window.buildPtgModuleTemplate(modName);
     return;
   }
