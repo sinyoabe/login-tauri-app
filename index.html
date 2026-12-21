@@ -6892,7 +6892,10 @@ function openArcDrawer(title, formEl) {
   };
 
   function isInvoiceScreen() {
-    return /\binvoice\b/i.test((document.body.innerText || "").slice(0, 800));
+    const topTxt = (document.body.innerText || "").slice(0, 600);
+    if (/\bproduksi\b/i.test(topTxt) && !/\binvoice\b/i.test(topTxt)) return false;
+    if (/\bpiutang\b/i.test(topTxt)) return false;
+    return /modul invoice|invoice — pt beton budi mulya/i.test(topTxt);
   }
 
   function ensureStyles() {
@@ -6956,7 +6959,10 @@ function openArcDrawer(title, formEl) {
       else if (/invoice terbayar/i.test(t)) valNode.textContent = fmtIdr(paidSum);
     });
 
-    const tbody = document.querySelector("table tbody");
+    const modWrap = [...document.querySelectorAll("section, main, div")].find(
+      (el) => /modul invoice|invoice — pt beton budi mulya/i.test((el.textContent || "").slice(0, 200)) && el.querySelector("table tbody")
+    );
+    const tbody = modWrap ? modWrap.querySelector("table tbody") : null;
     if (!tbody) return;
     if (!rows.length) {
       tbody.innerHTML = `<tr><td colspan="7" style="padding:18px;text-align:center;opacity:0.8;">Belum ada data Invoice. Siap dihubungkan ke data real PT Beton Budi Mulya.</td></tr>`;
@@ -7118,7 +7124,11 @@ function openArcDrawer(title, formEl) {
     }
   }, true);
 
-  setInterval(renderInvoiceTableAndKpi, 1000);
+  const invObserver = new MutationObserver(() => {
+    if (isInvoiceScreen()) renderInvoiceTableAndKpi();
+  });
+  invObserver.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("hashchange", () => { if (isInvoiceScreen()) renderInvoiceTableAndKpi(); });
 })();
 </script>
 
