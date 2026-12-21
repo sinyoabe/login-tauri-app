@@ -6946,62 +6946,70 @@ function openArcDrawer(title, formEl) {
     return `<option value="">-- Pilih Data Produksi --</option>` + opts.join("");
   }
 
-  let invRendering = false, invTimer = null, lastInvSig = "";
   function renderInvoiceTableAndKpi() {
-    if (invRendering) return;
+    if (invRendering || !isInvoiceScreen()) return;
     invRendering = true;
     try {
-    if (!isInvoiceScreen()) return;
-    const rows = readJson(INV_KEY);
-    const totalAll = rows.reduce((a, r) => a + num(r.total), 0);
-    const draftSum = rows.filter((r) => r.status === "Draft").reduce((a, r) => a + num(r.total), 0);
-    const paidSum = rows.filter((r) => r.status === "Terbayar").reduce((a, r) => a + num(r.total), 0);
-    const waitSum = Math.max(0, totalAll - draftSum - paidSum);
+      const rows = readJson(INV_KEY);
+      const tbody = findInvoiceTbody();
+      const sig = JSON.stringify(rows.map((r) => [r.id, r.noInvoice, r.total, r.status]));
+      if (sig === lastInvSig && tbody && tbody.dataset.ptgRendered === "1") return;
+      lastInvSig = sig;
 
-    const kpiCards = [...document.querySelectorAll("div, section")].filter((el) => {
-      const t = (el.textContent || "");
-      return el.children.length <= 4 && /IDR\s*0,00|IDR\s*[0-9.]+,[0-9]{2}/.test(t) &&
-        (/total draft invoice/i.test(t) || /menunggu pembayaran/i.test(t) || /invoice terbayar/i.test(t));
-    });
-    kpiCards.forEach((el) => {
-      const t = el.textContent || "";
-      const valNode = [...el.querySelectorAll("*")].find((n) => n.children.length === 0 && /IDR/i.test(n.textContent || ""));
-      if (!valNode) return;
-      if (/total draft invoice/i.test(t)) valNode.textContent = fmtIdr(draftSum);
-      else if (/menunggu pembayaran/i.test(t)) valNode.textContent = fmtIdr(waitSum);
-      else if (/invoice terbayar/i.test(t)) valNode.textContent = fmtIdr(paidSum);
-    });
+      const totalAll = rows.reduce((a, r) => a + num(r.total), 0);
+      const draftSum = rows.filter((r) => r.status === "Draft").reduce((a, r) => a + num(r.total), 0);
+      const paidSum = rows.filter((r) => r.status === "Terbayar").reduce((a, r) => a + num(r.total), 0);
+      const waitSum = Math.max(0, totalAll - draftSum - paidSum);
 
-    const modWrap = [...document.querySelectorAll("section, main, div")].find(
-      (el) => /modul invoice|invoice — pt beton budi mulya/i.test((el.textContent || "").slice(0, 200)) && el.querySelector("table tbody")
-    );
-    const tbody = modWrap ? modWrap.querySelector("table tbody") : null;
-    if (!tbody) return;
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="7" style="padding:18px;text-align:center;opacity:0.8;">Belum ada data Invoice. Siap dihubungkan ke data real PT Beton Budi Mulya.</td></tr>`;
-      return;
+      const kpiCards = [...document.querySelectorAll("div, section")].filter((el) => {
+        const t = el.textContent || "";
+        return el.children.length <= 4 && /IDR\s*[0-9.,]+/.test(t) &&
+          (/total draft invoice/i.test(t) || /menunggu pembayaran/i.test(t) || /invoice terbayar/i.test(t));
+      });
+      kpiCards.forEach((el) => {
+        const t = el.textContent || "";
+        const valNode = [...el.querySelectorAll("*")].find((n) => n.children.length === 0 && /IDR/i.test(n.textContent || ""));
+        if (!valNode) return;
+        const nextVal = /total draft invoice/i.test(t) ? fmtIdr(draftSum)
+          : /menunggu pembayaran/i.test(t) ? fmtIdr(waitSum)
+          : /invoice terbayar/i.test(t) ? fmtIdr(paidSum) : null;
+        if (nextVal && valNode.textContent !== nextVal) valNode.textContent = nextVal;
+      });
+
+      if (!tbody) return;
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="padding:18px;text-align:center;opacity:0.8;">Belum ada data Invoice. Siap dihubungkan ke data real PT Beton Budi Mulya.</td></tr>`;
+        tbody.dataset.ptgRendered = "1";
+        return;
+      }
+      tbody.innerHTML = rows.map((r) => `
+        <tr>
+          <td style="padding:8px;">${r.noInvoice || "-"}</td>
+          <td style="padding:8px;">${r.konsumen || "-"}</td>
+          <td style="padding:8px;">${fmtDate(r.tanggal)}</td>
+          <td style="padding:8px;">${r.cabang || "-"}</td>
+          <td style="padding:8px;font-weight:600;">${fmtIdr(num(r.total))}</td>
+          <td style="padding:8px;">${r.status || "Menunggu"}</td>
+          <td style="padding:8px;">
+            <button type="button" data-inv-del="${r.id}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button>
+          </td>
+        </tr>
+      `).join("");
+      tbody.dataset.ptgRendered = "1";
+    } finally {
+      invRendering = false;
     }
-    tbody.innerHTML = rows.map((r) => `
-      <tr>
-        <td style="padding:8px;">${r.noInvoice || "-"}</td>
-        <td style="padding:8px;">${r.konsumen || "-"}</td>
-        <td style="padding:8px;">${fmtDate(r.tanggal)}</td>
-        <td style="padding:8px;">${r.cabang || "-"}</td>
-        <td style="padding:8px;font-weight:600;">${fmtIdr(num(r.total))}</td>
-        <td style="padding:8px;">${r.status || "Menunggu"}</td>
-        <td style="padding:8px;">
-          <button type="button" data-inv-del="${r.id}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button>
-        </td>
-      </tr>
-    `).join("");
   }
 
-    } finally { invRendering = false; }
-  }
   function scheduleInvoiceRender() {
     clearTimeout(invTimer);
-    invTimer = setTimeout(() => { if (isInvoiceScreen()) renderInvoiceTableAndKpi(); }, 250);
+    invTimer = setTimeout(() => {
+      lastInvSig = "";
+      renderInvoiceTableAndKpi();
+    }, 250);
   }
+
+  
 
   function openInvoicePanel() {
     ensureStyles();
