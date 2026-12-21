@@ -6851,5 +6851,276 @@ function openArcDrawer(title, formEl) {
 })();
 </script>
 
+
+<script id="ptg-invoice-builder-hook">
+(function() {
+  const PRD_KEY = "PTG_PRODUKSI_DATA_V1";
+  const INV_KEY = "PTG_INVOICE_DATA_V1";
+  const PANEL_ID = "ptg-invoice-half-panel";
+
+  const num = (v) => {
+    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+    let s = String(v ?? "").trim().replace(/[^0-9.,-]/g, "");
+    if (!s) return 0;
+    if (s.includes(",") && s.includes(".")) s = s.replace(/\./g, "").replace(",", ".");
+    else if (s.includes(",")) {
+      const p = s.split(",");
+      s = p[p.length - 1].length <= 2 ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+    } else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, "");
+    const n = parseFloat(s);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  const fmtIdr = (n) => "IDR " + (Number.isFinite(n) ? n : 0).toLocaleString("id-ID", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+
+  const readJson = (k) => {
+    try { const d = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(d) ? d : []; }
+    catch { return []; }
+  };
+
+  const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+  const todayIso = () => new Date().toISOString().slice(0, 10);
+
+  const fmtDate = (raw) => {
+    const s = String(raw || "").trim();
+    if (!s) return "-";
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
+  };
+
+  function isInvoiceScreen() {
+    return /\binvoice\b/i.test((document.body.innerText || "").slice(0, 800));
+  }
+
+  function ensureStyles() {
+    if (document.getElementById("ptg-invoice-half-style")) return;
+    const st = document.createElement("style");
+    st.id = "ptg-invoice-half-style";
+    st.textContent = `
+      #${PANEL_ID} {
+        position: fixed; top: 56px; right: 0; bottom: 0;
+        width: min(760px, 92vw); z-index: 9999;
+        background: linear-gradient(135deg, #1b2448 0%, #2c1f5e 45%, #5b21b6 100%);
+        color: #f8fafc; border-top-left-radius: 260px; border-bottom-left-radius: 260px;
+        box-shadow: -18px 0 48px rgba(0,0,0,0.45);
+        padding: 28px 32px 28px 115px; overflow-y: auto;
+        font-family: inherit;
+      }
+      #${PANEL_ID} .ptg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      #${PANEL_ID} label { display: block; font-size: 12px; opacity: 0.9; margin-bottom: 4px; }
+      #${PANEL_ID} input, #${PANEL_ID} select, #${PANEL_ID} textarea {
+        width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
+        background: rgba(15, 23, 42, 0.72); color: #fff; box-sizing: border-box;
+      }
+      #${PANEL_ID} table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+      #${PANEL_ID} th, #${PANEL_ID} td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.14); text-align: left; }
+      #${PANEL_ID} .ptg-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+      #${PANEL_ID} button { padding: 9px 14px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function prdOptionsHtml() {
+    const rows = readJson(PRD_KEY);
+    const opts = rows.map((r, i) => {
+      const vol = num(r.volume ?? r.qty);
+      const netto = num(r.nettoRaw ?? r.netto ?? (vol * num(r.harga)));
+      const label = `${r.konsumen || r.pihak || "Produksi"} | ${vol} m3 | ${fmtIdr(netto)}`;
+      return `<option value="${i}" data-vol="${vol}" data-netto="${netto}">${label}</option>`;
+    });
+    return `<option value="">-- Pilih Data Produksi --</option>` + opts.join("");
+  }
+
+  function renderInvoiceTableAndKpi() {
+    if (!isInvoiceScreen()) return;
+    const rows = readJson(INV_KEY);
+    const totalAll = rows.reduce((a, r) => a + num(r.total), 0);
+    const draftSum = rows.filter((r) => r.status === "Draft").reduce((a, r) => a + num(r.total), 0);
+    const paidSum = rows.filter((r) => r.status === "Terbayar").reduce((a, r) => a + num(r.total), 0);
+    const waitSum = Math.max(0, totalAll - draftSum - paidSum);
+
+    const kpiCards = [...document.querySelectorAll("div, section")].filter((el) => {
+      const t = (el.textContent || "");
+      return el.children.length <= 4 && /IDR\s*0,00|IDR\s*[0-9.]+,[0-9]{2}/.test(t) &&
+        (/total draft invoice/i.test(t) || /menunggu pembayaran/i.test(t) || /invoice terbayar/i.test(t));
+    });
+    kpiCards.forEach((el) => {
+      const t = el.textContent || "";
+      const valNode = [...el.querySelectorAll("*")].find((n) => n.children.length === 0 && /IDR/i.test(n.textContent || ""));
+      if (!valNode) return;
+      if (/total draft invoice/i.test(t)) valNode.textContent = fmtIdr(draftSum);
+      else if (/menunggu pembayaran/i.test(t)) valNode.textContent = fmtIdr(waitSum);
+      else if (/invoice terbayar/i.test(t)) valNode.textContent = fmtIdr(paidSum);
+    });
+
+    const tbody = document.querySelector("table tbody");
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="padding:18px;text-align:center;opacity:0.8;">Belum ada data Invoice. Siap dihubungkan ke data real PT Beton Budi Mulya.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map((r) => `
+      <tr>
+        <td style="padding:8px;">${r.noInvoice || "-"}</td>
+        <td style="padding:8px;">${r.konsumen || "-"}</td>
+        <td style="padding:8px;">${fmtDate(r.tanggal)}</td>
+        <td style="padding:8px;">${r.cabang || "-"}</td>
+        <td style="padding:8px;font-weight:600;">${fmtIdr(num(r.total))}</td>
+        <td style="padding:8px;">${r.status || "Menunggu"}</td>
+        <td style="padding:8px;">
+          <button type="button" data-inv-del="${r.id}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function openInvoicePanel() {
+    ensureStyles();
+    document.getElementById(PANEL_ID)?.remove();
+
+    const seq = String(readJson(INV_KEY).length + 1).padStart(3, "0");
+    const panel = document.createElement("aside");
+    panel.id = PANEL_ID;
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="margin:0;font-size:20px;">Buat Invoice Baru</h3>
+        <button type="button" id="ptgInvClose" style="background:#334155;color:#fff;">Tutup</button>
+      </div>
+      <div class="ptg-grid">
+        <div><label>No Invoice</label><input id="invNo" value="INV-${seq}" /></div>
+        <div><label>Tanggal Terbit</label><input id="invTgl" type="date" value="${todayIso()}" /></div>
+        <div><label>Nama Konsumen / Rekanan</label><input id="invKonsumen" placeholder="Nama Konsumen" /></div>
+      </div>
+      <div style="margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label style="margin:0;">Rincian Item Barang (Ambil dari Data Produksi)</label>
+          <button type="button" id="ptgInvAddRow" style="background:#2563eb;color:#fff;padding:6px 10px;font-size:12px;">+ Tambah Baris Produk dari Produksi</button>
+        </div>
+        <table>
+          <thead><tr><th>Pilih Transaksi Produksi</th><th>QTY / Satuan</th><th>Sub Total (IDR)</th><th>Aksi</th></tr></thead>
+          <tbody id="ptgInvItems">
+            <tr>
+              <td><select class="inv-prd-sel">${prdOptionsHtml()}</select></td>
+              <td><input class="inv-qty" value="-" readonly /></td>
+              <td><input class="inv-sub" value="0" /></td>
+              <td><button type="button" class="inv-rm" style="background:#991b1b;color:#fff;padding:4px 8px;">x</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ptg-grid" style="margin-top:14px;">
+        <div><label>Keterangan / Catatan Rekap</label><input id="invCatatan" placeholder="Tagihan Pengiriman Bulanan" /></div>
+        <div><label>PPN (%)</label><input id="invPpn" type="number" step="0.1" value="11" /></div>
+        <div><label>Status</label>
+          <select id="invStatus">
+            <option value="Menunggu Pembayaran">Menunggu Pembayaran</option>
+            <option value="Draft">Draft</option>
+            <option value="Terbayar">Terbayar</option>
+          </select>
+        </div>
+      </div>
+      <div class="ptg-grid" style="margin-top:12px;">
+        <div><label>Sub Total</label><input id="invSubTotal" readonly value="IDR 0,00" /></div>
+        <div><label>Total + PPN (IDR)</label><input id="invGrandTotal" readonly value="IDR 0,00" /></div>
+        <div><label>Cabang</label><input id="invCabang" value="Bojonegoro" /></div>
+      </div>
+      <div class="ptg-actions">
+        <button type="button" id="ptgInvCancel" style="background:#475569;color:#fff;">Batal</button>
+        <button type="button" id="ptgInvSave" style="background:#16a34a;color:#fff;">Simpan & Terbitkan Invoice</button>
+      </div>
+    `;
+    document.body.appendChild(panel);
+
+    const recalc = () => {
+      const sub = [...panel.querySelectorAll(".inv-sub")].reduce((a, i) => a + num(i.value), 0);
+      const ppn = num(panel.querySelector("#invPpn").value);
+      const grand = sub + sub * (ppn / 100);
+      panel.querySelector("#invSubTotal").value = fmtIdr(sub);
+      panel.querySelector("#invGrandTotal").value = fmtIdr(grand);
+    };
+
+    panel.addEventListener("change", (ev) => {
+      if (ev.target.matches(".inv-prd-sel")) {
+        const opt = ev.target.selectedOptions[0];
+        const tr = ev.target.closest("tr");
+        if (opt && opt.value !== "") {
+          tr.querySelector(".inv-qty").value = `${opt.dataset.vol || 0} m3`;
+          tr.querySelector(".inv-sub").value = String(num(opt.dataset.netto));
+        }
+      }
+      recalc();
+    });
+    panel.addEventListener("input", recalc);
+
+    panel.querySelector("#ptgInvAddRow").addEventListener("click", () => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><select class="inv-prd-sel">${prdOptionsHtml()}</select></td>
+        <td><input class="inv-qty" value="-" readonly /></td>
+        <td><input class="inv-sub" value="0" /></td>
+        <td><button type="button" class="inv-rm" style="background:#991b1b;color:#fff;padding:4px 8px;">x</button></td>
+      `;
+      panel.querySelector("#ptgInvItems").appendChild(tr);
+    });
+
+    panel.addEventListener("click", (ev) => {
+      if (ev.target.matches(".inv-rm")) {
+        const rows = panel.querySelectorAll("#ptgInvItems tr");
+        if (rows.length > 1) { ev.target.closest("tr").remove(); recalc(); }
+      }
+    });
+
+    panel.querySelector("#ptgInvClose").onclick = () => panel.remove();
+    panel.querySelector("#ptgInvCancel").onclick = () => panel.remove();
+
+    panel.querySelector("#ptgInvSave").onclick = () => {
+      const sub = [...panel.querySelectorAll(".inv-sub")].reduce((a, i) => a + num(i.value), 0);
+      const ppn = num(panel.querySelector("#invPpn").value);
+      const total = sub + sub * (ppn / 100);
+      const rec = {
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        noInvoice: panel.querySelector("#invNo").value.trim() || `INV-${seq}`,
+        tanggal: panel.querySelector("#invTgl").value || todayIso(),
+        konsumen: panel.querySelector("#invKonsumen").value.trim() || "-",
+        cabang: panel.querySelector("#invCabang").value.trim() || "-",
+        catatan: panel.querySelector("#invCatatan").value.trim(),
+        ppn,
+        subTotal: sub,
+        total,
+        status: panel.querySelector("#invStatus").value
+      };
+      const rows = readJson(INV_KEY);
+      rows.unshift(rec);
+      writeJson(INV_KEY, rows);
+      panel.remove();
+      renderInvoiceTableAndKpi();
+    };
+  }
+
+  document.addEventListener("click", (ev) => {
+    const del = ev.target.closest?.("[data-inv-del]");
+    if (del) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      const id = del.getAttribute("data-inv-del");
+      writeJson(INV_KEY, readJson(INV_KEY).filter((r) => r.id !== id));
+      renderInvoiceTableAndKpi();
+      return;
+    }
+    if (!isInvoiceScreen()) return;
+    const btn = ev.target.closest?.("button");
+    if (!btn || btn.closest(`#${PANEL_ID}`)) return;
+    if (/\+\s*input baru|buat invoice/i.test(btn.textContent || "")) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      openInvoicePanel();
+    }
+  }, true);
+
+  setInterval(renderInvoiceTableAndKpi, 1000);
+})();
+</script>
+
 </body>
 </html>
