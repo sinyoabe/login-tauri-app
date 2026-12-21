@@ -6937,7 +6937,11 @@ function openArcDrawer(title, formEl) {
     return `<option value="">-- Pilih Data Produksi --</option>` + opts.join("");
   }
 
+  let invRendering = false, invTimer = null, lastInvSig = "";
   function renderInvoiceTableAndKpi() {
+    if (invRendering) return;
+    invRendering = true;
+    try {
     if (!isInvoiceScreen()) return;
     const rows = readJson(INV_KEY);
     const totalAll = rows.reduce((a, r) => a + num(r.total), 0);
@@ -6981,6 +6985,13 @@ function openArcDrawer(title, formEl) {
         </td>
       </tr>
     `).join("");
+  }
+
+    } finally { invRendering = false; }
+  }
+  function scheduleInvoiceRender() {
+    clearTimeout(invTimer);
+    invTimer = setTimeout(() => { if (isInvoiceScreen()) renderInvoiceTableAndKpi(); }, 250);
   }
 
   function openInvoicePanel() {
@@ -7124,13 +7135,29 @@ function openArcDrawer(title, formEl) {
     }
   }, true);
 
-  const invObserver = new MutationObserver(() => {
-    if (isInvoiceScreen()) renderInvoiceTableAndKpi();
-  });
-  invObserver.observe(document.body, { childList: true, subtree: true });
-  window.addEventListener("hashchange", () => { if (isInvoiceScreen()) renderInvoiceTableAndKpi(); });
-})();
+  })();
 </script>
 
+<script id="ptg-inv-safe-trigger">
+(function() {
+  window.addEventListener("hashchange", () => setTimeout(() => {
+    if (typeof scheduleInvoiceRender === "function") scheduleInvoiceRender();
+  }, 150));
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest?.("button, a, [role='tab']")) {
+      setTimeout(() => {
+        const txt = (document.body.innerText || "").slice(0, 600);
+        if (/modul invoice|invoice — pt beton budi mulya/i.test(txt) && !/produksi|piutang/i.test(txt)) {
+          const rows = JSON.parse(localStorage.getItem("PTG_INVOICE_DATA_V1") || "[]");
+          const tbody = document.querySelector("table tbody");
+          if (tbody && rows.length) {
+            tbody.innerHTML = rows.map((r) => `<tr><td>${r.noInvoice||"-"}</td><td>${r.konsumen||"-"}</td><td>${r.tanggal||"-"}</td><td>${r.cabang||"-"}</td><td>IDR ${Number(r.total||0).toLocaleString("id-ID",{minimumFractionDigits:2})}</td><td>${r.status||"Menunggu"}</td><td><button type="button" data-inv-del="${r.id}">Hapus</button></td></tr>`).join("");
+          }
+        }
+      }, 200);
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
