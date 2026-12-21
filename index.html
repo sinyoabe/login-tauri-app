@@ -6153,25 +6153,73 @@ function openArcDrawer(title, formEl) {
 </script>
 
 
+
 <script id="ptg-produksi-universal-bind">
 (function() {
   const KEY = "PTG_PRODUKSI_DATA_V1";
   let painting = false;
+  let lastSaveTs = 0;
 
+  // Parser angka aman untuk format US (1234.56) maupun ID (1.234,56)
   const num = (v) => {
-    const n = parseFloat(String(v || "0").replace(/[^0-9.-]/g, ""));
+    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+    let s = String(v ?? "").trim().replace(/[^0-9.,-]/g, "");
+    if (!s) return 0;
+    if (s.includes(",") && s.includes(".")) {
+      s = s.replace(/\./g, "").replace(",", ".");
+    } else if (s.includes(",")) {
+      const parts = s.split(",");
+      s = parts[parts.length - 1].length <= 2
+        ? s.replace(/\./g, "").replace(",", ".")
+        : s.replace(/,/g, "");
+    } else {
+      const dots = (s.match(/\./g) || []).length;
+      if (dots > 1) s = s.replace(/\./g, "");
+    }
+    const n = parseFloat(s);
     return Number.isFinite(n) ? n : 0;
   };
-  const fmt = (n) => "IDR " + (n || 0).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const fmtIdr = (n) => "IDR " + (Number.isFinite(n) ? n : 0).toLocaleString("id-ID", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  const fmtVol = (n) => (Number.isFinite(n) ? n : 0).toLocaleString("id-ID", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  });
+
+  function formatDateId(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "-";
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+    m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (m) return `${m[1]}/${m[2]}/${m[3]}`;
+    return s;
+  }
 
   function readRows() {
-    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
-    catch { return []; }
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
   }
 
   function writeRows(rows) {
     localStorage.setItem(KEY, JSON.stringify(rows));
     window.PTG_PRODUKSI_ROWS = rows;
+  }
+
+  function computeNetto(volume, harga, diskon, ppn, pph) {
+    const gross = Math.max(0, volume * harga);
+    const afterDisc = Math.max(0, gross - diskon);
+    const taxPpn = afterDisc * (ppn / 100);
+    const taxPph = afterDisc * (pph / 100);
+    return afterDisc + taxPpn - taxPph;
   }
 
   function paint() {
@@ -6181,12 +6229,19 @@ function openArcDrawer(title, formEl) {
       const rows = readRows();
       window.PTG_PRODUKSI_ROWS = rows;
 
+      const totalVol = rows.reduce((a, r) => a + num(r.volume), 0);
+      const totalNetto = rows.reduce((a, r) => {
+        const stored = num(r.nettoRaw);
+        if (stored !== 0 || (num(r.volume) === 0 && num(r.harga) === 0)) return a + stored;
+        return a + computeNetto(num(r.volume), num(r.harga), num(r.diskon), num(r.ppn), num(r.pph));
+      }, 0);
+
       const kpiVol = document.getElementById("prdKpiVol");
       const kpiNetto = document.getElementById("prdKpiNetto");
       const kpiCount = document.getElementById("prdKpiCount");
 
-      if (kpiVol) kpiVol.textContent = rows.reduce((a, r) => a + num(r.volume), 0) + " m3";
-      if (kpiNetto) kpiNetto.textContent = fmt(rows.reduce((a, r) => a + num(r.nettoRaw), 0));
+      if (kpiVol) kpiVol.textContent = `${fmtVol(totalVol)} m3`;
+      if (kpiNetto) kpiNetto.textContent = fmtIdr(totalNetto);
       if (kpiCount) kpiCount.textContent = String(rows.length);
 
       const tbody = document.getElementById("prdTableBody");
@@ -6197,26 +6252,38 @@ function openArcDrawer(title, formEl) {
         return;
       }
 
-      tbody.innerHTML = rows.map((r, i) => `
-        <tr>
-          <td style="padding:8px 10px;">${r.tgl || "-"}</td>
-          <td style="padding:8px 10px;">${r.cabang || "-"}</td>
-          <td style="padding:8px 10px;">${r.noInvoice || "-"}</td>
-          <td style="padding:8px 10px;">${r.konsumen || "-"}</td>
-          <td style="padding:8px 10px;">${r.telp || "-"}</td>
-          <td style="padding:8px 10px;">${r.npwp || "-"}</td>
-          <td style="padding:8px 10px;">${r.lokasi || "-"}</td>
-          <td style="padding:8px 10px;">${r.kategori || "-"}</td>
-          <td style="padding:8px 10px;">${r.mutu || "-"}</td>
-          <td style="padding:8px 10px;">${r.tipe || "-"}</td>
-          <td style="padding:8px 10px;">${r.cpompa || "-"}</td>
-          <td style="padding:8px 10px;">${r.volume || 0} ${r.satuan || "m3"}</td>
-          <td style="padding:8px 10px;">${fmt(num(r.harga))}</td>
-          <td style="padding:8px 10px;">${fmt(num(r.diskon))}</td>
-          <td style="padding:8px 10px;">${fmt(num(r.nettoRaw))}</td>
-          <td style="padding:8px 10px;"><button type="button" data-prd-del="${i}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button></td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = rows.map((r, i) => {
+        const vol = num(r.volume);
+        const harga = num(r.harga);
+        const diskon = num(r.diskon);
+        const netto = r.nettoRaw !== undefined && r.nettoRaw !== null && r.nettoRaw !== ""
+          ? num(r.nettoRaw)
+          : computeNetto(vol, harga, diskon, num(r.ppn), num(r.pph));
+        const sat = r.satuan || "m3";
+
+        return `
+          <tr>
+            <td style="padding:8px 10px;white-space:nowrap;">${formatDateId(r.tgl)}</td>
+            <td style="padding:8px 10px;">${r.cabang || "-"}</td>
+            <td style="padding:8px 10px;">${r.noInvoice || "-"}</td>
+            <td style="padding:8px 10px;">${r.konsumen || "-"}</td>
+            <td style="padding:8px 10px;">${r.telp || "-"}</td>
+            <td style="padding:8px 10px;">${r.npwp || "-"}</td>
+            <td style="padding:8px 10px;">${r.lokasi || "-"}</td>
+            <td style="padding:8px 10px;">${r.kategori || "-"}</td>
+            <td style="padding:8px 10px;">${r.mutu || "-"}</td>
+            <td style="padding:8px 10px;">${r.tipe || "-"}</td>
+            <td style="padding:8px 10px;">${r.cpompa || "-"}</td>
+            <td style="padding:8px 10px;white-space:nowrap;">${fmtVol(vol)} ${sat}</td>
+            <td style="padding:8px 10px;white-space:nowrap;">${fmtIdr(harga)}</td>
+            <td style="padding:8px 10px;white-space:nowrap;">${fmtIdr(diskon)}</td>
+            <td style="padding:8px 10px;white-space:nowrap;font-weight:600;">${fmtIdr(netto)}</td>
+            <td style="padding:8px 10px;white-space:nowrap;">
+              <button type="button" data-prd-del="${i}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     } finally {
       painting = false;
     }
@@ -6250,9 +6317,11 @@ function openArcDrawer(title, formEl) {
     if (del) {
       const idx = Number(del.getAttribute("data-prd-del"));
       const rows = readRows();
-      rows.splice(idx, 1);
-      writeRows(rows);
-      paint();
+      if (Number.isInteger(idx) && idx >= 0 && idx < rows.length) {
+        rows.splice(idx, 1);
+        writeRows(rows);
+        paint();
+      }
       return;
     }
 
@@ -6262,20 +6331,25 @@ function openArcDrawer(title, formEl) {
     if (!txt.includes("simpan")) return;
     if (!document.getElementById("prdTableBody")) return;
 
+    const now = Date.now();
+    if (now - lastSaveTs < 300) return;
+    lastSaveTs = now;
+
     const container = findFormContainer(btn);
     if (!/input produksi/i.test(container.textContent || "")) return;
 
-    const volume = num(valByNeedles(container, ["volume"]));
-    const harga = num(valByNeedles(container, ["harga pokok satuan", "harga"]));
+    const volume = num(valByNeedles(container, ["volume", "qty"]));
+    const harga = num(valByNeedles(container, ["harga pokok satuan", "harga satuan", "harga"]));
     const diskon = num(valByNeedles(container, ["potongan diskon", "diskon"]));
     const ppn = num(valByNeedles(container, ["ppn"]));
     const pph = num(valByNeedles(container, ["pph"]));
-    const base = Math.max(0, volume * harga - diskon);
-    const nettoRaw = base + (base * ppn / 100) - (base * pph / 100);
+    const nettoRaw = computeNetto(volume, harga, diskon, ppn, pph);
 
-    const rows = readRows();
-    rows.unshift({
-      tgl: valByNeedles(container, ["tgl transaksi", "tanggal"]) || new Date().toISOString().slice(0, 10),
+    const today = new Date();
+    const fallbackDate = `${String(today.getDate()).padStart(2, "0")}/${String(today.getMonth() + 1).padStart(2, "0")}/${today.getFullYear()}`;
+
+    const row = {
+      tgl: formatDateId(valByNeedles(container, ["tgl transaksi", "tanggal"]) || fallbackDate),
       cabang: valByNeedles(container, ["cabang"]),
       noInvoice: valByNeedles(container, ["no invoice", "invoice"]),
       konsumen: valByNeedles(container, ["nama rekanan", "konsumen"]),
@@ -6290,8 +6364,13 @@ function openArcDrawer(title, formEl) {
       satuan: valByNeedles(container, ["satuan"]) || "m3",
       harga,
       diskon,
+      ppn,
+      pph,
       nettoRaw
-    });
+    };
+
+    const rows = readRows();
+    rows.unshift(row);
     writeRows(rows);
     requestAnimationFrame(paint);
     setTimeout(paint, 200);
@@ -6299,6 +6378,9 @@ function openArcDrawer(title, formEl) {
 
   window.addEventListener("DOMContentLoaded", () => requestAnimationFrame(paint));
   window.addEventListener("hashchange", () => requestAnimationFrame(paint));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) requestAnimationFrame(paint);
+  });
 })();
 </script>
 
