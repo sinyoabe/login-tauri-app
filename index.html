@@ -6857,9 +6857,6 @@ function openArcDrawer(title, formEl) {
   const PRD_KEY = "PTG_PRODUKSI_DATA_V1";
   const INV_KEY = "PTG_INVOICE_DATA_V1";
   const PANEL_ID = "ptg-invoice-half-panel";
-  let invRendering = false;
-  let invTimer = null;
-  let lastInvSig = "";
 
   const num = (v) => {
     if (typeof v === "number") return Number.isFinite(v) ? v : 0;
@@ -6879,15 +6876,12 @@ function openArcDrawer(title, formEl) {
   });
 
   const readJson = (k) => {
-    try {
-      const d = JSON.parse(localStorage.getItem(k) || "[]");
-      return Array.isArray(d) ? d : [];
-    } catch {
-      return [];
-    }
+    try { const d = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(d) ? d : []; }
+    catch { return []; }
   };
 
   const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
   const todayIso = () => new Date().toISOString().slice(0, 10);
 
   const fmtDate = (raw) => {
@@ -6898,17 +6892,10 @@ function openArcDrawer(title, formEl) {
   };
 
   function isInvoiceScreen() {
-    const topTxt = (document.body?.innerText || "").slice(0, 600);
+    const topTxt = (document.body.innerText || "").slice(0, 600);
     if (/\bproduksi\b/i.test(topTxt) && !/\binvoice\b/i.test(topTxt)) return false;
     if (/\bpiutang\b/i.test(topTxt)) return false;
     return /modul invoice|invoice — pt beton budi mulya/i.test(topTxt);
-  }
-
-  function findInvoiceTbody() {
-    const wrap = [...document.querySelectorAll("section, main, div")].find(
-      (el) => /modul invoice|invoice — pt beton budi mulya/i.test((el.textContent || "").slice(0, 220)) && el.querySelector("table tbody")
-    );
-    return wrap ? wrap.querySelector("table tbody") : null;
   }
 
   function ensureStyles() {
@@ -6950,67 +6937,61 @@ function openArcDrawer(title, formEl) {
     return `<option value="">-- Pilih Data Produksi --</option>` + opts.join("");
   }
 
+  let invRendering = false, invTimer = null, lastInvSig = "";
   function renderInvoiceTableAndKpi() {
-    if (invRendering || !isInvoiceScreen()) return;
+    if (invRendering) return;
     invRendering = true;
     try {
-      const rows = readJson(INV_KEY);
-      const tbody = findInvoiceTbody();
-      const sig = JSON.stringify(rows.map((r) => [r.id, r.noInvoice, r.total, r.status]));
-      if (sig === lastInvSig && tbody && tbody.dataset.ptgRendered === "1") return;
-      lastInvSig = sig;
+    if (!isInvoiceScreen()) return;
+    const rows = readJson(INV_KEY);
+    const totalAll = rows.reduce((a, r) => a + num(r.total), 0);
+    const draftSum = rows.filter((r) => r.status === "Draft").reduce((a, r) => a + num(r.total), 0);
+    const paidSum = rows.filter((r) => r.status === "Terbayar").reduce((a, r) => a + num(r.total), 0);
+    const waitSum = Math.max(0, totalAll - draftSum - paidSum);
 
-      const totalAll = rows.reduce((a, r) => a + num(r.total), 0);
-      const draftSum = rows.filter((r) => r.status === "Draft").reduce((a, r) => a + num(r.total), 0);
-      const paidSum = rows.filter((r) => r.status === "Terbayar").reduce((a, r) => a + num(r.total), 0);
-      const waitSum = Math.max(0, totalAll - draftSum - paidSum);
+    const kpiCards = [...document.querySelectorAll("div, section")].filter((el) => {
+      const t = (el.textContent || "");
+      return el.children.length <= 4 && /IDR\s*0,00|IDR\s*[0-9.]+,[0-9]{2}/.test(t) &&
+        (/total draft invoice/i.test(t) || /menunggu pembayaran/i.test(t) || /invoice terbayar/i.test(t));
+    });
+    kpiCards.forEach((el) => {
+      const t = el.textContent || "";
+      const valNode = [...el.querySelectorAll("*")].find((n) => n.children.length === 0 && /IDR/i.test(n.textContent || ""));
+      if (!valNode) return;
+      if (/total draft invoice/i.test(t)) valNode.textContent = fmtIdr(draftSum);
+      else if (/menunggu pembayaran/i.test(t)) valNode.textContent = fmtIdr(waitSum);
+      else if (/invoice terbayar/i.test(t)) valNode.textContent = fmtIdr(paidSum);
+    });
 
-      const kpiCards = [...document.querySelectorAll("div, section")].filter((el) => {
-        const t = el.textContent || "";
-        return el.children.length <= 4 && /IDR\s*[0-9.,]+/.test(t) &&
-          (/total draft invoice/i.test(t) || /menunggu pembayaran/i.test(t) || /invoice terbayar/i.test(t));
-      });
-      kpiCards.forEach((el) => {
-        const t = el.textContent || "";
-        const valNode = [...el.querySelectorAll("*")].find((n) => n.children.length === 0 && /IDR/i.test(n.textContent || ""));
-        if (!valNode) return;
-        const nextVal = /total draft invoice/i.test(t) ? fmtIdr(draftSum)
-          : /menunggu pembayaran/i.test(t) ? fmtIdr(waitSum)
-          : /invoice terbayar/i.test(t) ? fmtIdr(paidSum) : null;
-        if (nextVal && valNode.textContent !== nextVal) valNode.textContent = nextVal;
-      });
-
-      if (!tbody) return;
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="padding:18px;text-align:center;opacity:0.8;">Belum ada data Invoice. Siap dihubungkan ke data real PT Beton Budi Mulya.</td></tr>`;
-        tbody.dataset.ptgRendered = "1";
-        return;
-      }
-      tbody.innerHTML = rows.map((r) => `
-        <tr>
-          <td style="padding:8px;">${r.noInvoice || "-"}</td>
-          <td style="padding:8px;">${r.konsumen || "-"}</td>
-          <td style="padding:8px;">${fmtDate(r.tanggal)}</td>
-          <td style="padding:8px;">${r.cabang || "-"}</td>
-          <td style="padding:8px;font-weight:600;">${fmtIdr(num(r.total))}</td>
-          <td style="padding:8px;">${r.status || "Menunggu"}</td>
-          <td style="padding:8px;">
-            <button type="button" data-inv-del="${r.id}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button>
-          </td>
-        </tr>
-      `).join("");
-      tbody.dataset.ptgRendered = "1";
-    } finally {
-      invRendering = false;
+    const modWrap = [...document.querySelectorAll("section, main, div")].find(
+      (el) => /modul invoice|invoice — pt beton budi mulya/i.test((el.textContent || "").slice(0, 200)) && el.querySelector("table tbody")
+    );
+    const tbody = modWrap ? modWrap.querySelector("table tbody") : null;
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="padding:18px;text-align:center;opacity:0.8;">Belum ada data Invoice. Siap dihubungkan ke data real PT Beton Budi Mulya.</td></tr>`;
+      return;
     }
+    tbody.innerHTML = rows.map((r) => `
+      <tr>
+        <td style="padding:8px;">${r.noInvoice || "-"}</td>
+        <td style="padding:8px;">${r.konsumen || "-"}</td>
+        <td style="padding:8px;">${fmtDate(r.tanggal)}</td>
+        <td style="padding:8px;">${r.cabang || "-"}</td>
+        <td style="padding:8px;font-weight:600;">${fmtIdr(num(r.total))}</td>
+        <td style="padding:8px;">${r.status || "Menunggu"}</td>
+        <td style="padding:8px;">
+          <button type="button" data-inv-del="${r.id}" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button>
+        </td>
+      </tr>
+    `).join("");
   }
 
+    } finally { invRendering = false; }
+  }
   function scheduleInvoiceRender() {
     clearTimeout(invTimer);
-    invTimer = setTimeout(() => {
-      lastInvSig = "";
-      renderInvoiceTableAndKpi();
-    }, 180);
+    invTimer = setTimeout(() => { if (isInvoiceScreen()) renderInvoiceTableAndKpi(); }, 250);
   }
 
   function openInvoicePanel() {
@@ -7132,35 +7113,51 @@ function openArcDrawer(title, formEl) {
       rows.unshift(rec);
       writeJson(INV_KEY, rows);
       panel.remove();
-      scheduleInvoiceRender();
+      renderInvoiceTableAndKpi();
     };
   }
 
   document.addEventListener("click", (ev) => {
     const del = ev.target.closest?.("[data-inv-del]");
     if (del) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
+      ev.preventDefault(); ev.stopImmediatePropagation();
       const id = del.getAttribute("data-inv-del");
       writeJson(INV_KEY, readJson(INV_KEY).filter((r) => r.id !== id));
-      scheduleInvoiceRender();
+      renderInvoiceTableAndKpi();
       return;
     }
-    const navOrBtn = ev.target.closest?.("button, a, [role='tab']");
-    if (!navOrBtn) return;
-    if (!navOrBtn.closest(`#${PANEL_ID}`) && isInvoiceScreen() && /\+\s*input baru|buat invoice/i.test(navOrBtn.textContent || "")) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
+    if (!isInvoiceScreen()) return;
+    const btn = ev.target.closest?.("button");
+    if (!btn || btn.closest(`#${PANEL_ID}`)) return;
+    if (/\+\s*input baru|buat invoice/i.test(btn.textContent || "")) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
       openInvoicePanel();
-      return;
     }
-    scheduleInvoiceRender();
   }, true);
 
-  window.addEventListener("hashchange", scheduleInvoiceRender);
-  window.addEventListener("DOMContentLoaded", scheduleInvoiceRender);
-})();
+  })();
 </script>
 
+<script id="ptg-inv-safe-trigger">
+(function() {
+  window.addEventListener("hashchange", () => setTimeout(() => {
+    if (typeof scheduleInvoiceRender === "function") scheduleInvoiceRender();
+  }, 150));
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest?.("button, a, [role='tab']")) {
+      setTimeout(() => {
+        const txt = (document.body.innerText || "").slice(0, 600);
+        if (/modul invoice|invoice — pt beton budi mulya/i.test(txt) && !/produksi|piutang/i.test(txt)) {
+          const rows = JSON.parse(localStorage.getItem("PTG_INVOICE_DATA_V1") || "[]");
+          const tbody = document.querySelector("table tbody");
+          if (tbody && rows.length) {
+            tbody.innerHTML = rows.map((r) => `<tr><td>${r.noInvoice||"-"}</td><td>${r.konsumen||"-"}</td><td>${r.tanggal||"-"}</td><td>${r.cabang||"-"}</td><td>IDR ${Number(r.total||0).toLocaleString("id-ID",{minimumFractionDigits:2})}</td><td>${r.status||"Menunggu"}</td><td><button type="button" data-inv-del="${r.id}">Hapus</button></td></tr>`).join("");
+          }
+        }
+      }, 200);
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
