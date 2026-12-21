@@ -5100,50 +5100,7 @@ const initContainer = getDockContainer();
         if (initContainer) {
           restoreOrder(initContainer);
         } else {
-          
-  function findFieldEl(container, needles) {
-    const fields = [...container.querySelectorAll("input, select, textarea")];
-    for (const needle of needles) {
-      const el = fields.find(f => {
-        const meta = (f.getAttribute("aria-label") || f.name || f.id || f.placeholder || "").toLowerCase();
-        const ctx = (f.closest("label, .form-group, .field, div")?.textContent || "").toLowerCase();
-        return meta.includes(needle) || ctx.includes(needle);
-      });
-      if (el) return el;
-    }
-    return null;
-  }
-
-  function syncDrawerNettoPreview(container) {
-    if (!container || !/input produksi/i.test(container.textContent || "")) return;
-    const nettoEl = findFieldEl(container, ["total tagihan netto", "tagihan netto", "total netto"]);
-    if (!nettoEl) return;
-
-    const volume = num(valByNeedles(container, ["volume", "qty"]));
-    const harga = num(valByNeedles(container, ["harga pokok satuan", "harga satuan", "harga"]));
-    const diskon = num(valByNeedles(container, ["potongan diskon", "diskon"]));
-    const ppn = num(valByNeedles(container, ["ppn"]));
-    const pph = num(valByNeedles(container, ["pph"]));
-    const netto = computeNetto(volume, harga, diskon, ppn, pph);
-
-    const formatted = fmtIdr(netto);
-    if (document.activeElement !== nettoEl && nettoEl.value !== formatted) {
-      nettoEl.value = formatted;
-    }
-  }
-
-  function onDrawerFieldChange(ev) {
-    const el = ev.target?.closest?.("input, select, textarea");
-    if (!el) return;
-    const container = findFormContainer(el);
-    if (!container || !/input produksi/i.test(container.textContent || "")) return;
-    requestAnimationFrame(() => syncDrawerNettoPreview(container));
-  }
-
-  document.addEventListener("input", onDrawerFieldChange, true);
-  document.addEventListener("change", onDrawerFieldChange, true);
-
-  window.addEventListener("DOMContentLoaded", function () {
+window.addEventListener("DOMContentLoaded", function () {
             const c = getDockContainer();
             if (c) restoreOrder(c);
 });
@@ -6428,9 +6385,11 @@ function openArcDrawer(title, formEl) {
 </script>
 
 
+
 <script id="ptg-produksi-netto-live">
 (function() {
   const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "SVG", "PATH"]);
+
   const num = (v) => {
     if (typeof v === "number") return Number.isFinite(v) ? v : 0;
     let s = String(v ?? "").trim().replace(/[^0-9.,-]/g, "");
@@ -6443,14 +6402,16 @@ function openArcDrawer(title, formEl) {
     const n = parseFloat(s);
     return Number.isFinite(n) ? n : 0;
   };
+
   const fmtIdr = (n) => "IDR " + (Number.isFinite(n) ? n : 0).toLocaleString("id-ID", {
-    minimumFractionDigits: 2, maximumFractionDigits: 2
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
   });
 
-  function findContainer(el) {
+  function findFormContainer(el) {
     let cur = el?.parentElement;
     for (let i = 0; i < 12 && cur && cur !== document.body; i++) {
-      if (/input produksi/i.test(cur.textContent || "") && cur.querySelectorAll("input, select").length >= 6) {
+      if (/input produksi/i.test(cur.textContent || "") && cur.querySelectorAll("input, select, textarea").length >= 6) {
         return cur;
       }
       cur = cur.parentElement;
@@ -6479,15 +6440,16 @@ function openArcDrawer(title, formEl) {
   }
 
   function syncDrawerNettoPreview(target) {
-    const box = findContainer(target);
+    const box = findFormContainer(target);
     if (!box) return;
+    const nettoEl = findInputByLabel(box, "total tagihan netto");
+    if (!nettoEl) return;
+
     const vol = num(findInputByLabel(box, "volume")?.value);
     const harga = num(findInputByLabel(box, "harga pokok satuan")?.value);
     const diskon = num(findInputByLabel(box, "potongan diskon")?.value);
     const ppn = num(findInputByLabel(box, "ppn")?.value);
     const pph = num(findInputByLabel(box, "pph")?.value);
-    const nettoEl = findInputByLabel(box, "total tagihan netto");
-    if (!nettoEl) return;
 
     const gross = Math.max(0, vol * harga);
     const afterDisc = Math.max(0, gross - diskon);
@@ -6500,16 +6462,16 @@ function openArcDrawer(title, formEl) {
     }
   }
 
-  const handler = (ev) => {
+  function onDrawerFieldChange(ev) {
     const el = ev.target;
     if (!(el instanceof HTMLElement)) return;
     if (!el.matches("input, select, textarea")) return;
     if (el.dataset.ptgAutoNetto === "1") return;
     requestAnimationFrame(() => syncDrawerNettoPreview(el));
-  };
+  }
 
-  document.addEventListener("input", handler, true);
-  document.addEventListener("change", handler, true);
+  document.addEventListener("input", onDrawerFieldChange, true);
+  document.addEventListener("change", onDrawerFieldChange, true);
   document.addEventListener("focusin", (ev) => {
     const el = ev.target;
     if (el instanceof HTMLElement && el.matches("input, select, textarea")) {
