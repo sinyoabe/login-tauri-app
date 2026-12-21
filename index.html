@@ -6899,7 +6899,7 @@ function openArcDrawer(title, formEl) {
     return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
   };
 
-  const clampWidth = (w) => Math.max(440, Math.min(Math.round(window.innerWidth * 0.86), Math.round(w || 580)));
+  const clampWidth = (w) => Math.max(440, Math.min(Math.min(820, window.innerWidth - 110), Math.round(w || 560)));
 
   function isInvoiceScreen() {
     const nodes = [...document.querySelectorAll("h1, h2, h3, header, [class*='title'], [class*='header']")].filter(
@@ -6926,56 +6926,69 @@ function openArcDrawer(title, formEl) {
       st.id = "ptg-invoice-half-style";
       st.textContent = `
         #${PANEL_ID} {
-          --ptg-w: 580px;
+          --ptg-w: 560px;
           position: fixed;
-          top: 96px;
-          right: 18px;
+          top: 50%;
+          right: 28px;
+          transform: translateY(-50%);
           width: var(--ptg-w);
-          max-width: calc(100vw - 36px);
-          max-height: calc(100vh - 154px);
+          max-width: min(820px, calc(100vw - 110px));
+          height: min(640px, calc(100vh - 136px));
           z-index: 99999;
           background: linear-gradient(155deg, #1b2854 0%, #37226b 52%, #6d28d9 100%);
           color: #f8fafc;
-          border: 2px solid rgba(167, 139, 250, 0.78);
-          border-top-left-radius: 240px;
-          border-bottom-left-radius: 240px;
+          border: 2px solid rgba(167, 139, 250, 0.85);
+          border-top-left-radius: 320px;
+          border-bottom-left-radius: 320px;
           border-top-right-radius: 18px;
           border-bottom-right-radius: 18px;
           box-shadow: -14px 12px 42px rgba(9, 13, 30, 0.65), 0 0 0 1px rgba(255,255,255,0.08) inset;
-          padding: 24px 26px 22px 92px;
-          overflow-y: auto;
+          padding: 0;
+          overflow: visible;
           box-sizing: border-box;
           font-family: inherit;
         }
+        #${PANEL_ID} .ptg-panel-inner {
+          height: 100%;
+          width: 100%;
+          padding: 24px 26px 22px 92px;
+          overflow-y: auto;
+          overflow-x: hidden;
+          box-sizing: border-box;
+          border-top-left-radius: 318px;
+          border-bottom-left-radius: 318px;
+          border-top-right-radius: 16px;
+          border-bottom-right-radius: 16px;
+        }
         #${PANEL_ID} .ptg-resize-handle {
-          position: sticky;
-          float: left;
-          margin-left: -76px;
-          top: calc(50% - 34px);
+          position: absolute;
+          left: -11px;
+          top: 50%;
+          transform: translateY(-50%);
           width: 22px;
           height: 68px;
           border-radius: 999px;
-          background: rgba(15, 23, 42, 0.72);
-          border: 1.5px solid rgba(226, 232, 240, 0.75);
-          box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+          background: rgba(15, 23, 42, 0.78);
+          border: 1.5px solid rgba(226, 232, 240, 0.82);
+          box-shadow: 0 4px 14px rgba(0,0,0,0.38);
           cursor: ew-resize;
           display: flex;
           align-items: center;
           justify-content: center;
           user-select: none;
           touch-action: none;
-          z-index: 2;
+          z-index: 5;
         }
         #${PANEL_ID} .ptg-resize-handle::after {
           content: "";
           width: 4px;
           height: 24px;
           border-radius: 999px;
-          background: rgba(248, 250, 252, 0.85);
+          background: rgba(248, 250, 252, 0.9);
         }
         #${PANEL_ID} .ptg-resize-handle:hover,
         #${PANEL_ID}.is-resizing .ptg-resize-handle {
-          background: rgba(124, 58, 237, 0.9);
+          background: rgba(124, 58, 237, 0.95);
           border-color: #fff;
         }
         #${PANEL_ID} .ptg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -6990,12 +7003,16 @@ function openArcDrawer(title, formEl) {
         #${PANEL_ID} button { padding: 8px 13px; border-radius: 7px; border: 0; cursor: pointer; font-weight: 600; font-size: 12.5px; }
         @media (max-width: 720px) {
           #${PANEL_ID} {
-            top: 84px; right: 8px;
-            max-height: calc(100vh - 134px);
-            border-top-left-radius: 130px; border-bottom-left-radius: 130px;
-            padding: 18px 16px 18px 58px;
+            right: 12px;
+            max-width: calc(100vw - 56px);
+            height: min(600px, calc(100vh - 120px));
+            border-top-left-radius: 170px; border-bottom-left-radius: 170px;
           }
-          #${PANEL_ID} .ptg-resize-handle { margin-left: -46px; width: 18px; height: 54px; }
+          #${PANEL_ID} .ptg-panel-inner {
+            padding: 18px 16px 18px 54px;
+            border-top-left-radius: 168px; border-bottom-left-radius: 168px;
+          }
+          #${PANEL_ID} .ptg-resize-handle { left: -9px; width: 18px; height: 54px; }
           #${PANEL_ID} .ptg-grid { grid-template-columns: 1fr; }
         }
       `;
@@ -7149,7 +7166,8 @@ function openArcDrawer(title, formEl) {
     panel.id = PANEL_ID;
     panel.innerHTML = `
       <div class="ptg-resize-handle" title="Tarik kiri/kanan untuk ubah lebar panel" aria-label="Resize panel"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div class="ptg-panel-inner">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <h3 style="margin:0;font-size:18px;">Buat Invoice Baru</h3>
         <button type="button" id="ptgInvClose" style="background:#334155;color:#fff;">Tutup</button>
       </div>
@@ -7194,6 +7212,7 @@ function openArcDrawer(title, formEl) {
       <div class="ptg-actions">
         <button type="button" id="ptgInvCancel" style="background:#475569;color:#fff;">Batal</button>
         <button type="button" id="ptgInvSave" style="background:#16a34a;color:#fff;">Simpan & Terbitkan Invoice</button>
+      </div>
       </div>
     `;
     document.body.appendChild(panel);
