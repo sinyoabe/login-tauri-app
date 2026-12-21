@@ -6891,11 +6891,20 @@ function openArcDrawer(title, formEl) {
     return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
   };
 
+  function visibleModuleText() {
+    const nodes = [...document.querySelectorAll("h1, h2, h3, header, [class*='title'], [class*='header']")].filter(
+      (el) => el.offsetParent !== null && !el.closest(`#${PANEL_ID}`)
+    );
+    return nodes.map((el) => (el.textContent || "").trim()).join(" | ");
+  }
+
   function isInvoiceScreen() {
-    const topTxt = (document.body.innerText || "").slice(0, 600);
-    if (/\bproduksi\b/i.test(topTxt) && !/\binvoice\b/i.test(topTxt)) return false;
-    if (/\bpiutang\b/i.test(topTxt)) return false;
-    return /modul invoice|invoice — pt beton budi mulya/i.test(topTxt);
+    const vis = visibleModuleText();
+    if (/\bproduksi\b/i.test(vis) && !/\binvoice\b/i.test(vis)) return false;
+    if (/\bpiutang\b/i.test(vis)) return false;
+    if (/\binvoice\b/i.test(vis)) return true;
+    const bodyVis = (document.body?.innerText || "").slice(0, 1500);
+    return /modul invoice|invoice — pt beton budi mulya/i.test(bodyVis) && !/login\s*username\s*password/i.test(bodyVis.slice(0, 120));
   }
 
   function ensureStyles() {
@@ -7049,6 +7058,14 @@ function openArcDrawer(title, formEl) {
         <button type="button" id="ptgInvSave" style="background:#16a34a;color:#fff;">Simpan & Terbitkan Invoice</button>
       </div>
     `;
+    const stHide = document.getElementById("ptg-hide-native-inv-drawer") || document.createElement("style");
+    stHide.id = "ptg-hide-native-inv-drawer";
+    stHide.textContent = `
+      [class*="drawer"]:not(#${PANEL_ID}), [class*="modal"]:not(#${PANEL_ID}) {
+        opacity: 0 !important; pointer-events: none !important;
+      }
+    `;
+    document.head.appendChild(stHide);
     document.body.appendChild(panel);
 
     const recalc = () => {
@@ -7090,8 +7107,8 @@ function openArcDrawer(title, formEl) {
       }
     });
 
-    panel.querySelector("#ptgInvClose").onclick = () => panel.remove();
-    panel.querySelector("#ptgInvCancel").onclick = () => panel.remove();
+    panel.querySelector("#ptgInvClose").onclick = () => document.getElementById("ptg-hide-native-inv-drawer")?.remove(); panel.remove();
+    panel.querySelector("#ptgInvCancel").onclick = () => document.getElementById("ptg-hide-native-inv-drawer")?.remove(); panel.remove();
 
     panel.querySelector("#ptgInvSave").onclick = () => {
       const sub = [...panel.querySelectorAll(".inv-sub")].reduce((a, i) => a + num(i.value), 0);
@@ -7112,7 +7129,7 @@ function openArcDrawer(title, formEl) {
       const rows = readJson(INV_KEY);
       rows.unshift(rec);
       writeJson(INV_KEY, rows);
-      panel.remove();
+      document.getElementById("ptg-hide-native-inv-drawer")?.remove(); panel.remove();
       renderInvoiceTableAndKpi();
     };
   }
