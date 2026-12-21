@@ -6857,6 +6857,10 @@ function openArcDrawer(title, formEl) {
   const PRD_KEY = "PTG_PRODUKSI_DATA_V1";
   const INV_KEY = "PTG_INVOICE_DATA_V1";
   const PANEL_ID = "ptg-invoice-half-panel";
+  const HIDE_STYLE_ID = "ptg-hide-native-inv-drawer";
+  let invRendering = false;
+  let invTimer = null;
+  let lastInvSig = "";
 
   const num = (v) => {
     if (typeof v === "number") return Number.isFinite(v) ? v : 0;
@@ -6876,12 +6880,15 @@ function openArcDrawer(title, formEl) {
   });
 
   const readJson = (k) => {
-    try { const d = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(d) ? d : []; }
-    catch { return []; }
+    try {
+      const d = JSON.parse(localStorage.getItem(k) || "[]");
+      return Array.isArray(d) ? d : [];
+    } catch {
+      return [];
+    }
   };
 
   const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-
   const todayIso = () => new Date().toISOString().slice(0, 10);
 
   const fmtDate = (raw) => {
@@ -6891,48 +6898,67 @@ function openArcDrawer(title, formEl) {
     return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
   };
 
-  function visibleModuleText() {
+  function isInvoiceScreen() {
     const nodes = [...document.querySelectorAll("h1, h2, h3, header, [class*='title'], [class*='header']")].filter(
       (el) => el.offsetParent !== null && !el.closest(`#${PANEL_ID}`)
     );
-    return nodes.map((el) => (el.textContent || "").trim()).join(" | ");
-  }
-
-  function isInvoiceScreen() {
-    const vis = visibleModuleText();
+    const vis = nodes.map((el) => (el.textContent || "").trim()).join(" | ");
     if (/\bproduksi\b/i.test(vis) && !/\binvoice\b/i.test(vis)) return false;
     if (/\bpiutang\b/i.test(vis)) return false;
     if (/\binvoice\b/i.test(vis)) return true;
     const bodyVis = (document.body?.innerText || "").slice(0, 1500);
-    return /modul invoice|invoice — pt beton budi mulya/i.test(bodyVis) && !/login\s*username\s*password/i.test(bodyVis.slice(0, 120));
+    return /modul invoice|invoice — pt beton budi mulya/i.test(bodyVis);
+  }
+
+  function findInvoiceTbody() {
+    const wrap = [...document.querySelectorAll("section, main, div")].find(
+      (el) => /modul invoice|invoice — pt beton budi mulya/i.test((el.textContent || "").slice(0, 220)) && el.querySelector("table tbody")
+    );
+    return wrap ? wrap.querySelector("table tbody") : null;
   }
 
   function ensureStyles() {
-    if (document.getElementById("ptg-invoice-half-style")) return;
-    const st = document.createElement("style");
-    st.id = "ptg-invoice-half-style";
-    st.textContent = `
-      #${PANEL_ID} {
-        position: fixed; top: 56px; right: 0; bottom: 0;
-        width: min(760px, 92vw); z-index: 9999;
-        background: linear-gradient(135deg, #1b2448 0%, #2c1f5e 45%, #5b21b6 100%);
-        color: #f8fafc; border-top-left-radius: 260px; border-bottom-left-radius: 260px;
-        box-shadow: -18px 0 48px rgba(0,0,0,0.45);
-        padding: 28px 32px 28px 115px; overflow-y: auto;
-        font-family: inherit;
-      }
-      #${PANEL_ID} .ptg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-      #${PANEL_ID} label { display: block; font-size: 12px; opacity: 0.9; margin-bottom: 4px; }
-      #${PANEL_ID} input, #${PANEL_ID} select, #${PANEL_ID} textarea {
-        width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
-        background: rgba(15, 23, 42, 0.72); color: #fff; box-sizing: border-box;
-      }
-      #${PANEL_ID} table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-      #${PANEL_ID} th, #${PANEL_ID} td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.14); text-align: left; }
-      #${PANEL_ID} .ptg-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
-      #${PANEL_ID} button { padding: 9px 14px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; }
-    `;
-    document.head.appendChild(st);
+    if (!document.getElementById("ptg-invoice-half-style")) {
+      const st = document.createElement("style");
+      st.id = "ptg-invoice-half-style";
+      st.textContent = `
+        #${PANEL_ID} {
+          position: fixed; top: 56px; right: 0; bottom: 0;
+          width: min(760px, 92vw); z-index: 99999;
+          background: linear-gradient(135deg, #1b2448 0%, #2c1f5e 45%, #5b21b6 100%);
+          color: #f8fafc; border-top-left-radius: 260px; border-bottom-left-radius: 260px;
+          box-shadow: -18px 0 48px rgba(0,0,0,0.45);
+          padding: 28px 32px 28px 115px; overflow-y: auto;
+          font-family: inherit;
+        }
+        #${PANEL_ID} .ptg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        #${PANEL_ID} label { display: block; font-size: 12px; opacity: 0.9; margin-bottom: 4px; }
+        #${PANEL_ID} input, #${PANEL_ID} select, #${PANEL_ID} textarea {
+          width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
+          background: rgba(15, 23, 42, 0.72); color: #fff; box-sizing: border-box;
+        }
+        #${PANEL_ID} table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+        #${PANEL_ID} th, #${PANEL_ID} td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.14); text-align: left; }
+        #${PANEL_ID} .ptg-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+        #${PANEL_ID} button { padding: 9px 14px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; }
+      `;
+      document.head.appendChild(st);
+    }
+    if (!document.getElementById(HIDE_STYLE_ID)) {
+      const stHide = document.createElement("style");
+      stHide.id = HIDE_STYLE_ID;
+      stHide.textContent = `
+        [class*="drawer"]:not(#${PANEL_ID}), [class*="modal"]:not(#${PANEL_ID}), [class*="backdrop"]:not(#${PANEL_ID}) {
+          opacity: 0 !important; pointer-events: none !important;
+        }
+      `;
+      document.head.appendChild(stHide);
+    }
+  }
+
+  function closeInvoicePanel() {
+    document.getElementById(HIDE_STYLE_ID)?.remove();
+    document.getElementById(PANEL_ID)?.remove();
   }
 
   function prdOptionsHtml() {
@@ -7006,14 +7032,12 @@ function openArcDrawer(title, formEl) {
     invTimer = setTimeout(() => {
       lastInvSig = "";
       renderInvoiceTableAndKpi();
-    }, 250);
+    }, 200);
   }
 
-  
-
   function openInvoicePanel() {
+    closeInvoicePanel();
     ensureStyles();
-    document.getElementById(PANEL_ID)?.remove();
 
     const seq = String(readJson(INV_KEY).length + 1).padStart(3, "0");
     const panel = document.createElement("aside");
@@ -7066,14 +7090,6 @@ function openArcDrawer(title, formEl) {
         <button type="button" id="ptgInvSave" style="background:#16a34a;color:#fff;">Simpan & Terbitkan Invoice</button>
       </div>
     `;
-    const stHide = document.getElementById("ptg-hide-native-inv-drawer") || document.createElement("style");
-    stHide.id = "ptg-hide-native-inv-drawer";
-    stHide.textContent = `
-      [class*="drawer"]:not(#${PANEL_ID}), [class*="modal"]:not(#${PANEL_ID}) {
-        opacity: 0 !important; pointer-events: none !important;
-      }
-    `;
-    document.head.appendChild(stHide);
     document.body.appendChild(panel);
 
     const recalc = () => {
@@ -7115,8 +7131,8 @@ function openArcDrawer(title, formEl) {
       }
     });
 
-    panel.querySelector("#ptgInvClose").onclick = () => document.getElementById("ptg-hide-native-inv-drawer")?.remove(); panel.remove();
-    panel.querySelector("#ptgInvCancel").onclick = () => document.getElementById("ptg-hide-native-inv-drawer")?.remove(); panel.remove();
+    panel.querySelector("#ptgInvClose").onclick = closeInvoicePanel;
+    panel.querySelector("#ptgInvCancel").onclick = closeInvoicePanel;
 
     panel.querySelector("#ptgInvSave").onclick = () => {
       const sub = [...panel.querySelectorAll(".inv-sub")].reduce((a, i) => a + num(i.value), 0);
@@ -7137,30 +7153,41 @@ function openArcDrawer(title, formEl) {
       const rows = readJson(INV_KEY);
       rows.unshift(rec);
       writeJson(INV_KEY, rows);
-      document.getElementById("ptg-hide-native-inv-drawer")?.remove(); panel.remove();
-      renderInvoiceTableAndKpi();
+      closeInvoicePanel();
+      scheduleInvoiceRender();
     };
   }
 
-  document.addEventListener("click", (ev) => {
+  window.__ptgOpenInvoicePanel = openInvoicePanel;
+
+  window.addEventListener("click", (ev) => {
     const del = ev.target.closest?.("[data-inv-del]");
     if (del) {
-      ev.preventDefault(); ev.stopImmediatePropagation();
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.stopImmediatePropagation();
       const id = del.getAttribute("data-inv-del");
       writeJson(INV_KEY, readJson(INV_KEY).filter((r) => r.id !== id));
-      renderInvoiceTableAndKpi();
+      scheduleInvoiceRender();
       return;
     }
-    if (!isInvoiceScreen()) return;
-    const btn = ev.target.closest?.("button");
+    const btn = ev.target.closest?.(".btn-ptg-input-baru, button, a, [role='tab']");
     if (!btn || btn.closest(`#${PANEL_ID}`)) return;
-    if (/\+\s*input baru|buat invoice/i.test(btn.textContent || "")) {
-      ev.preventDefault(); ev.stopImmediatePropagation();
+    const isInputBaru = btn.matches(".btn-ptg-input-baru, [data-ptg-input-baru]") ||
+      /\+\s*input baru|buat invoice/i.test((btn.innerText || btn.textContent || "").replace(/\s+/g, " ").trim());
+    if (isInputBaru && isInvoiceScreen()) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.stopImmediatePropagation();
       openInvoicePanel();
+      return;
     }
+    scheduleInvoiceRender();
   }, true);
 
-  })();
+  window.addEventListener("hashchange", scheduleInvoiceRender);
+  window.addEventListener("DOMContentLoaded", scheduleInvoiceRender);
+})();
 </script>
 
 <script id="ptg-inv-safe-trigger">
