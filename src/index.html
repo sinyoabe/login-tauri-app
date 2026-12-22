@@ -6899,7 +6899,7 @@ function openArcDrawer(title, formEl) {
     return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
   };
 
-  const clampWidth = (w) => Math.max(440, Math.min(Math.min(820, window.innerWidth - 110), Math.round(w || 560)));
+  const clampWidth = (w) => Math.max(460, Math.min(Math.min(680, window.innerWidth - 120), Math.round(w || 540)));
 
   function isInvoiceScreen() {
     const nodes = [...document.querySelectorAll("h1, h2, h3, header, [class*='title'], [class*='header']")].filter(
@@ -6925,21 +6925,28 @@ function openArcDrawer(title, formEl) {
       const st = document.createElement("style");
       st.id = "ptg-invoice-half-style";
       st.textContent = `
+        #ptg-invoice-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 99998;
+          background: rgba(8, 12, 24, 0.52);
+          backdrop-filter: blur(3px);
+        }
         #${PANEL_ID} {
-          --ptg-w: 560px;
+          --ptg-w: 540px;
           position: fixed;
           top: 50%;
           right: 28px;
           transform: translateY(-50%);
           width: var(--ptg-w);
-          max-width: min(820px, calc(100vw - 110px));
-          height: min(640px, calc(100vh - 136px));
+          max-width: min(680px, calc(100vw - 120px));
+          height: min(620px, calc(100vh - 140px));
           z-index: 99999;
           background: linear-gradient(155deg, #1b2854 0%, #37226b 52%, #6d28d9 100%);
           color: #f8fafc;
           border: 2px solid rgba(167, 139, 250, 0.85);
-          border-top-left-radius: 320px;
-          border-bottom-left-radius: 320px;
+          border-top-left-radius: 52% 50%;
+          border-bottom-left-radius: 52% 50%;
           border-top-right-radius: 18px;
           border-bottom-right-radius: 18px;
           box-shadow: -14px 12px 42px rgba(9, 13, 30, 0.65), 0 0 0 1px rgba(255,255,255,0.08) inset;
@@ -6951,26 +6958,26 @@ function openArcDrawer(title, formEl) {
         #${PANEL_ID} .ptg-panel-inner {
           height: 100%;
           width: 100%;
-          padding: 24px 26px 22px 92px;
+          padding: 26px 26px 22px 114px;
           overflow-y: auto;
           overflow-x: hidden;
           box-sizing: border-box;
-          border-top-left-radius: 318px;
-          border-bottom-left-radius: 318px;
+          border-top-left-radius: 52% 50%;
+          border-bottom-left-radius: 52% 50%;
           border-top-right-radius: 16px;
           border-bottom-right-radius: 16px;
         }
         #${PANEL_ID} .ptg-resize-handle {
           position: absolute;
-          left: -11px;
+          left: 10px;
           top: 50%;
           transform: translateY(-50%);
           width: 22px;
-          height: 68px;
+          height: 64px;
           border-radius: 999px;
-          background: rgba(15, 23, 42, 0.78);
-          border: 1.5px solid rgba(226, 232, 240, 0.82);
-          box-shadow: 0 4px 14px rgba(0,0,0,0.38);
+          background: rgba(255, 255, 255, 0.22);
+          border: 1.5px solid rgba(255, 255, 255, 0.72);
+          box-shadow: 0 4px 14px rgba(0,0,0,0.35);
           cursor: ew-resize;
           display: flex;
           align-items: center;
@@ -6982,37 +6989,33 @@ function openArcDrawer(title, formEl) {
         #${PANEL_ID} .ptg-resize-handle::after {
           content: "";
           width: 4px;
-          height: 24px;
+          height: 22px;
           border-radius: 999px;
-          background: rgba(248, 250, 252, 0.9);
+          background: rgba(248, 250, 252, 0.92);
         }
         #${PANEL_ID} .ptg-resize-handle:hover,
         #${PANEL_ID}.is-resizing .ptg-resize-handle {
-          background: rgba(124, 58, 237, 0.95);
+          background: rgba(124, 58, 237, 0.92);
           border-color: #fff;
         }
-        #${PANEL_ID} .ptg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        #${PANEL_ID} label { display: block; font-size: 11.5px; opacity: 0.92; margin-bottom: 3px; }
+        #${PANEL_ID} .ptg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+        #${PANEL_ID} label { display: block; font-size: 11px; opacity: 0.92; margin-bottom: 3px; }
         #${PANEL_ID} input, #${PANEL_ID} select, #${PANEL_ID} textarea {
-          width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.22);
-          background: rgba(15, 23, 42, 0.72); color: #fff; box-sizing: border-box; font-size: 12.5px;
+          width: 100%; padding: 6px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.22);
+          background: rgba(15, 23, 42, 0.72); color: #fff; box-sizing: border-box; font-size: 12px;
         }
-        #${PANEL_ID} table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
-        #${PANEL_ID} th, #${PANEL_ID} td { padding: 6px; border-bottom: 1px solid rgba(255,255,255,0.14); text-align: left; }
-        #${PANEL_ID} .ptg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-        #${PANEL_ID} button { padding: 8px 13px; border-radius: 7px; border: 0; cursor: pointer; font-weight: 600; font-size: 12.5px; }
+        #${PANEL_ID} table { width: 100%; border-collapse: collapse; margin-top: 7px; font-size: 11.5px; }
+        #${PANEL_ID} th, #${PANEL_ID} td { padding: 5px; border-bottom: 1px solid rgba(255,255,255,0.14); text-align: left; }
+        #${PANEL_ID} .ptg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+        #${PANEL_ID} button { padding: 7px 12px; border-radius: 7px; border: 0; cursor: pointer; font-weight: 600; font-size: 12px; }
         @media (max-width: 720px) {
           #${PANEL_ID} {
             right: 12px;
-            max-width: calc(100vw - 56px);
-            height: min(600px, calc(100vh - 120px));
-            border-top-left-radius: 170px; border-bottom-left-radius: 170px;
+            max-width: calc(100vw - 48px);
+            height: min(580px, calc(100vh - 120px));
           }
-          #${PANEL_ID} .ptg-panel-inner {
-            padding: 18px 16px 18px 54px;
-            border-top-left-radius: 168px; border-bottom-left-radius: 168px;
-          }
-          #${PANEL_ID} .ptg-resize-handle { left: -9px; width: 18px; height: 54px; }
+          #${PANEL_ID} .ptg-panel-inner { padding: 18px 16px 18px 68px; }
+          #${PANEL_ID} .ptg-resize-handle { left: 8px; width: 18px; height: 52px; }
           #${PANEL_ID} .ptg-grid { grid-template-columns: 1fr; }
         }
       `;
@@ -7112,7 +7115,7 @@ function openArcDrawer(title, formEl) {
   function attachResizeHandle(panel) {
     const handle = panel.querySelector(".ptg-resize-handle");
     if (!handle) return;
-    const saved = clampWidth(num(localStorage.getItem(WIDTH_KEY)) || 580);
+    const saved = clampWidth(num(localStorage.getItem(WIDTH_KEY)) || 540);
     panel.style.setProperty("--ptg-w", `${saved}px`);
 
     let startX = 0;
