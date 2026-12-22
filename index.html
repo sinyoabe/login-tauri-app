@@ -7535,5 +7535,142 @@ function openArcDrawer(title, formEl) {
 })();
 </script>
 
+
+<style id="bbm-ptg-ops-fields-style">
+  #ptgDrawer.is-open {
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+  }
+  #bbm-ptg-ops-extra {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    margin: 6px 0 10px;
+  }
+  #bbm-ptg-ops-extra .bbm-f-full {
+    grid-column: 1 / -1;
+  }
+  #bbm-ptg-ops-extra label {
+    display: block;
+    font-size: 12px;
+    opacity: 0.92;
+    margin-bottom: 4px;
+  }
+  #bbm-ptg-ops-extra input,
+  #bbm-ptg-ops-extra select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(15, 23, 42, 0.62);
+    color: #fff;
+    box-sizing: border-box;
+  }
+  @media (max-width: 720px) {
+    #bbm-ptg-ops-extra { grid-template-columns: 1fr; }
+  }
+</style>
+<script id="bbm-ptg-ops-fields-js">
+(() => {
+  if (window.__BBM_PTG_OPS_FIELDS__) return;
+  window.__BBM_PTG_OPS_FIELDS__ = true;
+
+  const COA_OPTIONS = [
+    "Pilih Kategori",
+    "Gaji",
+    "BBM Operasional",
+    "ATK, Materai & Pos",
+    "Upah, Tunjangan, Uang makan Lembur (TKL)",
+    "Perbaikan, Pemeliharaan, dan Perawatan Alat",
+    "Keamanan",
+    "Biaya Bank",
+    "Operasional Lainnya",
+    "Biaya Pajak Kendaraan, Tanah & Air",
+    "Perjalanan Dinas",
+    "BBM Produksi",
+    "Listrik",
+    "Pulsa, Kuota Internet",
+    "Fee, Sumbangan",
+    "Pengobatan",
+    "Sparepart",
+    "Perbaikan & Pemeliharaan Inventaris",
+    "Perijinan"
+  ];
+
+  const isOpsDrawer = (drawer) => {
+    const txt = (drawer.textContent || "").toLowerCase();
+    const mod = (drawer.getAttribute("data-module") || "").toLowerCase();
+    return mod.includes("biaya") || mod.includes("ops") || txt.includes("biaya operasional");
+  };
+
+  const ensureFields = () => {
+    const drawer = document.getElementById("ptgDrawer");
+    if (!drawer || !drawer.classList.contains("is-open") || !isOpsDrawer(drawer)) return;
+    if (document.getElementById("bbm-ptg-ops-extra")) return;
+
+    const form = drawer.querySelector("form") || drawer;
+    const submitBtn = form.querySelector('button[type="submit"], input[type="submit"], .btn-simpan, button');
+
+    const wrap = document.createElement("div");
+    wrap.id = "bbm-ptg-ops-extra";
+
+    const today = new Date().toISOString().slice(0, 10);
+    wrap.innerHTML = `
+      <div>
+        <label for="opsTgl">Tgl Pengajuan</label>
+        <input id="opsTgl" name="tgl_pengajuan" type="date" value="${today}">
+      </div>
+      <div>
+        <label for="opsCabang">Cabang</label>
+        <select id="opsCabang" name="cabang">
+          <option value="">Pilih Cabang</option>
+          <option value="Pusat">Pusat</option>
+          <option value="Bojonegoro">Bojonegoro</option>
+          <option value="Surabaya">Surabaya</option>
+        </select>
+      </div>
+      <div class="bbm-f-full">
+        <label for="opsCoa">Kategori (COA)</label>
+        <select id="opsCoa" name="kategori_coa">
+          ${COA_OPTIONS.map(o => `<option value="${o === "Pilih Kategori" ? "" : o}">${o}</option>`).join("")}
+        </select>
+      </div>
+      <div>
+        <label for="opsNominal">Nominal Rupiah (IDR)</label>
+        <input id="opsNominal" name="nominal" type="number" min="0" step="1000" placeholder="0">
+      </div>
+      <div>
+        <label for="opsApproval">Approval (Otorisasi)</label>
+        <input id="opsApproval" name="approval" type="text" placeholder="Nama approver">
+      </div>
+      <div>
+        <label for="opsJenis">Jenis</label>
+        <select id="opsJenis" name="jenis">
+          <option value="Biasa">Biasa</option>
+          <option value="Cash Advance">Cash Advance</option>
+          <option value="Reimburse">Reimburse</option>
+        </select>
+      </div>
+      <div>
+        <label for="opsLampiran">Upload Lampiran (Nota/TF)</label>
+        <input id="opsLampiran" name="lampiran" type="file" accept="image/*,.pdf">
+      </div>
+    `;
+
+    if (submitBtn && submitBtn.parentElement) {
+      submitBtn.parentElement.insertBefore(wrap, submitBtn);
+    } else {
+      form.appendChild(wrap);
+    }
+  };
+
+  new MutationObserver(ensureFields).observe(document.documentElement, {
+    subtree: true, attributes: true, attributeFilter: ["class"]
+  });
+  document.addEventListener("click", () => setTimeout(ensureFields, 80), true);
+  setTimeout(ensureFields, 200);
+})();
+</script>
+
 </body>
 </html>
