@@ -7771,6 +7771,16 @@ function openArcDrawer(title, formEl) {
     scrollbar-width: thin !important;
     scrollbar-color: rgba(255, 255, 255, 0.35) transparent !important;
   }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"])::-webkit-scrollbar {
+    width: 6px !important;
+  }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"])::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"])::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.32) !important;
+    border-radius: 999px !important;
+  }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) {
     position: relative !important;
     z-index: 2 !important;
@@ -7778,15 +7788,15 @@ function openArcDrawer(title, formEl) {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 10px !important;
-    padding: 0 12px 10px 148px !important;
+    gap: 8px !important;
+    padding: 0 12px 10px 118px !important;
     background: transparent !important;
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) :is(h1, h2, h3, h4, [class*="title"]) {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     margin: 0 !important;
-    font-size: 13.5px !important;
+    font-size: 13px !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
@@ -7803,8 +7813,15 @@ function openArcDrawer(title, formEl) {
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-body, .bbm-arc-body-v2, form) {
     overflow: visible !important;
-    padding: 4px 12px 8px 148px !important;
+    padding: 4px 12px 10px 144px !important;
     background: transparent !important;
+  }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(button[type="submit"], .btn-simpan, [class*="save"]) {
+    position: static !important;
+    bottom: auto !important;
+    width: 100% !important;
+    margin-top: 10px !important;
+    border-radius: 12px !important;
   }
 </style>
 <script id="bbm-ptg-close-guard">
