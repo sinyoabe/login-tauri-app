@@ -6153,7 +6153,7 @@ window.addEventListener("DOMContentLoaded", function () {
             -38px 0 92px rgba(56, 189, 248, 0.24),
             0 0 36px rgba(236, 72, 153, 0.32),
             inset 2px 0 18px rgba(255, 255, 255, 0.24) !important;
-          border-radius: 280px 0px 0px 280px !important;
+          border-radius: 20px !important;
           border-top-left-radius: 280px !important;
           border-bottom-left-radius: 280px !important;
           border-top-right-radius: 0px !important;
@@ -6677,6 +6677,106 @@ window.addEventListener("DOMContentLoaded", function () {
     background: transparent !important;
     box-shadow: none !important;
     overflow: visible !important;
+  }
+</style>
+<style id="bbm-fix-remaining-modals">
+  /* 1. Matikan sisa lengkungan 280px / half-circle di Piutang & Invoice */
+  :is(
+    #ptgDrawer,
+    [id$="Drawer"],
+    [id$="Modal"],
+    [id*="Drawer"],
+    [id*="Modal"],
+    .bbm-arc-drawer,
+    .bbm-arc-drawer-v2,
+    .modal,
+    [role="dialog"]
+  ):is(.is-open, .open, .show, [data-open="true"], [aria-modal="true"]) {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(700px, 92vw) !important;
+    max-height: 86vh !important;
+    border-radius: 20px !important;
+    clip-path: none !important;
+    -webkit-clip-path: none !important;
+    mask: none !important;
+    -webkit-mask: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  /* 2. Sembunyikan strip / pill / bar gradasi melintang di dalam drawer */
+  :is(
+    #ptgDrawer,
+    [id$="Drawer"],
+    [id$="Modal"],
+    .bbm-arc-drawer,
+    .bbm-arc-drawer-v2,
+    .modal,
+    [role="dialog"]
+  ) :is(
+    .bbm-arc-handle,
+    .bbm-arc-pill,
+    [class*="arc-pill"],
+    [class*="arc-handle"],
+    [class*="drag-handle"],
+    [class*="sticky-bar"],
+    [class*="gradient-bar"]
+  ) {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* 3. Header konsisten: judul di tengah, tombol tutup/X di kanan */
+  :is(
+    #ptgDrawer,
+    [id$="Drawer"],
+    [id$="Modal"],
+    .bbm-arc-drawer,
+    .bbm-arc-drawer-v2,
+    .modal,
+    [role="dialog"]
+  ) :is(.bbm-arc-head, .bbm-arc-head-v2, header, .modal-header) {
+    display: grid !important;
+    grid-template-columns: 44px 1fr auto !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+
+  :is(
+    #ptgDrawer,
+    [id$="Drawer"],
+    [id$="Modal"],
+    .bbm-arc-drawer,
+    .bbm-arc-drawer-v2,
+    .modal,
+    [role="dialog"]
+  ) :is(.bbm-arc-head, .bbm-arc-head-v2, header, .modal-header) :is(h1, h2, h3, h4, .modal-title, [class*="title"]) {
+    grid-column: 2 !important;
+    justify-self: center !important;
+    text-align: center !important;
+    margin: 0 !important;
+  }
+
+  :is(
+    #ptgDrawer,
+    [id$="Drawer"],
+    [id$="Modal"],
+    .bbm-arc-drawer,
+    .bbm-arc-drawer-v2,
+    .modal,
+    [role="dialog"]
+  ) :is(.bbm-arc-close, .btn-close, [data-close], [aria-label="Close"], .modal-header button) {
+    grid-column: 3 !important;
+    justify-self: end !important;
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
   }
 </style>
 </body>
