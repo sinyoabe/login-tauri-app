@@ -2001,7 +2001,7 @@
         max-width: 96vw !important;
         top: 2vh !important;
         bottom: 2vh !important;
-        border-radius: 280px 0 0 280px !important;
+        border-radius: 24px !important;
         background: linear-gradient(155deg,
           rgba(37, 99, 235, 0.94) 0%,
           rgba(124, 58, 237, 0.94) 32%,
@@ -2601,7 +2601,7 @@
         width: 540px !important;
         max-width: 96vw !important;
         z-index: 9999;
-        border-radius: 280px 0 0 280px !important;
+        border-radius: 24px !important;
         background: linear-gradient(155deg,
           rgba(37, 99, 235, 0.94) 0%,
           rgba(124, 58, 237, 0.94) 32%,
@@ -2887,226 +2887,6 @@
 }
 </style>
   
-<style id="bbm-arc-arrow-style">
-#ptgDrawer::before,
-.ptg-drawer::before,
-.bbm-arc-drawer::before,
-.bbm-arc-drawer.is-open::before {
-  content: "↔" !important;
-  position: absolute !important;
-  left: 10px !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  width: 24px !important;
-  height: 44px !important;
-  border-radius: 999px !important;
-  background: rgba(255, 255, 255, 0.22) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.72) !important;
-  color: #ffffff !important;
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  line-height: 1 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
-  backdrop-filter: blur(8px) !important;
-  z-index: 99999 !important;
-  pointer-events: none !important;
-  transition: background 0.15s ease, transform 0.15s ease !important;
-}
-
-#ptgDrawer.is-resizing::before,
-.ptg-drawer.is-resizing::before,
-.bbm-arc-drawer.is-resizing::before {
-  background: rgba(255, 255, 255, 0.4) !important;
-  transform: translateY(-50%) scale(1.06) !important;
-}
-
-/* Beri ruang aman di kiri form agar tidak bertabrakan dengan pil panah */
-#ptgDrawer .ptg-drawer-head,
-#ptgDrawer .ptg-drawer-body,
-.ptg-drawer .ptg-drawer-head,
-.ptg-drawer .ptg-drawer-body {
-  padding-left: 110px !important;
-}
-</style>
-
-
-<style id="bbm-arc-reusable-style">
-/* Backdrop & Drawer Setengah Lingkaran Reusable untuk Semua Menu */
-.bbm-arc-backdrop-v2 {
-  position: fixed;
-  inset: 0;
-  background: rgba(8, 12, 24, 0.55);
-  backdrop-filter: blur(4px);
-  z-index: 99980;
-  display: none;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-.bbm-arc-backdrop-v2.is-open {
-  display: block;
-  opacity: 1;
-}
-
-.bbm-arc-drawer-v2 {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 720px;
-  max-width: 96vw;
-  background: linear-gradient(155deg, rgba(89, 102, 242, 0.92), rgba(168, 74, 214, 0.9) 48%, rgba(235, 92, 138, 0.88));
-  backdrop-filter: blur(18px);
-  border-top-left-radius: 52% 50%;
-  border-bottom-left-radius: 52% 50%;
-  border-left: 1.5px solid rgba(255, 255, 255, 0.35);
-  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.45);
-  z-index: 99990;
-  display: none;
-  flex-direction: column;
-  transform: translateX(100%);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  color: #fff;
-  overflow: hidden;
-}
-.bbm-arc-drawer-v2.is-open {
-  display: flex;
-  transform: translateX(0);
-}
-.bbm-arc-drawer-v2.is-resizing {
-  transition: none !important;
-  user-select: none;
-}
-
-/* Pil panah geser ↔ di tepi kiri */
-.bbm-arc-drawer-v2::before {
-  content: "↔";
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 24px;
-  height: 44px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-  border: 1.5px solid rgba(255, 255, 255, 0.72);
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(8px);
-  z-index: 99999;
-  pointer-events: none;
-  transition: background 0.15s ease, transform 0.15s ease;
-}
-.bbm-arc-drawer-v2.is-resizing::before {
-  background: rgba(255, 255, 255, 0.4);
-  transform: translateY(-50%) scale(1.06);
-}
-
-.bbm-arc-head-v2 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 26px 28px 12px 175px;
-}
-.bbm-arc-title-v2 {
-  font-size: 18px;
-  font-weight: 700;
-  margin: 0;
-  letter-spacing: 0.2px;
-}
-.bbm-arc-close-v2 {
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
-  font-size: 16px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.bbm-arc-body-v2 {
-  flex: 1;
-  overflow-y: auto;
-  padding: 8px 32px 18px 175px;
-}
-.bbm-arc-foot-v2 {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  padding: 12px 32px 24px 175px;
-}
-.bbm-arc-btn-cancel {
-  padding: 8px 18px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  cursor: pointer;
-  font-weight: 600;
-}
-.bbm-arc-btn-save {
-  padding: 8px 20px;
-  border-radius: 8px;
-  border: none;
-  background: linear-gradient(135deg, #22d3ee, #10b981);
-  color: #06281e;
-  cursor: pointer;
-  font-weight: 700;
-}
-</style>
-
-
-<style id="bbm-arc-exact-ptg-copy">
-.bbm-arc-drawer-v2 {
-  position: fixed !important;
-  top: 127px !important;
-  bottom: 109px !important;
-  right: 28px !important;
-  width: 540px !important;
-  height: 577px !important;
-  border-radius: 280px 0px 0px 280px !important;
-  border-top-left-radius: 280px !important;
-  border-bottom-left-radius: 280px !important;
-  padding-left: 0px !important;
-  box-sizing: border-box !important;
-}
-</style>
-<style id="bbm-arc-scroll-only">
-.bbm-arc-drawer-v2,
-.bbm-arc-body-v2 {
-  overflow-y: auto !important;
-  overscroll-behavior: contain;
-}
-</style>
-<style id="bbm-arc-produksi-scroll-only">
-.bbm-arc-drawer-v2 .bbm-arc-body-v2,
-.bbm-arc-drawer-v2 [class*="body"] {
-  overflow-y: auto !important;
-  max-height: calc(100% - 130px) !important;
-}
-.bbm-arc-drawer-v2 .bbm-arc-form-grid label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-}
-.bbm-arc-drawer-v2 .bbm-arc-form-grid input,
-.bbm-arc-drawer-v2 .bbm-arc-form-grid select {
-  padding: 6px 8px;
-  border-radius: 6px;
-}
-</style>
 </head>
   <body>
   <canvas id="genie-canvas"></canvas>
@@ -5336,138 +5116,6 @@ window.addEventListener("DOMContentLoaded", function () {
       </div>
     </div>
 
-<script id="bbm-invoice-theme-sync">
-(function () {
-  function syncInvoiceTheme() {
-    const invWrap = document.querySelector(".inv-wrap");
-    const ptgWrap = document.querySelector(".ptg-wrap");
-    const opsWrap = document.querySelector(".ops-wrap");
-    const htgWrap = document.querySelector(".htg-wrap");
-    const gdgWrap = document.querySelector(".gdg-wrap");
-    if (!invWrap && !ptgWrap && !opsWrap && !htgWrap && !gdgWrap) return;
-    const toggle = document.getElementById("genie-theme-toggle");
-    const label = document.getElementById("genie-theme-label");
-    const saved = localStorage.getItem("bbm-panel-theme");
-    const isLight = label
-      ? label.textContent.trim().toLowerCase() === "putih"
-      : (toggle ? toggle.checked : saved === "light");
-    if (invWrap) invWrap.classList.toggle("inv-is-light", !!isLight);
-    if (ptgWrap) ptgWrap.classList.toggle("ptg-is-light", !!isLight);
-    if (opsWrap) opsWrap.classList.toggle("ops-is-light", !!isLight);
-    if (htgWrap) htgWrap.classList.toggle("htg-is-light", !!isLight);
-    if (gdgWrap) gdgWrap.classList.toggle("gdg-is-light", !!isLight);
-  }
-
-  document.addEventListener("change", function (e) {
-    if (e.target && e.target.id === "genie-theme-toggle") {
-      setTimeout(syncInvoiceTheme, 20);
-    }
-  });
-  document.addEventListener("click", function () {
-    setTimeout(syncInvoiceTheme, 60);
-  });
-  setInterval(syncInvoiceTheme, 250);
-})();
-</script>
-
-<script id="bbm-logout-auto-refresh">
-(function () {
-  document.addEventListener("click", function (e) {
-    const btn = e.target && e.target.closest("button, a, [role='button']");
-    if (!btn) return;
-    const txt = (btn.textContent || "").trim().toLowerCase();
-    const id = (btn.id || "").toLowerCase();
-    if (txt === "logout" || id.includes("logout")) {
-      // Beri jeda sangat singkat agar handler logout bawaan (hapus sesi/localStorage) selesai dulu
-      setTimeout(function () {
-        window.location.reload();
-      }, 150);
-    }
-  });
-})();
-</script>
-
-<script id="bbm-global-arc-drawer">
-(function () {
-  if (document.getElementById("bbmGlobalArcDrawer")) return;
-
-  const backdrop = document.createElement("div");
-  backdrop.id = "bbmGlobalArcBackdrop";
-  backdrop.className = "bbm-arc-backdrop";
-
-  const drawer = document.createElement("aside");
-  drawer.id = "bbmGlobalArcDrawer";
-  drawer.className = "bbm-arc-drawer";
-  drawer.innerHTML = `
-    <div class="bbm-arc-head">
-      <h3 id="bbmGlobalArcTitle">Input Data</h3>
-      <button type="button" class="bbm-arc-close" id="bbmGlobalArcClose">&times;</button>
-    </div>
-    <div class="bbm-arc-body" id="bbmGlobalArcBody"></div>
-  `;
-
-  document.body.appendChild(backdrop);
-  document.body.appendChild(drawer);
-
-  const titleEl = document.getElementById("bbmGlobalArcTitle");
-  const bodyEl = document.getElementById("bbmGlobalArcBody");
-  const closeBtn = document.getElementById("bbmGlobalArcClose");
-
-  let activeFormEl = null;
-  let placeholder = null;
-
-  function closeArcDrawer() {
-  if (typeof drawer !== "undefined" && drawer) drawer.classList.remove("is-open");
-  if (typeof backdrop !== "undefined" && backdrop) backdrop.classList.remove("is-open");
-}
-
-function openArcDrawer(title, formEl) {
-  var _drawer = document.getElementById("bbmGlobalArcDrawer") || document.querySelector(".bbm-arc-drawer");
-  var _backdrop = document.querySelector(".bbm-arc-backdrop");
-  var _bodyEl = document.getElementById("bbmGlobalArcBody") || document.querySelector(".bbm-arc-body");
-  var _titleEl = document.getElementById("bbmGlobalArcTitle") || document.querySelector(".bbm-arc-title");
-  if (!_drawer || !_bodyEl) return;
-  drawer = _drawer; bodyEl = _bodyEl; titleEl = _titleEl;
-  if (_backdrop) backdrop = _backdrop;
-  if (titleEl && title) titleEl.textContent = title;
-
-  // Pastikan backdrop & drawer selalu di document.body (tidak pernah masuk ke dalam formEl)
-  if (backdrop.parentNode !== document.body && !backdrop.contains(document.body)) {
-    document.body.appendChild(backdrop);
-  }
-  if (drawer.parentNode !== document.body && !drawer.contains(document.body)) {
-    document.body.appendChild(drawer);
-  }
-
-  // Pindahkan formEl ke dalam bodyEl HANYA jika belum ada di dalam bodyEl dan tidak menyebabkan loop
-  if (formEl && !formEl.contains(bodyEl)) {
-    if (formEl.parentNode !== bodyEl) {
-      // Kosongkan bodyEl hanya jika sedang menampung form lain
-      bodyEl.appendChild(formEl);
-    }
-    formEl.style.display = "block";
-    formEl.style.visibility = "visible";
-    formEl.style.opacity = "1";
-    activeFormEl = formEl;
-  }
-
-  backdrop.style.display = "block";
-  drawer.style.display = "flex";
-  backdrop.classList.add("is-open");
-  drawer.classList.add("is-open");
-
-  // Reset scroll horizontal agar #invoice-genie-window tidak pernah geser ke kiri
-  var igw = document.getElementById("invoice-genie-window");
-  if (igw) igw.scrollLeft = 0;
-  setTimeout(function() { if (igw) igw.scrollLeft = 0; }, 60);
-  setTimeout(function() { if (igw) igw.scrollLeft = 0; }, 260);
-  }
-})();
-</script>
-
-
-
-
 <script>
   (function () {
     function __ensureGlobalArcDrawer() {
@@ -5558,454 +5206,6 @@ function openArcDrawer(title, formEl) {
 }
 })();
 </script>
-
-<script id="bbm-arc-reusable-script">
-(function initReusableArcDrawer() {
-  var backdrop = null;
-  var drawer = null;
-  var titleEl = null;
-  var bodyEl = null;
-  var saveBtn = null;
-  var currentOnSave = null;
-
-  var isResizing = false;
-  var startX = 0;
-  var startWidth = 0;
-
-  function ensureElements() {
-    if (drawer) return;
-    backdrop = document.createElement("div");
-    backdrop.className = "bbm-arc-backdrop-v2";
-
-    drawer = document.createElement("aside");
-    drawer.className = "bbm-arc-drawer-v2";
-    drawer.id = "bbmSharedArcDrawer";
-    drawer.innerHTML =
-      '<div class="bbm-arc-head-v2">' +
-        '<h3 class="bbm-arc-title-v2"></h3>' +
-        '<button type="button" class="bbm-arc-close-v2" aria-label="Tutup">&times;</button>' +
-      '</div>' +
-      '<div class="bbm-arc-body-v2"></div>' +
-      '<div class="bbm-arc-foot-v2">' +
-        '<button type="button" class="bbm-arc-btn-cancel">Batal</button>' +
-        '<button type="button" class="bbm-arc-btn-save">Simpan</button>' +
-      '</div>';
-
-    document.body.appendChild(backdrop);
-    document.body.appendChild(drawer);
-
-    titleEl = drawer.querySelector(".bbm-arc-title-v2");
-    bodyEl = drawer.querySelector(".bbm-arc-body-v2");
-    saveBtn = drawer.querySelector(".bbm-arc-btn-save");
-
-    backdrop.addEventListener("click", closeDrawer);
-    drawer.querySelector(".bbm-arc-close-v2").addEventListener("click", closeDrawer);
-    drawer.querySelector(".bbm-arc-btn-cancel").addEventListener("click", closeDrawer);
-    saveBtn.addEventListener("click", function () {
-      if (typeof currentOnSave === "function") currentOnSave(bodyEl);
-    });
-
-    drawer.addEventListener("pointerdown", function (e) {
-      var rect = drawer.getBoundingClientRect();
-      if (e.clientX >= rect.left - 12 && e.clientX <= rect.left + 40) {
-        isResizing = true;
-        startX = e.clientX;
-        startWidth = rect.width;
-        drawer.classList.add("is-resizing");
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    });
-
-    window.addEventListener("pointermove", function (e) {
-      if (isResizing) {
-        var delta = startX - e.clientX;
-        var minW = 420;
-        var maxW = Math.floor(window.innerWidth * 0.96);
-        var newW = Math.min(maxW, Math.max(minW, startWidth + delta));
-        drawer.style.setProperty("width", newW + "px", "important");
-        return;
-      }
-      if (drawer.classList.contains("is-open")) {
-        var rect = drawer.getBoundingClientRect();
-        if (e.clientY >= rect.top && e.clientY <= rect.bottom &&
-            e.clientX >= rect.left - 12 && e.clientX <= rect.left + 40) {
-          drawer.style.cursor = "ew-resize";
-        } else {
-          drawer.style.cursor = "";
-        }
-      }
-    });
-
-    window.addEventListener("pointerup", function () {
-      if (!isResizing) return;
-      isResizing = false;
-      drawer.classList.remove("is-resizing");
-      drawer.style.cursor = "";
-    });
-  }
-
-  function closeDrawer() {
-    if (!drawer) return;
-    drawer.classList.remove("is-open");
-    backdrop.classList.remove("is-open");
-    currentOnSave = null;
-  }
-
-  window.openBbmArcDrawer = function (opts) {
-    ensureElements();
-    opts = opts || {};
-    titleEl.textContent = opts.title || "Form Data";
-    bodyEl.innerHTML = opts.bodyHtml || '<p style="opacity:.85;">Konten form siap diisi.</p>';
-    saveBtn.textContent = opts.saveLabel || "Simpan";
-    currentOnSave = opts.onSave || closeDrawer;
-    backdrop.classList.add("is-open");
-    drawer.classList.add("is-open");
-  };
-  window.closeBbmArcDrawer = closeDrawer;
-
-  window.BBM_MODULE_TEMPLATES = {
-    PRODUKSI: {
-      title: "Input Produksi",
-      saveLabel: "Simpan Produksi",
-      bodyHtml: '<p style="opacity:.9;">Template drawer <b>PRODUKSI</b> siap dipakai (field tanggal, batch, mutu beton, volume, lokasi).</p>'
-    },
-    INVOICE: {
-      title: "Buat Invoice Baru",
-      saveLabel: "Simpan Invoice",
-      bodyHtml: '<p style="opacity:.9;">Template drawer <b>INVOICE</b> siap dipakai (field konsumen, no. invoice, tanggal, jatuh tempo, total).</p>'
-    },
-    BIAYA_OPERASIONAL: {
-      title: "Catat Biaya Operasional",
-      saveLabel: "Simpan Biaya",
-      bodyHtml: '<p style="opacity:.9;">Template drawer <b>BIAYA OPERASIONAL</b> siap dipakai (field kategori, tanggal, nominal, metode bayar, catatan).</p>'
-    },
-    HUTANG_EKSTERNAL: {
-      title: "Catat Hutang Eksternal",
-      saveLabel: "Simpan Hutang",
-      bodyHtml: '<p style="opacity:.9;">Template drawer <b>HUTANG EKSTERNAL</b> siap dipakai (field kreditur/vendor, nominal, bunga/tenor, jatuh tempo).</p>'
-    },
-    MANAJEMEN_GUDANG: {
-      title: "Input Stok / Manajemen Gudang",
-      saveLabel: "Simpan Stok",
-      bodyHtml: '<p style="opacity:.9;">Template drawer <b>MANAJEMEN GUDANG</b> siap dipakai (field material, jenis transaksi masuk/keluar, jumlah, satuan).</p>'
-    }
-  };
-})();
-
-  (function enablePtgDragResize() {
-    var ptg = document.getElementById("ptgDrawer");
-    if (!ptg || ptg.dataset.bbmResizeBound) return;
-    ptg.dataset.bbmResizeBound = "1";
-    var resizing = false, sx = 0, sw = 0;
-
-    ptg.addEventListener("pointerdown", function (e) {
-      var rect = ptg.getBoundingClientRect();
-      if (e.clientX >= rect.left - 12 && e.clientX <= rect.left + 40) {
-        resizing = true;
-        sx = e.clientX;
-        sw = rect.width;
-        ptg.classList.add("is-resizing");
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    });
-
-    window.addEventListener("pointermove", function (e) {
-      if (resizing) {
-        var delta = sx - e.clientX;
-        var minW = 420;
-        var maxW = Math.floor(window.innerWidth * 0.96);
-        var newW = Math.min(maxW, Math.max(minW, sw + delta));
-        ptg.style.setProperty("width", newW + "px", "important");
-        return;
-      }
-      var rect = ptg.getBoundingClientRect();
-      if (rect.width > 0 && e.clientY >= rect.top && e.clientY <= rect.bottom &&
-          e.clientX >= rect.left - 12 && e.clientX <= rect.left + 40) {
-        ptg.style.cursor = "ew-resize";
-      } else if (!resizing) {
-        ptg.style.cursor = "";
-      }
-    });
-
-    window.addEventListener("pointerup", function () {
-      if (!resizing) return;
-      resizing = false;
-      ptg.classList.remove("is-resizing");
-      ptg.style.cursor = "";
-    });
-  })();
-</script>
-
-
-<script id="bbm-ptg-drag-force-fix">
-(function () {
-  var resizing = false;
-  var sx = 0;
-  var sw = 0;
-  var activeEl = null;
-
-  function getDrawer() {
-    return document.getElementById("ptgDrawer");
-  }
-
-  function isOnLeftEdge(el, e) {
-    if (!el) return false;
-    var rect = el.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return false;
-    return (
-      e.clientY >= rect.top &&
-      e.clientY <= rect.bottom &&
-      e.clientX >= rect.left - 24 &&
-      e.clientX <= rect.left + 56
-    );
-  }
-
-  document.addEventListener("pointerdown", function (e) {
-    var ptg = getDrawer();
-    if (!isOnLeftEdge(ptg, e)) return;
-    resizing = true;
-    activeEl = ptg;
-    sx = e.clientX;
-    sw = ptg.getBoundingClientRect().width;
-    ptg.style.setProperty("transition", "none", "important");
-    document.body.style.cursor = "ew-resize";
-    document.body.style.userSelect = "none";
-    e.preventDefault();
-    e.stopPropagation();
-  }, true);
-
-  window.addEventListener("pointermove", function (e) {
-    if (resizing && activeEl) {
-      var delta = sx - e.clientX;
-      var minW = 420;
-      var maxW = Math.floor(window.innerWidth * 0.96);
-      var newW = Math.min(maxW, Math.max(minW, sw + delta));
-      activeEl.style.setProperty("width", newW + "px", "important");
-      activeEl.style.setProperty("max-width", "96vw", "important");
-      return;
-    }
-    var ptg = getDrawer();
-    if (isOnLeftEdge(ptg, e)) {
-      ptg.style.cursor = "ew-resize";
-    } else if (ptg) {
-      ptg.style.cursor = "";
-    }
-  }, true);
-
-  window.addEventListener("pointerup", function () {
-    if (!resizing) return;
-    if (activeEl) activeEl.style.removeProperty("transition");
-    resizing = false;
-    activeEl = null;
-    document.body.style.cursor = "";
-    document.body.style.userSelect = "";
-  }, true);
-})();
-</script>
-
-
-<script id="bbm-arc-produksi-template-override">
-(function () {
-  var produksiHtml = [
-    '<div class="bbm-arc-form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">',
-      '<label>Tgl Transaksi<input type="date" name="tgl_transaksi" value="2026-11-25"></label>',
-      '<label>Cabang<select name="cabang"><option value="">Pilih Cabang</option><option value="Surabaya">Surabaya</option><option value="Bojonegoro">Bojonegoro</option></select></label>',
-      '<label>Kategori<select name="kategori"><option value="">Pilih Kategori</option><option value="Sewa Alat">Sewa Alat</option><option value="Ready Mix">Ready Mix</option></select></label>',
-      '<label>No Invoice<input type="text" name="no_invoice" placeholder="No Invoice"></label>',
-      '<label>Nama Rekanan / Konsumen<input type="text" name="nama_konsumen" placeholder="Nama Rekanan / Konsumen"></label>',
-      '<label>No Telp Konsumen<input type="text" name="no_telp" placeholder="No Telp Konsumen"></label>',
-      '<label>NPWP Konsumen<input type="text" name="npwp" placeholder="NPWP Konsumen"></label>',
-      '<label>Lokasi Proyek<input type="text" name="lokasi_proyek" placeholder="Lokasi Proyek"></label>',
-      '<label>Mutu Beton<input type="text" name="mutu_beton" placeholder="K250, Fc..."></label>',
-      '<label>Tipe Produk<select name="tipe_produk"><option value="RETAIL">RETAIL</option><option value="PROJECT">PROJECT</option></select></label>',
-      '<label>Ket CPompa<select name="ket_cpompa"><option value="">CP 1, CP 2...</option><option value="CP 00">CP 00</option><option value="CP 01">CP 01</option></select></label>',
-      '<label>Volume<input type="number" step="any" name="volume" placeholder="0"></label>',
-      '<label>Satuan<select name="satuan"><option value="m3">m3</option><option value="Ls">Ls</option></select></label>',
-      '<label>Harga Pokok Satuan (IDR)<input type="number" step="any" name="harga_satuan" placeholder="0"></label>',
-      '<label>Potongan Diskon (IDR)<input type="number" step="any" name="diskon" value="0"></label>',
-      '<label>PPN (%)<input type="number" step="any" name="ppn" value="0"></label>',
-      '<label>PPh (%)<input type="number" step="any" name="pph" value="0"></label>',
-      '<label>Total Tagihan Netto<input type="text" name="total_netto" value="0" readonly></label>',
-    '</div>'
-  ].join("");
-
-  function applyProduksiTemplate() {
-    window.BBM_MODULE_TEMPLATES = window.BBM_MODULE_TEMPLATES || {};
-    window.BBM_MODULE_TEMPLATES.PRODUKSI = {
-      title: "Input Produksi",
-      saveLabel: "Simpan Data",
-      bodyHtml: produksiHtml
-    };
-  }
-
-  applyProduksiTemplate();
-  document.addEventListener("DOMContentLoaded", applyProduksiTemplate);
-
-  function isProduksiContext(el) {
-    var cur = el;
-    while (cur && cur !== document.body) {
-      var txt = (cur.getAttribute && (cur.getAttribute("data-module") || cur.getAttribute("data-page") || cur.getAttribute("aria-label") || cur.id || "")) || "";
-      if (/produksi/i.test(txt)) return true;
-      cur = cur.parentElement;
-    }
-    var headings = document.querySelectorAll("h1, h2, h3, .page-title, .module-title");
-    for (var i = 0; i < headings.length; i++) {
-      var h = headings[i];
-      if (h.offsetParent !== null && /produksi/i.test(h.textContent || "")) return true;
-    }
-    return false;
-  }
-
-  document.addEventListener("click", function (e) {
-    var btn = e.target.closest("button, [role=\"button\"], .btn, a");
-    if (!btn) return;
-    if (btn.closest("#ptgDrawer, .bbm-arc-drawer-v2")) return;
-
-    var label = (btn.innerText || btn.textContent || "").toLowerCase().replace(/\s+/g, " ").trim();
-    var isInputBaru = label.indexOf("input baru") !== -1 || label.indexOf("input produksi") !== -1 || label.indexOf("tambah produksi") !== -1;
-    if (!isInputBaru) return;
-    if (label.indexOf("input baru") !== -1 && !isProduksiContext(btn)) return;
-
-    applyProduksiTemplate();
-    if (typeof window.openBbmArcDrawer === "function") {
-      e.preventDefault();
-      e.stopPropagation();
-      window.openBbmArcDrawer(window.BBM_MODULE_TEMPLATES.PRODUKSI);
-    }
-  }, true);
-})();
-
-
-(function() {
-  const STORAGE_KEY = "PTG_PRODUKSI_DATA_V1";
-  window.PTG_PRODUKSI_ROWS = window.PTG_PRODUKSI_ROWS || (() => {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-    catch { return []; }
-  })();
-
-  function num(v) {
-    const n = parseFloat(String(v || "0").replace(/[^0-9.-]/g, ""));
-    return Number.isFinite(n) ? n : 0;
-  }
-
-  function fmtIdr(n) {
-    return "IDR " + (n || 0).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  window.renderProduksiTableAndKpi = function() {
-    const tbody = document.getElementById("prdTableBody");
-    const rows = window.PTG_PRODUKSI_ROWS || [];
-    const kpiVol = document.getElementById("prdKpiVol");
-    const kpiNetto = document.getElementById("prdKpiNetto");
-    const kpiCount = document.getElementById("prdKpiCount");
-
-    const totalVol = rows.reduce((a, r) => a + num(r.volume), 0);
-    const totalNetto = rows.reduce((a, r) => a + num(r.nettoRaw), 0);
-    if (kpiVol) kpiVol.textContent = `${totalVol} m3`;
-    if (kpiNetto) kpiNetto.textContent = fmtIdr(totalNetto);
-    if (kpiCount) kpiCount.textContent = String(rows.length);
-
-    if (!tbody) return;
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="16" style="padding:24px;text-align:center;opacity:0.8;">Belum ada data Produksi. Klik <strong>+ Input Baru</strong> untuk menambah catatan.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = rows.map((r, i) => `
-      <tr>
-        <td style="padding:8px 10px;">${r.tgl || "-"}</td>
-        <td style="padding:8px 10px;">${r.cabang || "-"}</td>
-        <td style="padding:8px 10px;">${r.noInvoice || "-"}</td>
-        <td style="padding:8px 10px;">${r.konsumen || "-"}</td>
-        <td style="padding:8px 10px;">${r.telp || "-"}</td>
-        <td style="padding:8px 10px;">${r.npwp || "-"}</td>
-        <td style="padding:8px 10px;">${r.lokasi || "-"}</td>
-        <td style="padding:8px 10px;">${r.kategori || "-"}</td>
-        <td style="padding:8px 10px;">${r.mutu || "-"}</td>
-        <td style="padding:8px 10px;">${r.tipe || "-"}</td>
-        <td style="padding:8px 10px;">${r.cpompa || "-"}</td>
-        <td style="padding:8px 10px;">${r.volume || 0} ${r.satuan || "m3"}</td>
-        <td style="padding:8px 10px;">${fmtIdr(num(r.harga))}</td>
-        <td style="padding:8px 10px;">${fmtIdr(num(r.diskon))}</td>
-        <td style="padding:8px 10px;">${fmtIdr(num(r.nettoRaw))}</td>
-        <td style="padding:8px 10px;"><button type="button" onclick="window.__delProduksiRow(${i})" style="padding:4px 8px;border-radius:6px;border:0;background:#dc2626;color:#fff;cursor:pointer;">Hapus</button></td>
-      </tr>
-    `).join("");
-  };
-
-  window.__delProduksiRow = function(idx) {
-    window.PTG_PRODUKSI_ROWS.splice(idx, 1);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(window.PTG_PRODUKSI_ROWS));
-    window.renderProduksiTableAndKpi();
-  };
-
-  const origRender = window.renderModuleBody;
-  if (typeof origRender === "function" && !origRender.__ptgHooked) {
-    const wrapped = function(modName) {
-      const res = origRender.apply(this, arguments);
-      if (modName === "Produksi") setTimeout(() => window.renderProduksiTableAndKpi(), 0);
-      return res;
-    };
-    wrapped.__ptgHooked = true;
-    window.renderModuleBody = wrapped;
-  }
-
-  document.addEventListener("click", function(ev) {
-    const btn = ev.target.closest("button");
-    if (!btn) return;
-    const drawer = btn.closest("#ptgDrawer");
-    if (!drawer) return;
-    const label = (btn.textContent || "").trim().toLowerCase();
-    if (label !== "simpan data" && label !== "simpan") return;
-    if ((window.__activeModName || "Produksi") !== "Produksi") return;
-
-    const fields = [...drawer.querySelectorAll("input, select, textarea")];
-    const byLabel = (needle) => {
-      const el = fields.find(f => {
-        const wrapText = (f.closest("label, div")?.textContent || "").toLowerCase();
-        return wrapText.includes(needle);
-      });
-      return el ? el.value : "";
-    };
-
-    const volume = num(byLabel("volume"));
-    const harga = num(byLabel("harga pokok satuan"));
-    const diskon = num(byLabel("potongan diskon"));
-    const ppn = num(byLabel("ppn"));
-    const pph = num(byLabel("pph"));
-    const base = Math.max(0, volume * harga - diskon);
-    const nettoRaw = base + (base * ppn / 100) - (base * pph / 100);
-
-    window.PTG_PRODUKSI_ROWS.unshift({
-      tgl: byLabel("tgl transaksi") || new Date().toISOString().slice(0, 10),
-      cabang: byLabel("cabang"),
-      noInvoice: byLabel("no invoice"),
-      konsumen: byLabel("nama rekanan"),
-      telp: byLabel("no telp"),
-      npwp: byLabel("npwp"),
-      lokasi: byLabel("lokasi proyek"),
-      kategori: byLabel("kategori"),
-      mutu: byLabel("mutu beton"),
-      tipe: byLabel("tipe produk"),
-      cpompa: byLabel("ket cpompa"),
-      volume,
-      satuan: byLabel("satuan") || "m3",
-      harga,
-      diskon,
-      nettoRaw
-    });
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(window.PTG_PRODUKSI_ROWS));
-    setTimeout(() => window.renderProduksiTableAndKpi(), 50);
-  }, true);
-})();
-
-</script>
-
-
-
 
 <script id="ptg-produksi-direct-bind">
 (function() {
@@ -7353,413 +6553,16 @@ function openArcDrawer(title, formEl) {
 })();
 </script>
 
-<style id="bbm-arc-global-sync">
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]),
-  #bbmGlobalArcDrawer.is-open:not(#ptg-invoice-half-panel) {
-    background: linear-gradient(155deg, rgba(89, 102, 242, 0.94), rgba(168, 74, 214, 0.92) 48%, rgba(235, 92, 138, 0.9) 84%, rgba(34, 211, 238, 0.85) 100%) !important;
-    backdrop-filter: blur(18px) !important;
-    border: 1.5px solid rgba(232, 121, 249, 0.85) !important;
-    border-radius: 280px 0px 0px 280px !important;
-    box-shadow:
-      -18px 0 48px rgba(168, 85, 247, 0.48),
-      -38px 0 92px rgba(56, 189, 248, 0.26),
-      0 0 38px rgba(236, 72, 153, 0.35),
-      inset 2px 0 18px rgba(255, 255, 255, 0.26) !important;
-    color: #fff !important;
-    overflow: visible !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) > *,
-  #bbmGlobalArcDrawer.is-open:not(#ptg-invoice-half-panel) > * {
-    min-width: 0 !important;
-    box-sizing: border-box !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(
-    > div, > div > div, form,
-    .bbm-arc-head, .bbm-arc-body, .bbm-arc-foot,
-    .bbm-arc-head-v2, .bbm-arc-body-v2, .bbm-arc-foot-v2,
-    [class*="head"], [class*="body"], [class*="foot"]
-  ) {
-    background-color: transparent !important;
-    background-image: none !important;
-    box-sizing: border-box !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(
-    .bbm-arc-head, .bbm-arc-head-v2, header, [class*="head"]
-  ) {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-    padding-left: 220px !important;
-    padding-right: 24px !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(
-    .bbm-arc-head, .bbm-arc-head-v2, header, [class*="head"]
-  ) :is(h1, h2, h3, h4, [class*="title"]) {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-    font-size: clamp(14px, 1.35vw, 18px) !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(
-    .bbm-arc-head, .bbm-arc-head-v2, header, [class*="head"]
-  ) button {
-    flex: 0 0 auto !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(
-    .bbm-arc-body, .bbm-arc-body-v2, form
-  ) {
-    padding-left: clamp(150px, 22vw, 220px) !important;
-    padding-right: 28px !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-body, .bbm-arc-body-v2, form) {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 10px !important;
-    padding-left: clamp(160px, 24vw, 225px) !important;
-    padding-right: 24px !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(input, select, textarea) {
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-  }
-</style>
-<script id="bbm-arc-global-resize">
-(() => {
-  if (window.__BBM_ARC_GLOBAL_RESIZE__) return;
-  window.__BBM_ARC_GLOBAL_RESIZE__ = true;
-  const KEY = "BBM_ARC_PANEL_WIDTH_V1";
-  const isTarget = (el) => {
-    if (!el || el.nodeType !== 1) return false;
-    if (el.id === "ptg-invoice-half-panel" || el.id === "ptgDrawer") return false;
-    const r = el.getBoundingClientRect();
-    const cs = getComputedStyle(el);
-    return (cs.position === "fixed" || cs.position === "absolute")
-      && r.width >= 360 && r.height >= 280
-      && r.right >= window.innerWidth - 80
-      && cs.display !== "none" && cs.visibility !== "hidden";
-  };
-  let active = null, startX = 0, startW = 0;
-  document.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    const panel = [...document.querySelectorAll("aside, div, section")].find((el) => {
-      if (!isTarget(el)) return false;
-      const r = el.getBoundingClientRect();
-      return e.clientX >= r.left - 12 && e.clientX <= r.left + 44 && e.clientY >= r.top + 40 && e.clientY <= r.bottom - 40;
-    });
-    if (!panel) return;
-    active = panel;
-    startX = e.clientX;
-    startW = panel.getBoundingClientRect().width;
-    panel.classList.add("is-resizing");
-    panel.style.transition = "none";
-    document.body.style.cursor = "ew-resize";
-    e.preventDefault();
-  }, true);
-  window.addEventListener("pointermove", (e) => {
-    if (!active) return;
-    const maxW = Math.min(1180, window.innerWidth - 56);
-    const nextW = Math.max(460, Math.min(maxW, Math.round(startW + (startX - e.clientX))));
-    active.style.setProperty("width", nextW + "px", "important");
-    active.style.setProperty("max-width", maxW + "px", "important");
-  }, true);
-  const endDrag = () => {
-    if (!active) return;
-    const w = Math.round(active.getBoundingClientRect().width);
-    try { localStorage.setItem(KEY, String(w)); } catch (_) {}
-    active.classList.remove("is-resizing");
-    active.style.transition = "";
-    document.body.style.cursor = "";
-    active = null;
-  };
-  window.addEventListener("pointerup", endDrag, true);
-  window.addEventListener("pointercancel", endDrag, true);
-})();
-</script>
-
-
-<style id="bbm-login-arc-kill">
-  /* Sembunyikan total drawer & glow saat layar Login tampil */
-  body:has(#login-form) #bbmGlobalArcDrawer,
-  body:has(#login-form) .bbm-arc-backdrop-v2,
-  body:has(input[type="password"]):not([data-app-ready="1"]) #bbmGlobalArcDrawer,
-  body:has(input[type="password"]):not([data-app-ready="1"]) .bbm-arc-backdrop-v2,
-  html[data-auth-screen="1"] #bbmGlobalArcDrawer,
-  html[data-auth-screen="1"] .bbm-arc-backdrop-v2 {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    box-shadow: none !important;
-    background: none !important;
-    pointer-events: none !important;
-  }
-</style>
-<script id="bbm-login-arc-kill-js">
-(() => {
-  const hideArcOnLogin = () => {
-    const lf = document.getElementById("login-form");
-    const pw = document.querySelector('input[type="password"]');
-    const onLogin = !!(
-      (lf && getComputedStyle(lf).display !== "none" && lf.getBoundingClientRect().height > 0) ||
-      (pw && getComputedStyle(pw).display !== "none" && pw.getBoundingClientRect().height > 0)
-    );
-    document.documentElement.toggleAttribute("data-auth-screen", onLogin);
-    if (!onLogin) {
-      document.body.setAttribute("data-app-ready", "1");
-      return;
-    }
-    document.body.removeAttribute("data-app-ready");
-    ["bbmGlobalArcDrawer", "bbmGlobalArcBackdrop"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.style.setProperty("display", "none", "important");
-        el.style.setProperty("box-shadow", "none", "important");
-        el.style.setProperty("background", "none", "important");
-      }
-    });
-    document.querySelectorAll(".bbm-arc-backdrop-v2").forEach((el) => {
-      el.style.setProperty("display", "none", "important");
-      el.style.setProperty("opacity", "0", "important");
-    });
-  };
-  new MutationObserver(hideArcOnLogin).observe(document.documentElement, {
-    subtree: true, childList: true, attributes: true, attributeFilter: ["style", "class"]
-  });
-  hideArcOnLogin();
-  setTimeout(hideArcOnLogin, 150);
-  setTimeout(hideArcOnLogin, 600);
-})();
-</script>
-
-
-<style id="bbm-ptg-ops-fields-style">
-  #ptgDrawer.is-open {
-    width: min(740px, 64vw) !important;
-    max-width: 94vw !important;
-    max-height: 90vh !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    padding-bottom: 24px !important;
-  }
-  #ptgDrawer.is-open :is(.bbm-arc-body, .bbm-arc-body-v2, form) {
-    padding-left: clamp(185px, 24vw, 250px) !important;
-    padding-right: 26px !important;
-    gap: 10px !important;
-  }
-  #ptgDrawer.is-open :is(label, .bbm-field-label) {
-    font-size: 12px !important;
-    line-height: 1.3 !important;
-    margin-bottom: 4px !important;
-    white-space: nowrap !important;
-  }
-  #ptgDrawer.is-open :is(input, select, textarea) {
-    min-height: 36px !important;
-    padding: 7px 10px !important;
-    font-size: 13px !important;
-    border-radius: 10px !important;
-    box-sizing: border-box !important;
-  }
-  #ptgDrawer.is-open textarea {
-    min-height: 76px !important;
-  }
-  #bbm-ptg-ops-extra {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px 12px !important;
-    margin: 4px 0 12px !important;
-    width: 100% !important;
-  }
-  #bbm-ptg-ops-extra > div {
-    min-width: 0 !important;
-  }
-  #bbm-ptg-ops-extra .bbm-f-full {
-    grid-column: 1 / -1 !important;
-  }
-  #bbm-ptg-ops-extra input[type="file"] {
-    padding: 5px 8px !important;
-    font-size: 12px !important;
-  }
-  #ptgDrawer.is-open :is(button[type="submit"], .btn-simpan, [class*="save"]) {
-    position: sticky !important;
-    bottom: 0 !important;
-    width: 100% !important;
-    margin-top: 6px !important;
-    z-index: 2 !important;
-  }
-  @media (max-width: 820px) {
-    #ptgDrawer.is-open { width: 94vw !important; }
-    #ptgDrawer.is-open :is(.bbm-arc-body, .bbm-arc-body-v2, form) {
-      padding-left: 140px !important;
-      padding-right: 18px !important;
-    }
-    #bbm-ptg-ops-extra { grid-template-columns: 1fr !important; }
-  }
-</style>
-<script id="bbm-ptg-ops-fields-js">
-(() => {
-  if (window.__BBM_PTG_OPS_FIELDS__) return;
-  window.__BBM_PTG_OPS_FIELDS__ = true;
-
-  const COA_OPTIONS = [
-    "Pilih Kategori",
-    "Gaji",
-    "BBM Operasional",
-    "ATK, Materai & Pos",
-    "Upah, Tunjangan, Uang makan Lembur (TKL)",
-    "Perbaikan, Pemeliharaan, dan Perawatan Alat",
-    "Keamanan",
-    "Biaya Bank",
-    "Operasional Lainnya",
-    "Biaya Pajak Kendaraan, Tanah & Air",
-    "Perjalanan Dinas",
-    "BBM Produksi",
-    "Listrik",
-    "Pulsa, Kuota Internet",
-    "Fee, Sumbangan",
-    "Pengobatan",
-    "Sparepart",
-    "Perbaikan & Pemeliharaan Inventaris",
-    "Perijinan"
-  ];
-
-  const isOpsDrawer = (drawer) => {
-    const txt = (drawer.textContent || "").toLowerCase();
-    const mod = (drawer.getAttribute("data-module") || "").toLowerCase();
-    return mod.includes("biaya") || mod.includes("ops") || txt.includes("biaya operasional");
-  };
-
-  const ensureFields = () => {
-    const drawer = document.getElementById("ptgDrawer");
-    if (!drawer || !drawer.classList.contains("is-open") || !isOpsDrawer(drawer)) return;
-    if (document.getElementById("bbm-ptg-ops-extra")) return;
-
-    const form = drawer.querySelector("form") || drawer;
-    const submitBtn = form.querySelector('button[type="submit"], input[type="submit"], .btn-simpan, button');
-
-    const wrap = document.createElement("div");
-    wrap.id = "bbm-ptg-ops-extra";
-
-    const today = new Date().toISOString().slice(0, 10);
-    wrap.innerHTML = `
-      <div>
-        <label for="opsTgl">Tgl Pengajuan</label>
-        <input id="opsTgl" name="tgl_pengajuan" type="date" value="${today}">
-      </div>
-      <div>
-        <label for="opsCabang">Cabang</label>
-        <select id="opsCabang" name="cabang">
-          <option value="">Pilih Cabang</option>
-          <option value="Pusat">Pusat</option>
-          <option value="Bojonegoro">Bojonegoro</option>
-          <option value="Surabaya">Surabaya</option>
-        </select>
-      </div>
-      <div class="bbm-f-full">
-        <label for="opsCoa">Kategori (COA)</label>
-        <select id="opsCoa" name="kategori_coa">
-          ${COA_OPTIONS.map(o => `<option value="${o === "Pilih Kategori" ? "" : o}">${o}</option>`).join("")}
-        </select>
-      </div>
-      <div>
-        <label for="opsNominal">Nominal Rupiah (IDR)</label>
-        <input id="opsNominal" name="nominal" type="number" min="0" step="1000" placeholder="0">
-      </div>
-      <div>
-        <label for="opsApproval">Approval (Otorisasi)</label>
-        <input id="opsApproval" name="approval" type="text" placeholder="Nama approver">
-      </div>
-      <div>
-        <label for="opsJenis">Jenis</label>
-        <select id="opsJenis" name="jenis">
-          <option value="Biasa">Biasa</option>
-          <option value="Cash Advance">Cash Advance</option>
-          <option value="Reimburse">Reimburse</option>
-        </select>
-      </div>
-      <div>
-        <label for="opsLampiran">Upload Lampiran (Nota/TF)</label>
-        <input id="opsLampiran" name="lampiran" type="file" accept="image/*,.pdf">
-      </div>
-    `;
-
-    if (submitBtn && submitBtn.parentElement) {
-      submitBtn.parentElement.insertBefore(wrap, submitBtn);
-    } else {
-      form.appendChild(wrap);
-    }
-  };
-
-  new MutationObserver(ensureFields).observe(document.documentElement, {
-    subtree: true, attributes: true, attributeFilter: ["class"]
-  });
-  document.addEventListener("click", () => setTimeout(ensureFields, 80), true);
-  setTimeout(ensureFields, 200);
-})();
-</script>
-
-<style id="bbm-ptg-ops-polish">
-  #ptgDrawer.is-open :is(
-    input, select, textarea,
-    #opsTgl, #opsCabang, #opsCoa, #opsNominal, #opsApproval, #opsJenis, #opsLampiran
-  ) {
-    background: rgba(15, 23, 42, 0.62) !important;
-    color: #f8fafc !important;
-    border: 1px solid rgba(255, 255, 255, 0.24) !important;
-    border-radius: 10px !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-    color-scheme: dark !important;
-  }
-  #ptgDrawer.is-open :is(input::placeholder, textarea::placeholder) {
-    color: rgba(226, 232, 240, 0.65) !important;
-  }
-  #ptgDrawer.is-open input[type="file"] {
-    padding: 5px 8px !important;
-    font-size: 12px !important;
-    line-height: 1.35 !important;
-  }
-  #ptgDrawer.is-open input[type="file"]::file-selector-button {
-    margin-right: 10px !important;
-    padding: 4px 10px !important;
-    border: 1px solid rgba(255, 255, 255, 0.28) !important;
-    border-radius: 7px !important;
-    background: rgba(255, 255, 255, 0.14) !important;
-    color: #fff !important;
-    cursor: pointer !important;
-  }
-  #ptgDrawer.is-open :is(input:focus, select:focus, textarea:focus) {
-    outline: none !important;
-    border-color: rgba(244, 114, 182, 0.85) !important;
-    box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.25) !important;
-  }
-  #bbm-ptg-ops-extra {
-    gap: 12px 14px !important;
-    margin: 8px 0 14px !important;
-  }
-  #bbm-ptg-ops-extra label {
-    color: rgba(248, 250, 252, 0.92) !important;
-    font-weight: 500 !important;
-    letter-spacing: 0.01em !important;
-  }
-</style>
-<style id="bbm-clean-center-box">
-  /* 1. Matikan total semua efek setengah lingkaran, pil, handle & strip overlay */
+<style id="bbm-clean-source-modal">
+  /* Reset sisa arc / 280px / handle */
   .bbm-arc-handle,
-  .bbm-arc-pill,
   [class*="arc-pill"],
   [class*="arc-handle"],
-  [class*="drag-handle"],
-  [class*="arc-overlay"],
-  [class*="arc-backdrop"] {
+  [class*="drag-handle"] {
     display: none !important;
-    content: none !important;
-    pointer-events: none !important;
   }
 
-  /* 2. Paksa semua drawer/modal jadi kotak di tengah (bukan setengah lingkaran) */
+  /* Kotak modal seragam di tengah untuk semua modul */
   :is(
     #ptgDrawer,
     [id$="Drawer"],
@@ -7777,34 +6580,25 @@ function openArcDrawer(title, formEl) {
     right: auto !important;
     bottom: auto !important;
     transform: translate(-50%, -50%) !important;
-    width: min(720px, 92vw) !important;
+    width: min(700px, 92vw) !important;
     max-height: 86vh !important;
-    height: auto !important;
-    border-radius: 20px !important;
+    border-radius: 24px !important;
     clip-path: none !important;
-    -webkit-clip-path: none !important;
-    mask: none !important;
-    -webkit-mask: none !important;
     padding: 18px 22px 20px !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     box-sizing: border-box !important;
     z-index: 10050 !important;
-    pointer-events: auto !important;
     background: linear-gradient(155deg, rgba(89, 102, 242, 0.96), rgba(168, 74, 214, 0.94) 50%, rgba(235, 92, 138, 0.92) 100%) !important;
     backdrop-filter: blur(18px) !important;
     -webkit-backdrop-filter: blur(18px) !important;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
-    cursor: default !important;
   }
 
-  /* Matikan pseudo-element & lapisan anak yang bikin strip/lingkaran di tengah */
   :is(
     #ptgDrawer,
     [id$="Drawer"],
     [id$="Modal"],
-    [id*="Drawer"],
-    [id*="Modal"],
     .bbm-arc-drawer,
     .bbm-arc-drawer-v2,
     .modal,
@@ -7814,8 +6608,6 @@ function openArcDrawer(title, formEl) {
     #ptgDrawer,
     [id$="Drawer"],
     [id$="Modal"],
-    [id*="Drawer"],
-    [id*="Modal"],
     .bbm-arc-drawer,
     .bbm-arc-drawer-v2,
     .modal,
@@ -7823,23 +6615,18 @@ function openArcDrawer(title, formEl) {
   )::after {
     display: none !important;
     content: none !important;
-    background: none !important;
-    pointer-events: none !important;
   }
 
-  /* 3. Header: judul di tengah, tombol X / Tutup di pojok kanan (TIDAK ikut center) */
+  /* Header: judul di tengah, tombol X / Tutup di kanan (tidak ikut center) */
   :is(
     #ptgDrawer,
     [id$="Drawer"],
     [id$="Modal"],
-    [id*="Drawer"],
-    [id*="Modal"],
     .bbm-arc-drawer,
     .bbm-arc-drawer-v2,
     .modal,
     [role="dialog"]
   ) :is(.bbm-arc-head, .bbm-arc-head-v2, header, .modal-header) {
-    position: relative !important;
     display: grid !important;
     grid-template-columns: 44px 1fr auto !important;
     align-items: center !important;
@@ -7848,7 +6635,6 @@ function openArcDrawer(title, formEl) {
     margin: 0 0 12px 0 !important;
     background: transparent !important;
     border: 0 !important;
-    border-radius: 0 !important;
     box-shadow: none !important;
     cursor: default !important;
   }
@@ -7857,8 +6643,6 @@ function openArcDrawer(title, formEl) {
     #ptgDrawer,
     [id$="Drawer"],
     [id$="Modal"],
-    [id*="Drawer"],
-    [id*="Modal"],
     .bbm-arc-drawer,
     .bbm-arc-drawer-v2,
     .modal,
@@ -7868,19 +6652,12 @@ function openArcDrawer(title, formEl) {
     justify-self: center !important;
     text-align: center !important;
     margin: 0 !important;
-    font-size: 16px !important;
-    font-weight: 600 !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
   }
 
   :is(
     #ptgDrawer,
     [id$="Drawer"],
     [id$="Modal"],
-    [id*="Drawer"],
-    [id*="Modal"],
     .bbm-arc-drawer,
     .bbm-arc-drawer-v2,
     .modal,
@@ -7888,81 +6665,19 @@ function openArcDrawer(title, formEl) {
   ) :is(.bbm-arc-close, .btn-close, [data-close], [aria-label="Close"], .modal-header button) {
     grid-column: 3 !important;
     justify-self: end !important;
-    align-self: center !important;
     position: static !important;
     inset: auto !important;
-    left: auto !important;
-    right: auto !important;
-    top: auto !important;
     transform: none !important;
-    width: auto !important;
-    min-width: 34px !important;
-    height: 34px !important;
-    padding: 0 12px !important;
     border-radius: 10px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
     cursor: pointer !important;
-    z-index: 30 !important;
   }
 
-  /* 4. Isi form & footer bersih tanpa strip/bayangan nyelip */
-  :is(
-    #ptgDrawer,
-    [id$="Drawer"],
-    [id$="Modal"],
-    [id*="Drawer"],
-    [id*="Modal"],
-    .bbm-arc-drawer,
-    .bbm-arc-drawer-v2,
-    .modal,
-    [role="dialog"]
-  ) :is(.bbm-arc-body, .bbm-arc-body-v2, form, .modal-body) {
-    position: relative !important;
+  .bbm-arc-body {
     padding: 0 !important;
-    margin: 0 !important;
     background: transparent !important;
-    border: 0 !important;
-    border-radius: 0 !important;
     box-shadow: none !important;
     overflow: visible !important;
   }
 </style>
-<script id="bbm-clean-box-guard">
-(() => {
-  if (window.__BBM_CLEAN_BOX_GUARD__) return;
-  window.__BBM_CLEAN_BOX_GUARD__ = true;
-  const SEL = '#ptgDrawer, [id$="Drawer"], [id$="Modal"], [id*="Drawer"], [id*="Modal"], .bbm-arc-drawer, .bbm-arc-drawer-v2, .modal, [role="dialog"]';
-
-  // Matikan drag & bersihkan inline border-radius/clip-path sisa arc
-  const scrub = () => {
-    document.querySelectorAll(SEL).forEach((el) => {
-      el.removeAttribute("draggable");
-      el.onmousedown = null;
-      el.style.removeProperty("clip-path");
-      el.style.removeProperty("-webkit-clip-path");
-      if (el.style.borderRadius && el.style.borderRadius.includes("px")) {
-        el.style.setProperty("border-radius", "20px", "important");
-      }
-      el.querySelectorAll("*").forEach((ch) => {
-        const cs = getComputedStyle(ch);
-        if (cs.position === "fixed" || cs.position === "sticky") {
-          const isBtn = ch.closest("button, .bbm-arc-close, .btn-close, [data-close]");
-          const isHead = ch.matches(".bbm-arc-head, .bbm-arc-head-v2, header, .modal-header");
-          if (!isBtn && !isHead && ch !== el) {
-            ch.style.setProperty("position", "static", "important");
-          }
-        }
-      });
-    });
-  };
-
-  window.addEventListener("click", (ev) => {
-    if (ev.target.closest(SEL)) setTimeout(scrub, 20);
-  }, true);
-  setTimeout(scrub, 300);
-})();
-</script>
 </body>
 </html>
