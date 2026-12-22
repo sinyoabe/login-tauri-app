@@ -7354,7 +7354,6 @@ function openArcDrawer(title, formEl) {
 </script>
 
 <style id="bbm-arc-global-sync">
-  /* Sinkronkan gaya Piutang ke drawer/panel menu lain; kecualikan #ptg-invoice-half-panel & #ptgDrawer */
   :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, [id*="Drawer"]:not(#ptgDrawer), [id*="drawer"]:not(#ptg-invoice-half-panel)).is-open,
   :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, [id*="Drawer"]:not(#ptgDrawer), [id*="drawer"]:not(#ptg-invoice-half-panel))[data-open="true"],
   #bbmGlobalArcDrawer[style*="display: flex"],
@@ -7369,11 +7368,11 @@ function openArcDrawer(title, formEl) {
       0 0 36px rgba(236, 72, 153, 0.32),
       inset 2px 0 18px rgba(255, 255, 255, 0.24) !important;
     color: #fff !important;
+    overflow: hidden !important;
   }
-  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer) .bbm-arc-head-v2,
-  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer) .bbm-arc-body-v2,
-  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer) .bbm-arc-foot-v2 {
-    padding-left: 112px !important;
+  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer) :is(.bbm-arc-head-v2, .bbm-arc-body-v2, .bbm-arc-foot-v2, .ptg-drawer-head, .ptg-drawer-body, .ptg-drawer-foot, [class*="head"], [class*="body"], [class*="foot"]) {
+    padding-left: 132px !important;
+    box-sizing: border-box !important;
   }
 </style>
 <script id="bbm-arc-global-resize">
