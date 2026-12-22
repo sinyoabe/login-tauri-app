@@ -7745,5 +7745,62 @@ function openArcDrawer(title, formEl) {
     letter-spacing: 0.01em !important;
   }
 </style>
+<style id="bbm-ptg-arc-fit">
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) {
+    position: fixed !important;
+    top: 50% !important;
+    right: 14px !important;
+    transform: translateY(-50%) !important;
+    width: min(700px, 60vw) !important;
+    height: min(640px, 84vh) !important;
+    max-height: 86vh !important;
+    border-radius: 340px 28px 28px 340px !important;
+    overflow: hidden !important;
+    padding: 26px 26px 24px 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    background: linear-gradient(155deg, rgba(89, 102, 242, 0.95), rgba(168, 74, 214, 0.93) 48%, rgba(235, 92, 138, 0.91) 84%, rgba(34, 211, 238, 0.86) 100%) !important;
+    border: 1.5px solid rgba(244, 114, 182, 0.85) !important;
+    box-shadow:
+      -20px 0 54px rgba(168, 85, 247, 0.45),
+      0 0 36px rgba(56, 189, 248, 0.25),
+      inset 3px 0 20px rgba(255, 255, 255, 0.25) !important;
+  }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) {
+    flex: 0 0 auto !important;
+    padding: 0 12px 10px 215px !important;
+    background: transparent !important;
+  }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-body, .bbm-arc-body-v2, form) {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 4px 14px 12px 195px !important;
+    margin-right: 6px !important;
+    background: transparent !important;
+    scrollbar-width: thin !important;
+  }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) #bbm-ptg-ops-extra {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px 10px !important;
+    margin: 6px 0 12px !important;
+  }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(input, select, textarea) {
+    min-height: 34px !important;
+    padding: 6px 10px !important;
+    font-size: 12.5px !important;
+  }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) textarea {
+    min-height: 64px !important;
+  }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(button[type="submit"], .btn-simpan, [class*="save"]) {
+    position: sticky !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    border-radius: 12px !important;
+  }
+</style>
 </body>
 </html>
