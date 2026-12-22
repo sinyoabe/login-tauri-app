@@ -7850,5 +7850,144 @@ function openArcDrawer(title, formEl) {
   }, true);
 })();
 </script>
+<style id="bbm-sync-modals-to-ops">
+  :is(
+    #ptgDrawer,
+    [id$="Drawer"],
+    [id$="Modal"],
+    [id*="Drawer"].open,
+    [id*="Drawer"].is-open,
+    [id*="Modal"].open,
+    [id*="Modal"].is-open,
+    .bbm-arc-drawer,
+    .bbm-arc-drawer-v2,
+    .modal.is-open,
+    .modal.open,
+    .modal.show,
+    [role="dialog"].is-open,
+    [role="dialog"].open,
+    [role="dialog"].show
+  ):is(.is-open, .open, .show, [data-open="true"], [aria-modal="true"]) {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(680px, 92vw) !important;
+    max-height: min(760px, 86vh) !important;
+    height: auto !important;
+    border-radius: 28px !important;
+    padding: 20px 22px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+    z-index: 10050 !important;
+    pointer-events: auto !important;
+    background: linear-gradient(155deg, rgba(89, 102, 242, 0.94), rgba(168, 74, 214, 0.92) 48%, rgba(235, 92, 138, 0.9) 100%) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(255, 255, 255, 0.35) transparent !important;
+  }
+  :is(
+    #ptgDrawer,
+    [id$="Drawer"],
+    [id$="Modal"],
+    .bbm-arc-drawer,
+    .bbm-arc-drawer-v2,
+    .modal,
+    [role="dialog"]
+  ) :is(.bbm-arc-handle, [class*="arc-pill"], [class*="arc-handle"]) {
+    display: none !important;
+    pointer-events: none !important;
+  }
+  :is(
+    #ptgDrawer,
+    [id$="Drawer"],
+    [id$="Modal"],
+    .bbm-arc-drawer,
+    .bbm-arc-drawer-v2,
+    .modal,
+    [role="dialog"]
+  ):is(.is-open, .open, .show, [data-open="true"], [aria-modal="true"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header, .modal-header) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 0 0 12px 0 !important;
+    margin: 0 0 10px 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  :is(
+    #ptgDrawer,
+    [id$="Drawer"],
+    [id$="Modal"],
+    .bbm-arc-drawer,
+    .bbm-arc-drawer-v2,
+    .modal,
+    [role="dialog"]
+  ):is(.is-open, .open, .show, [data-open="true"], [aria-modal="true"]) :is(.bbm-arc-body, .bbm-arc-body-v2, form, .modal-body) {
+    padding: 2px 0 6px 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  :is(
+    #ptgDrawer,
+    [id$="Drawer"],
+    [id$="Modal"],
+    .bbm-arc-drawer,
+    .bbm-arc-drawer-v2,
+    .modal,
+    [role="dialog"]
+  ):is(.is-open, .open, .show, [data-open="true"], [aria-modal="true"]) :is(.modal-footer, .bbm-arc-foot, .bbm-arc-foot-v2) {
+    display: flex !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+    padding: 10px 0 0 0 !important;
+    margin-top: 10px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+</style>
+<script id="bbm-sync-modals-guard">
+(() => {
+  if (window.__BBM_SYNC_MODALS_GUARD__) return;
+  window.__BBM_SYNC_MODALS_GUARD__ = true;
+  const SEL = '#ptgDrawer, [id$="Drawer"], [id$="Modal"], .bbm-arc-drawer, .bbm-arc-drawer-v2, .modal, [role="dialog"]';
+  const normalize = () => {
+    document.querySelectorAll(SEL).forEach((el) => {
+      const st = getComputedStyle(el);
+      const visible = el.classList.contains("is-open") || el.classList.contains("open") || el.classList.contains("show")
+        || el.getAttribute("data-open") === "true" || el.getAttribute("aria-modal") === "true"
+        || (st.display !== "none" && st.visibility !== "hidden" && (st.position === "fixed" || el.closest(".bbm-arc-backdrop, .modal-backdrop")));
+      if (!visible) return;
+      el.style.setProperty("position", "fixed", "important");
+      el.style.setProperty("top", "50%", "important");
+      el.style.setProperty("left", "50%", "important");
+      el.style.setProperty("right", "auto", "important");
+      el.style.setProperty("bottom", "auto", "important");
+      el.style.setProperty("transform", "translate(-50%, -50%)", "important");
+      el.style.setProperty("width", "min(680px, 92vw)", "important");
+      el.style.setProperty("max-height", "min(760px, 86vh)", "important");
+      el.style.setProperty("border-radius", "28px", "important");
+      el.style.setProperty("padding", "20px 22px", "important");
+      el.style.setProperty("overflow-y", "auto", "important");
+      el.style.setProperty("overflow-x", "hidden", "important");
+      el.style.setProperty("z-index", "10050", "important");
+    });
+  };
+  new MutationObserver(normalize).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class", "style", "data-open", "aria-modal"] });
+  window.addEventListener("load", normalize);
+  setInterval(normalize, 600);
+})();
+</script>
 </body>
 </html>
