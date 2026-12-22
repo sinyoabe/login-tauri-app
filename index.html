@@ -6830,5 +6830,79 @@ window.addEventListener("DOMContentLoaded", function () {
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
   }
 </style>
+<style id="bbm-aside-ptg-center">
+  /* Matikan total 280px / half-circle pada semua ASIDE ptg* */
+  body aside[id^="ptg"],
+  body aside[id^="ptg"].is-open,
+  body aside[id^="ptg"].open,
+  body aside[id^="ptg"].show,
+  body aside[id*="Drawer"],
+  body aside[id*="Modal"] {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(740px, 92vw) !important;
+    max-height: 86vh !important;
+    border-radius: 24px !important;
+    border-top-left-radius: 24px !important;
+    border-top-right-radius: 24px !important;
+    border-bottom-left-radius: 24px !important;
+    border-bottom-right-radius: 24px !important;
+    clip-path: none !important;
+    -webkit-clip-path: none !important;
+    mask: none !important;
+    -webkit-mask: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    z-index: 10080 !important;
+  }
+
+  /* Sembunyikan handle/tab oval yang nempel di pinggir aside */
+  body aside[id^="ptg"] [class*="handle"],
+  body aside[id^="ptg"] [class*="pill"],
+  body aside[id^="ptg"] [class*="tab"],
+  body aside[id^="ptg"]::before,
+  body aside[id^="ptg"]::after {
+    display: none !important;
+    content: none !important;
+  }
+</style>
+<script id="bbm-aside-ptg-guard">
+(() => {
+  if (window.__BBM_ASIDE_PTG_GUARD__) return;
+  window.__BBM_ASIDE_PTG_GUARD__ = true;
+
+  const clean = () => {
+    const asides = [...document.querySelectorAll('aside[id^="ptg"]')];
+    const visible = asides.filter((el) => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return cs.display !== "none" && cs.visibility !== "hidden" && (r.width > 0 || r.height > 0);
+    });
+    // Jika ada >1 aside ptg* yang terlihat bersamaan, tutup yang paling belakang/duplikat
+    if (visible.length > 1) {
+      visible.slice(0, -1).forEach((el) => {
+        el.classList.remove("is-open", "open", "show");
+        el.style.setProperty("display", "none", "important");
+      });
+    }
+    asides.forEach((el) => {
+      el.style.setProperty("border-radius", "24px", "important");
+      el.style.setProperty("clip-path", "none", "important");
+      el.style.setProperty("transform", "translate(-50%, -50%)", "important");
+      el.style.setProperty("left", "50%", "important");
+      el.style.setProperty("top", "50%", "important");
+      el.style.setProperty("right", "auto", "important");
+      el.style.setProperty("bottom", "auto", "important");
+    });
+  };
+
+  document.addEventListener("click", () => setTimeout(clean, 40), true);
+  setTimeout(clean, 250);
+})();
+</script>
 </body>
 </html>
