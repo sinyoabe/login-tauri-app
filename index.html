@@ -7415,6 +7415,18 @@ function openArcDrawer(title, formEl) {
     padding-left: clamp(150px, 22vw, 220px) !important;
     padding-right: 28px !important;
   }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-body, .bbm-arc-body-v2, form) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding-left: clamp(160px, 24vw, 225px) !important;
+    padding-right: 24px !important;
+  }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(input, select, textarea) {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
 </style>
 <script id="bbm-arc-global-resize">
 (() => {
