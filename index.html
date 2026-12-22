@@ -7946,27 +7946,6 @@ function openArcDrawer(title, formEl) {
 
   const MODAL_SEL = '#ptgDrawer, [id$="Drawer"], [id$="Modal"], [id*="Drawer"], [id*="Modal"], .bbm-arc-drawer, .bbm-arc-drawer-v2, .modal, [role="dialog"]';
 
-  // Matikan drag-geser pada header/modal & samakan ikon X
-  const lockModals = () => {
-    document.querySelectorAll(MODAL_SEL).forEach((el) => {
-      el.removeAttribute("draggable");
-      el.onmousedown = null;
-      el.style.removeProperty("left");
-      el.style.removeProperty("top");
-      el.querySelectorAll('.bbm-arc-head, .bbm-arc-head-v2, header, .modal-header').forEach((h) => {
-        h.removeAttribute("draggable");
-        h.onmousedown = null;
-      });
-      el.querySelectorAll('.bbm-arc-close, .btn-close, [data-close], [aria-label="Close"]').forEach((btn) => {
-        const txt = (btn.textContent || "").trim();
-        if (!txt || txt === "×" || txt === "x" || txt === "X") {
-          btn.innerHTML = "&times;";
-        }
-      });
-    });
-  };
-
-  // Cegah listener drag lama menggeser posisi modal
   document.addEventListener("pointerdown", (ev) => {
     const head = ev.target.closest('.bbm-arc-head, .bbm-arc-head-v2, header, .modal-header');
     if (head && head.closest(MODAL_SEL) && !ev.target.closest("button")) {
@@ -7974,24 +7953,25 @@ function openArcDrawer(title, formEl) {
     }
   }, true);
 
-  // Tutup modal secara konsisten saat klik X / Tutup / Batal
   document.addEventListener("click", (ev) => {
     const btn = ev.target.closest("button");
     if (!btn) return;
     const modal = btn.closest(MODAL_SEL);
     if (!modal) return;
     const label = (btn.textContent || "").trim().toLowerCase();
-    if (label === "tutup" || label === "close" || label === "batal" || label === "×" || btn.matches('[data-close], .btn-close, .bbm-arc-close, [aria-label="Close"]')) {
+    if (
+      label === "tutup" ||
+      label === "close" ||
+      label === "batal" ||
+      label === "×" ||
+      btn.matches('[data-close], .btn-close, .bbm-arc-close, [aria-label="Close"]')
+    ) {
       setTimeout(() => {
         modal.classList.remove("is-open", "open", "show");
         modal.removeAttribute("data-open");
       }, 60);
     }
   }, true);
-
-  new MutationObserver(lockModals).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style"] });
-  window.addEventListener("load", lockModals);
-  setInterval(lockModals, 800);
 })();
 </script>
 </body>
