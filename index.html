@@ -7748,33 +7748,31 @@ function openArcDrawer(title, formEl) {
 <style id="bbm-ptg-piutang-sync">
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) {
     position: fixed !important;
-    top: 127px !important;
-    bottom: 109px !important;
-    right: 28px !important;
-    left: auto !important;
-    width: min(540px, 52vw) !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(680px, 92vw) !important;
+    max-height: min(760px, 86vh) !important;
     height: auto !important;
-    max-height: calc(100vh - 150px) !important;
-    transform: none !important;
-    border-radius: 280px 16px 16px 280px !important;
-    padding-left: 0px !important;
-    padding-right: 18px !important;
-    padding-top: 18px !important;
-    padding-bottom: 16px !important;
+    border-radius: 28px !important;
+    padding: 20px 22px !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     box-sizing: border-box !important;
     z-index: 10050 !important;
     pointer-events: auto !important;
-    background: linear-gradient(155deg, rgba(89, 102, 242, 0.92), rgba(168, 74, 214, 0.9) 48%, rgba(235, 92, 138, 0.88) 100%) !important;
+    background: linear-gradient(155deg, rgba(89, 102, 242, 0.94), rgba(168, 74, 214, 0.92) 48%, rgba(235, 92, 138, 0.9) 100%) !important;
     backdrop-filter: blur(18px) !important;
     -webkit-backdrop-filter: blur(18px) !important;
-    box-shadow: -16px 0 48px rgba(0, 0, 0, 0.45) !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
     scrollbar-width: thin !important;
     scrollbar-color: rgba(255, 255, 255, 0.35) transparent !important;
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"])::before,
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"])::after {
+    display: none !important;
     pointer-events: none !important;
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) {
@@ -7784,8 +7782,8 @@ function openArcDrawer(title, formEl) {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 10px !important;
-    padding: 0 12px 8px 144px !important;
+    gap: 12px !important;
+    padding: 0 0 12px 0 !important;
     background: transparent !important;
     box-shadow: none !important;
   }
@@ -7793,7 +7791,7 @@ function openArcDrawer(title, formEl) {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     margin: 0 !important;
-    font-size: 13.5px !important;
+    font-size: 16px !important;
     font-weight: 600 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
@@ -7813,23 +7811,23 @@ function openArcDrawer(title, formEl) {
     position: relative !important;
     z-index: 2 !important;
     pointer-events: auto !important;
-    padding: 2px 12px 10px 122px !important;
+    padding: 4px 0 4px 0 !important;
     background: transparent !important;
     box-shadow: none !important;
     overflow: visible !important;
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) #bbm-ptg-ops-extra {
-    gap: 7px 9px !important;
-    margin: 4px 0 8px !important;
+    gap: 10px 12px !important;
+    margin: 6px 0 10px !important;
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) textarea {
-    min-height: 52px !important;
+    min-height: 64px !important;
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(button[type="submit"], .btn-simpan, [class*="save"]) {
     position: static !important;
     bottom: auto !important;
     width: 100% !important;
-    margin-top: 8px !important;
+    margin-top: 12px !important;
     border-radius: 12px !important;
   }
 </style>
