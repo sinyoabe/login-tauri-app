@@ -7745,17 +7745,21 @@ function openArcDrawer(title, formEl) {
     letter-spacing: 0.01em !important;
   }
 </style>
-<style id="bbm-unified-center-modal">
-  /* 1. Matikan pil, handle, drag, dan pseudo-overlay bawaan */
+<style id="bbm-clean-center-box">
+  /* 1. Matikan total semua efek setengah lingkaran, pil, handle & strip overlay */
   .bbm-arc-handle,
+  .bbm-arc-pill,
   [class*="arc-pill"],
   [class*="arc-handle"],
-  [class*="drag-handle"] {
+  [class*="drag-handle"],
+  [class*="arc-overlay"],
+  [class*="arc-backdrop"] {
     display: none !important;
+    content: none !important;
     pointer-events: none !important;
   }
 
-  /* 2. Paksa semua drawer/modal (termasuk Invoice, Piutang, Produksi, Biaya Operasional) jadi center modal */
+  /* 2. Paksa semua drawer/modal jadi kotak di tengah (bukan setengah lingkaran) */
   :is(
     #ptgDrawer,
     [id$="Drawer"],
@@ -7773,24 +7777,28 @@ function openArcDrawer(title, formEl) {
     right: auto !important;
     bottom: auto !important;
     transform: translate(-50%, -50%) !important;
-    width: min(680px, 92vw) !important;
-    max-height: min(760px, 86vh) !important;
+    width: min(720px, 92vw) !important;
+    max-height: 86vh !important;
     height: auto !important;
-    border-radius: 26px !important;
-    padding: 20px 22px !important;
+    border-radius: 20px !important;
+    clip-path: none !important;
+    -webkit-clip-path: none !important;
+    mask: none !important;
+    -webkit-mask: none !important;
+    padding: 18px 22px 20px !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     box-sizing: border-box !important;
     z-index: 10050 !important;
     pointer-events: auto !important;
-    background: linear-gradient(155deg, rgba(89, 102, 242, 0.95), rgba(168, 74, 214, 0.93) 48%, rgba(235, 92, 138, 0.91) 100%) !important;
+    background: linear-gradient(155deg, rgba(89, 102, 242, 0.96), rgba(168, 74, 214, 0.94) 50%, rgba(235, 92, 138, 0.92) 100%) !important;
     backdrop-filter: blur(18px) !important;
     -webkit-backdrop-filter: blur(18px) !important;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
-    scrollbar-width: thin !important;
-    scrollbar-color: rgba(255, 255, 255, 0.35) transparent !important;
+    cursor: default !important;
   }
 
+  /* Matikan pseudo-element & lapisan anak yang bikin strip/lingkaran di tengah */
   :is(
     #ptgDrawer,
     [id$="Drawer"],
@@ -7801,7 +7809,7 @@ function openArcDrawer(title, formEl) {
     .bbm-arc-drawer-v2,
     .modal,
     [role="dialog"]
-  ):is(.is-open, .open, .show, [data-open="true"], [aria-modal="true"])::before,
+  )::before,
   :is(
     #ptgDrawer,
     [id$="Drawer"],
@@ -7812,13 +7820,14 @@ function openArcDrawer(title, formEl) {
     .bbm-arc-drawer-v2,
     .modal,
     [role="dialog"]
-  ):is(.is-open, .open, .show, [data-open="true"], [aria-modal="true"])::after {
+  )::after {
     display: none !important;
     content: none !important;
+    background: none !important;
     pointer-events: none !important;
   }
 
-  /* 3. Header: judul di tengah, tombol X / Tutup rapi di kanan tanpa nyantol */
+  /* 3. Header: judul di tengah, tombol X / Tutup di pojok kanan (TIDAK ikut center) */
   :is(
     #ptgDrawer,
     [id$="Drawer"],
@@ -7829,19 +7838,19 @@ function openArcDrawer(title, formEl) {
     .bbm-arc-drawer-v2,
     .modal,
     [role="dialog"]
-  ):is(.is-open, .open, .show, [data-open="true"], [aria-modal="true"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header, .modal-header) {
+  ) :is(.bbm-arc-head, .bbm-arc-head-v2, header, .modal-header) {
     position: relative !important;
     display: grid !important;
-    grid-template-columns: 1fr auto 1fr !important;
+    grid-template-columns: 44px 1fr auto !important;
     align-items: center !important;
     gap: 10px !important;
     padding: 0 0 12px 0 !important;
     margin: 0 0 12px 0 !important;
     background: transparent !important;
     border: 0 !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
     cursor: default !important;
-    user-select: none !important;
   }
 
   :is(
@@ -7854,11 +7863,11 @@ function openArcDrawer(title, formEl) {
     .bbm-arc-drawer-v2,
     .modal,
     [role="dialog"]
-  ):is(.is-open, .open, .show, [data-open="true"], [aria-modal="true"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header, .modal-header) :is(h1, h2, h3, h4, .modal-title, [class*="title"]) {
+  ) :is(.bbm-arc-head, .bbm-arc-head-v2, header, .modal-header) :is(h1, h2, h3, h4, .modal-title, [class*="title"]) {
     grid-column: 2 !important;
     justify-self: center !important;
-    margin: 0 !important;
     text-align: center !important;
+    margin: 0 !important;
     font-size: 16px !important;
     font-weight: 600 !important;
     white-space: nowrap !important;
@@ -7876,27 +7885,29 @@ function openArcDrawer(title, formEl) {
     .bbm-arc-drawer-v2,
     .modal,
     [role="dialog"]
-  ):is(.is-open, .open, .show, [data-open="true"], [aria-modal="true"]) :is(.bbm-arc-close, .btn-close, [data-close], [aria-label="Close"], .modal-header button) {
+  ) :is(.bbm-arc-close, .btn-close, [data-close], [aria-label="Close"], .modal-header button) {
     grid-column: 3 !important;
     justify-self: end !important;
+    align-self: center !important;
     position: static !important;
     inset: auto !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
     transform: none !important;
-    width: 34px !important;
-    height: 34px !important;
+    width: auto !important;
     min-width: 34px !important;
-    border-radius: 999px !important;
+    height: 34px !important;
+    padding: 0 12px !important;
+    border-radius: 10px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 0 !important;
-    font-size: 18px !important;
-    line-height: 1 !important;
     cursor: pointer !important;
-    z-index: 25 !important;
+    z-index: 30 !important;
   }
 
-  /* 4. Body & footer bersih tanpa lapisan nyelip */
+  /* 4. Isi form & footer bersih tanpa strip/bayangan nyelip */
   :is(
     #ptgDrawer,
     [id$="Drawer"],
@@ -7907,71 +7918,50 @@ function openArcDrawer(title, formEl) {
     .bbm-arc-drawer-v2,
     .modal,
     [role="dialog"]
-  ):is(.is-open, .open, .show, [data-open="true"], [aria-modal="true"]) :is(.bbm-arc-body, .bbm-arc-body-v2, form, .modal-body) {
+  ) :is(.bbm-arc-body, .bbm-arc-body-v2, form, .modal-body) {
     position: relative !important;
-    padding: 2px 0 6px 0 !important;
+    padding: 0 !important;
     margin: 0 !important;
     background: transparent !important;
     border: 0 !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
     overflow: visible !important;
   }
-
-  :is(
-    #ptgDrawer,
-    [id$="Drawer"],
-    [id$="Modal"],
-    [id*="Drawer"],
-    [id*="Modal"],
-    .bbm-arc-drawer,
-    .bbm-arc-drawer-v2,
-    .modal,
-    [role="dialog"]
-  ):is(.is-open, .open, .show, [data-open="true"], [aria-modal="true"]) :is(.modal-footer, .bbm-arc-foot, .bbm-arc-foot-v2) {
-    position: static !important;
-    display: flex !important;
-    justify-content: flex-end !important;
-    gap: 10px !important;
-    padding: 10px 0 0 0 !important;
-    margin-top: 10px !important;
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-  }
 </style>
-<script id="bbm-unified-center-guard">
+<script id="bbm-clean-box-guard">
 (() => {
-  if (window.__BBM_UNIFIED_CENTER_GUARD__) return;
-  window.__BBM_UNIFIED_CENTER_GUARD__ = true;
+  if (window.__BBM_CLEAN_BOX_GUARD__) return;
+  window.__BBM_CLEAN_BOX_GUARD__ = true;
+  const SEL = '#ptgDrawer, [id$="Drawer"], [id$="Modal"], [id*="Drawer"], [id*="Modal"], .bbm-arc-drawer, .bbm-arc-drawer-v2, .modal, [role="dialog"]';
 
-  const MODAL_SEL = '#ptgDrawer, [id$="Drawer"], [id$="Modal"], [id*="Drawer"], [id*="Modal"], .bbm-arc-drawer, .bbm-arc-drawer-v2, .modal, [role="dialog"]';
+  // Matikan drag & bersihkan inline border-radius/clip-path sisa arc
+  const scrub = () => {
+    document.querySelectorAll(SEL).forEach((el) => {
+      el.removeAttribute("draggable");
+      el.onmousedown = null;
+      el.style.removeProperty("clip-path");
+      el.style.removeProperty("-webkit-clip-path");
+      if (el.style.borderRadius && el.style.borderRadius.includes("px")) {
+        el.style.setProperty("border-radius", "20px", "important");
+      }
+      el.querySelectorAll("*").forEach((ch) => {
+        const cs = getComputedStyle(ch);
+        if (cs.position === "fixed" || cs.position === "sticky") {
+          const isBtn = ch.closest("button, .bbm-arc-close, .btn-close, [data-close]");
+          const isHead = ch.matches(".bbm-arc-head, .bbm-arc-head-v2, header, .modal-header");
+          if (!isBtn && !isHead && ch !== el) {
+            ch.style.setProperty("position", "static", "important");
+          }
+        }
+      });
+    });
+  };
 
-  document.addEventListener("pointerdown", (ev) => {
-    const head = ev.target.closest('.bbm-arc-head, .bbm-arc-head-v2, header, .modal-header');
-    if (head && head.closest(MODAL_SEL) && !ev.target.closest("button")) {
-      ev.stopPropagation();
-    }
+  window.addEventListener("click", (ev) => {
+    if (ev.target.closest(SEL)) setTimeout(scrub, 20);
   }, true);
-
-  document.addEventListener("click", (ev) => {
-    const btn = ev.target.closest("button");
-    if (!btn) return;
-    const modal = btn.closest(MODAL_SEL);
-    if (!modal) return;
-    const label = (btn.textContent || "").trim().toLowerCase();
-    if (
-      label === "tutup" ||
-      label === "close" ||
-      label === "batal" ||
-      label === "×" ||
-      btn.matches('[data-close], .btn-close, .bbm-arc-close, [aria-label="Close"]')
-    ) {
-      setTimeout(() => {
-        modal.classList.remove("is-open", "open", "show");
-        modal.removeAttribute("data-open");
-      }, 60);
-    }
-  }, true);
+  setTimeout(scrub, 300);
 })();
 </script>
 </body>
