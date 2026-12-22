@@ -7354,24 +7354,30 @@ function openArcDrawer(title, formEl) {
 </script>
 
 <style id="bbm-arc-global-sync">
-  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, [id*="Drawer"]:not(#ptgDrawer), [id*="drawer"]:not(#ptg-invoice-half-panel)).is-open,
-  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, [id*="Drawer"]:not(#ptgDrawer), [id*="drawer"]:not(#ptg-invoice-half-panel))[data-open="true"],
-  #bbmGlobalArcDrawer[style*="display: flex"],
-  #bbmGlobalArcDrawer[style*="display: block"] {
+  /* Paksa gaya Piutang pada drawer/panel aktif selain Invoice & Piutang */
+  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, aside[id^="bbm"]:not(#ptg-invoice-half-panel):not(#ptgDrawer)):not([style*="display: none"]),
+  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, [id*="Drawer"]:not(#ptgDrawer), [id*="drawer"]:not(#ptg-invoice-half-panel)):is(.is-open, .open, .show, [data-open="true"]) {
     background: linear-gradient(155deg, rgba(89, 102, 242, 0.94), rgba(168, 74, 214, 0.92) 48%, rgba(235, 92, 138, 0.9) 84%, rgba(34, 211, 238, 0.85) 100%) !important;
     backdrop-filter: blur(18px) !important;
-    border: 1.5px solid rgba(232, 121, 249, 0.82) !important;
+    border: 1.5px solid rgba(232, 121, 249, 0.85) !important;
     border-radius: 280px 0px 0px 280px !important;
     box-shadow:
-      -18px 0 48px rgba(168, 85, 247, 0.45),
-      -38px 0 92px rgba(56, 189, 248, 0.24),
-      0 0 36px rgba(236, 72, 153, 0.32),
-      inset 2px 0 18px rgba(255, 255, 255, 0.24) !important;
+      -18px 0 48px rgba(168, 85, 247, 0.48),
+      -38px 0 92px rgba(56, 189, 248, 0.26),
+      0 0 38px rgba(236, 72, 153, 0.35),
+      inset 2px 0 18px rgba(255, 255, 255, 0.26) !important;
     color: #fff !important;
-    overflow: hidden !important;
   }
-  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer) :is(.bbm-arc-head-v2, .bbm-arc-body-v2, .bbm-arc-foot-v2, .ptg-drawer-head, .ptg-drawer-body, .ptg-drawer-foot, [class*="head"], [class*="body"], [class*="foot"]) {
-    padding-left: 132px !important;
+  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, aside[id^="bbm"]:not(#ptg-invoice-half-panel):not(#ptgDrawer)) > :is(div, section, form) {
+    background: transparent !important;
+    box-sizing: border-box !important;
+  }
+  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, aside[id^="bbm"]:not(#ptg-invoice-half-panel):not(#ptgDrawer)) :is(
+    .bbm-arc-head-v2, .bbm-arc-body-v2, .bbm-arc-foot-v2,
+    .ptg-drawer-head, .ptg-drawer-body, .ptg-drawer-foot,
+    [class*="head"], [class*="body"], [class*="foot"]
+  ) {
+    padding-left: 144px !important;
     box-sizing: border-box !important;
   }
 </style>
