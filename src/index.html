@@ -7433,5 +7433,59 @@ function openArcDrawer(title, formEl) {
 })();
 </script>
 
+
+<style id="bbm-login-arc-kill">
+  /* Sembunyikan total drawer & glow saat layar Login tampil */
+  body:has(#login-form) #bbmGlobalArcDrawer,
+  body:has(#login-form) .bbm-arc-backdrop-v2,
+  body:has(input[type="password"]):not([data-app-ready="1"]) #bbmGlobalArcDrawer,
+  body:has(input[type="password"]):not([data-app-ready="1"]) .bbm-arc-backdrop-v2,
+  html[data-auth-screen="1"] #bbmGlobalArcDrawer,
+  html[data-auth-screen="1"] .bbm-arc-backdrop-v2 {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    box-shadow: none !important;
+    background: none !important;
+    pointer-events: none !important;
+  }
+</style>
+<script id="bbm-login-arc-kill-js">
+(() => {
+  const hideArcOnLogin = () => {
+    const lf = document.getElementById("login-form");
+    const pw = document.querySelector('input[type="password"]');
+    const onLogin = !!(
+      (lf && getComputedStyle(lf).display !== "none" && lf.getBoundingClientRect().height > 0) ||
+      (pw && getComputedStyle(pw).display !== "none" && pw.getBoundingClientRect().height > 0)
+    );
+    document.documentElement.toggleAttribute("data-auth-screen", onLogin);
+    if (!onLogin) {
+      document.body.setAttribute("data-app-ready", "1");
+      return;
+    }
+    document.body.removeAttribute("data-app-ready");
+    ["bbmGlobalArcDrawer", "bbmGlobalArcBackdrop"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.style.setProperty("display", "none", "important");
+        el.style.setProperty("box-shadow", "none", "important");
+        el.style.setProperty("background", "none", "important");
+      }
+    });
+    document.querySelectorAll(".bbm-arc-backdrop-v2").forEach((el) => {
+      el.style.setProperty("display", "none", "important");
+      el.style.setProperty("opacity", "0", "important");
+    });
+  };
+  new MutationObserver(hideArcOnLogin).observe(document.documentElement, {
+    subtree: true, childList: true, attributes: true, attributeFilter: ["style", "class"]
+  });
+  hideArcOnLogin();
+  setTimeout(hideArcOnLogin, 150);
+  setTimeout(hideArcOnLogin, 600);
+})();
+</script>
+
 </body>
 </html>
