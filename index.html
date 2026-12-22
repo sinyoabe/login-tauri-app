@@ -6929,8 +6929,9 @@ function openArcDrawer(title, formEl) {
           position: fixed !important;
           inset: 0 !important;
           z-index: 99998 !important;
-          background: rgba(8, 12, 24, 0.55) !important;
-          backdrop-filter: blur(4px) !important;
+          background:
+            radial-gradient(circle at 76% 52%, rgba(168, 85, 247, 0.34), rgba(56, 189, 248, 0.14) 36%, rgba(8, 12, 24, 0.62) 72%) !important;
+          backdrop-filter: blur(5px) !important;
         }
         #${PANEL_ID} {
           --ptg-w: 540px;
@@ -6943,10 +6944,14 @@ function openArcDrawer(title, formEl) {
           max-height: calc(100vh - 140px) !important;
           transform: none !important;
           z-index: 99999 !important;
-          background: linear-gradient(155deg, rgba(89, 102, 242, 0.92), rgba(168, 74, 214, 0.9) 48%, rgba(235, 92, 138, 0.88)) !important;
+          background: linear-gradient(155deg, rgba(89, 102, 242, 0.94), rgba(168, 74, 214, 0.92) 48%, rgba(235, 92, 138, 0.9) 84%, rgba(34, 211, 238, 0.85) 100%) !important;
           backdrop-filter: blur(18px) !important;
-          border-left: 1.5px solid rgba(255, 255, 255, 0.35) !important;
-          box-shadow: -16px 0 48px rgba(0, 0, 0, 0.45), 0 0 64px rgba(168, 74, 214, 0.35) !important;
+          border: 1.5px solid rgba(232, 121, 249, 0.82) !important;
+          box-shadow:
+            -18px 0 48px rgba(168, 85, 247, 0.45),
+            -38px 0 92px rgba(56, 189, 248, 0.24),
+            0 0 36px rgba(236, 72, 153, 0.32),
+            inset 2px 0 18px rgba(255, 255, 255, 0.24) !important;
           border-radius: 280px 0px 0px 280px !important;
           border-top-left-radius: 280px !important;
           border-bottom-left-radius: 280px !important;
@@ -6967,8 +6972,8 @@ function openArcDrawer(title, formEl) {
           width: 24px !important;
           height: 44px !important;
           border-radius: 999px !important;
-          background: rgba(255, 255, 255, 0.22) !important;
-          border: 1.5px solid rgba(255, 255, 255, 0.72) !important;
+          background: rgba(255, 255, 255, 0.24) !important;
+          border: 1.5px solid rgba(255, 255, 255, 0.82) !important;
           color: #ffffff !important;
           font-size: 14px !important;
           font-weight: 700 !important;
@@ -6976,7 +6981,7 @@ function openArcDrawer(title, formEl) {
           display: flex !important;
           align-items: center !important;
           justify-content: center !important;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+          box-shadow: 0 0 18px rgba(255, 255, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.32) !important;
           backdrop-filter: blur(8px) !important;
           z-index: 99999 !important;
           pointer-events: none !important;
@@ -6984,7 +6989,7 @@ function openArcDrawer(title, formEl) {
         #${PANEL_ID} .ptg-panel-inner {
           height: 100% !important;
           width: 100% !important;
-          padding: 24px 28px 22px 110px !important;
+          padding: 24px 28px 22px 132px !important;
           overflow-y: auto !important;
           overflow-x: hidden !important;
           box-sizing: border-box !important;
