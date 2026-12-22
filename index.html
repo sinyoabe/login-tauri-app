@@ -6926,117 +6926,85 @@ function openArcDrawer(title, formEl) {
       st.id = "ptg-invoice-half-style";
       st.textContent = `
         #ptg-invoice-backdrop {
-          position: fixed;
-          inset: 0;
-          z-index: 99998;
-          background: rgba(8, 12, 24, 0.52);
-          backdrop-filter: blur(3px);
+          position: fixed !important;
+          inset: 0 !important;
+          z-index: 99998 !important;
+          background: radial-gradient(circle at 78% 50%, rgba(168, 85, 247, 0.22), rgba(8, 12, 24, 0.62) 65%) !important;
+          backdrop-filter: blur(4px) !important;
         }
         #${PANEL_ID} {
           --ptg-w: 540px;
-          position: fixed;
-          top: 50%;
-          right: 28px;
-          transform: translateY(-50%);
-          width: var(--ptg-w);
-          max-width: min(680px, calc(100vw - 120px));
-          height: min(620px, calc(100vh - 140px));
-          z-index: 99999;
-          background: linear-gradient(155deg, #1b2854 0%, #37226b 52%, #6d28d9 100%);
-          color: #f8fafc;
-          border: 2px solid rgba(167, 139, 250, 0.85);
-          border-top-left-radius: 52% 50%;
-          border-bottom-left-radius: 52% 50%;
-          border-top-right-radius: 18px;
-          border-bottom-right-radius: 18px;
-          box-shadow: -14px 12px 42px rgba(9, 13, 30, 0.65), 0 0 0 1px rgba(255,255,255,0.08) inset;
-          padding: 0;
-          overflow: visible;
-          box-sizing: border-box;
-          font-family: inherit;
+          position: fixed !important;
+          top: 50% !important;
+          right: 24px !important;
+          transform: translateY(-50%) !important;
+          width: var(--ptg-w) !important;
+          max-width: calc(100vw - 96px) !important;
+          height: min(640px, calc(100vh - 128px)) !important;
+          z-index: 99999 !important;
+          background: radial-gradient(circle at center, rgba(8, 15, 30, 0.12) 0%, rgba(5, 10, 22, 0.45) 100%) !important;
+          color: #f8fafc !important;
+          border: 1.5px solid rgba(216, 180, 254, 0.85) !important;
+          border-top-left-radius: 18px !important;
+          border-bottom-left-radius: 18px !important;
+          border-top-right-radius: 18px !important;
+          border-bottom-right-radius: 18px !important;
+          box-shadow: 0 0 0 3.5px rgba(125, 211, 252, 0.36),
+          0 10px 26px -6px rgba(14, 165, 233, 0.32),
+          inset 0 1px 2px rgba(255, 255, 255, 0.92) !important;
+          padding: 0 !important;
+          overflow: visible !important;
+          box-sizing: border-box !important;
+          font-family: inherit !important;
         }
         #${PANEL_ID} .ptg-panel-inner {
-          height: 100%;
-          width: 100%;
-          padding: 26px 26px 22px 114px;
-          overflow-y: auto;
-          overflow-x: hidden;
-          box-sizing: border-box;
-          border-top-left-radius: 52% 50%;
-          border-bottom-left-radius: 52% 50%;
-          border-top-right-radius: 16px;
-          border-bottom-right-radius: 16px;
+          height: 100% !important;
+          width: 100% !important;
+          padding: 26px 26px 22px 110px !important;
+          overflow-y: auto !important;
+          overflow-x: hidden !important;
+          box-sizing: border-box !important;
+          border-top-left-radius: 18px !important;
+          border-bottom-left-radius: 18px !important;
+          border-top-right-radius: 16px !important;
+          border-bottom-right-radius: 16px !important;
         }
         #${PANEL_ID} .ptg-resize-handle {
-          position: absolute;
-          left: 10px;
-          top: 50%;
-          transform: translateY(-50%);
-          width: 22px;
-          height: 64px;
-          border-radius: 999px;
-          background: rgba(255, 255, 255, 0.22);
-          border: 1.5px solid rgba(255, 255, 255, 0.72);
-          box-shadow: 0 4px 14px rgba(0,0,0,0.35);
-          cursor: ew-resize;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          user-select: none;
-          touch-action: none;
-          z-index: 5;
+          position: absolute !important;
+          left: 10px !important;
+          top: 50% !important;
+          transform: translateY(-50%) !important;
+          width: 24px !important;
+          height: 62px !important;
+          border-radius: 999px !important;
+          background: rgba(255, 255, 255, 0.22) !important;
+          border: 1.5px solid rgba(255, 255, 255, 0.78) !important;
+          box-shadow: 0 0 18px rgba(255, 255, 255, 0.25) !important;
+          cursor: ew-resize !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          user-select: none !important;
+          touch-action: none !important;
+          z-index: 5 !important;
         }
         #${PANEL_ID} .ptg-resize-handle::after {
-          content: "";
-          width: 4px;
-          height: 22px;
-          border-radius: 999px;
-          background: rgba(248, 250, 252, 0.92);
-        }
-        #${PANEL_ID} .ptg-resize-handle:hover,
-        #${PANEL_ID}.is-resizing .ptg-resize-handle {
-          background: rgba(124, 58, 237, 0.92);
-          border-color: #fff;
+          content: "" !important;
+          width: 4px !important;
+          height: 20px !important;
+          border-radius: 999px !important;
+          background: #fff !important;
         }
         #${PANEL_ID} .ptg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-        #${PANEL_ID} label { display: block; font-size: 11px; opacity: 0.92; margin-bottom: 3px; }
+        #${PANEL_ID} label { display: block; font-size: 11px; opacity: 0.94; margin-bottom: 3px; }
         #${PANEL_ID} input, #${PANEL_ID} select, #${PANEL_ID} textarea {
-          width: 100%; padding: 6px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.22);
+          width: 100%; padding: 6px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.25);
           background: rgba(15, 23, 42, 0.72); color: #fff; box-sizing: border-box; font-size: 12px;
         }
         #${PANEL_ID} table { width: 100%; border-collapse: collapse; margin-top: 7px; font-size: 11.5px; }
-        #${PANEL_ID} th, #${PANEL_ID} td { padding: 5px; border-bottom: 1px solid rgba(255,255,255,0.14); text-align: left; }
+        #${PANEL_ID} th, #${PANEL_ID} td { padding: 5px; border-bottom: 1px solid rgba(255,255,255,0.16); text-align: left; }
         #${PANEL_ID} .ptg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
         #${PANEL_ID} button { padding: 7px 12px; border-radius: 7px; border: 0; cursor: pointer; font-weight: 600; font-size: 12px; }
-        @media (max-width: 720px) {
-          #${PANEL_ID} {
-            right: 12px;
-            max-width: calc(100vw - 48px);
-            height: min(580px, calc(100vh - 120px));
-          }
-          #${PANEL_ID} .ptg-panel-inner { padding: 18px 16px 18px 68px; }
-          #${PANEL_ID} .ptg-resize-handle { left: 8px; width: 18px; height: 52px; }
-          #${PANEL_ID} .ptg-grid { grid-template-columns: 1fr; }
-        }
-      
-        #${PANEL_ID} {
-          border-top-left-radius: 26% 50% !important;
-          border-bottom-left-radius: 26% 50% !important;
-        }
-        #${PANEL_ID} .ptg-panel-inner {
-          padding: 26px 26px 24px 128px !important;
-          overflow-y: auto !important;
-          overflow-x: visible !important;
-          border-top-left-radius: 26% 50% !important;
-          border-bottom-left-radius: 26% 50% !important;
-        }
-        #${PANEL_ID} .ptg-panel-inner > div:first-child {
-          padding-left: 26px !important;
-        }
-        #${PANEL_ID} .ptg-panel-inner > .ptg-grid:first-of-type {
-          padding-left: 26px !important;
-        }
-
       `;
       document.head.appendChild(st);
     }
