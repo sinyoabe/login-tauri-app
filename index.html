@@ -7756,11 +7756,11 @@ function openArcDrawer(title, formEl) {
     height: auto !important;
     max-height: calc(100vh - 150px) !important;
     transform: none !important;
-    border-radius: 280px 0px 0px 280px !important;
+    border-radius: 280px 16px 16px 280px !important;
     padding-left: 0px !important;
     padding-right: 18px !important;
-    padding-top: 20px !important;
-    padding-bottom: 18px !important;
+    padding-top: 18px !important;
+    padding-bottom: 16px !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     box-sizing: border-box !important;
@@ -7785,7 +7785,7 @@ function openArcDrawer(title, formEl) {
     align-items: center !important;
     justify-content: space-between !important;
     gap: 10px !important;
-    padding: 0 12px 10px 110px !important;
+    padding: 0 12px 8px 144px !important;
     background: transparent !important;
     box-shadow: none !important;
   }
@@ -7793,7 +7793,7 @@ function openArcDrawer(title, formEl) {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     margin: 0 !important;
-    font-size: 14px !important;
+    font-size: 13.5px !important;
     font-weight: 600 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
@@ -7813,16 +7813,23 @@ function openArcDrawer(title, formEl) {
     position: relative !important;
     z-index: 2 !important;
     pointer-events: auto !important;
-    padding: 4px 12px 12px 110px !important;
+    padding: 2px 12px 10px 122px !important;
     background: transparent !important;
     box-shadow: none !important;
     overflow: visible !important;
+  }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) #bbm-ptg-ops-extra {
+    gap: 7px 9px !important;
+    margin: 4px 0 8px !important;
+  }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) textarea {
+    min-height: 52px !important;
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(button[type="submit"], .btn-simpan, [class*="save"]) {
     position: static !important;
     bottom: auto !important;
     width: 100% !important;
-    margin-top: 10px !important;
+    margin-top: 8px !important;
     border-radius: 12px !important;
   }
 </style>
