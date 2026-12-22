@@ -7018,6 +7018,25 @@ function openArcDrawer(title, formEl) {
           #${PANEL_ID} .ptg-resize-handle { left: 8px; width: 18px; height: 52px; }
           #${PANEL_ID} .ptg-grid { grid-template-columns: 1fr; }
         }
+      
+        #${PANEL_ID} {
+          border-top-left-radius: 26% 50% !important;
+          border-bottom-left-radius: 26% 50% !important;
+        }
+        #${PANEL_ID} .ptg-panel-inner {
+          padding: 26px 26px 24px 128px !important;
+          overflow-y: auto !important;
+          overflow-x: visible !important;
+          border-top-left-radius: 26% 50% !important;
+          border-bottom-left-radius: 26% 50% !important;
+        }
+        #${PANEL_ID} .ptg-panel-inner > div:first-child {
+          padding-left: 26px !important;
+        }
+        #${PANEL_ID} .ptg-panel-inner > .ptg-grid:first-of-type {
+          padding-left: 26px !important;
+        }
+
       `;
       document.head.appendChild(st);
     }
