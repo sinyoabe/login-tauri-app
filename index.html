@@ -7745,8 +7745,10 @@ function openArcDrawer(title, formEl) {
     letter-spacing: 0.01em !important;
   }
 </style>
-<style id="bbm-ptg-piutang-sync">
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) {
+<style id="bbm-all-drawer-center">
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2).is-open,
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2).open,
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2)[data-open="true"] {
     position: fixed !important;
     top: 50% !important;
     left: 50% !important;
@@ -7770,12 +7772,14 @@ function openArcDrawer(title, formEl) {
     scrollbar-width: thin !important;
     scrollbar-color: rgba(255, 255, 255, 0.35) transparent !important;
   }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"])::before,
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"])::after {
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2):is(.is-open, .open, [data-open="true"])::before,
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2):is(.is-open, .open, [data-open="true"])::after,
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2) .bbm-arc-handle,
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2) [class*="arc-pill"] {
     display: none !important;
     pointer-events: none !important;
   }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) {
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2):is(.is-open, .open, [data-open="true"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) {
     position: relative !important;
     z-index: 4 !important;
     pointer-events: auto !important;
@@ -7787,7 +7791,7 @@ function openArcDrawer(title, formEl) {
     background: transparent !important;
     box-shadow: none !important;
   }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) :is(h1, h2, h3, h4, [class*="title"]) {
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2):is(.is-open, .open, [data-open="true"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) :is(h1, h2, h3, h4, [class*="title"]) {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     margin: 0 !important;
@@ -7797,17 +7801,17 @@ function openArcDrawer(title, formEl) {
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) button,
-  #ptgDrawer.is-open [data-close],
-  #ptgDrawer.is-open .btn-close,
-  #ptgDrawer.is-open .bbm-arc-close {
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2):is(.is-open, .open, [data-open="true"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) button,
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2) [data-close],
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2) .btn-close,
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2) .bbm-arc-close {
     position: relative !important;
     z-index: 20 !important;
     pointer-events: auto !important;
     cursor: pointer !important;
     flex: 0 0 auto !important;
   }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-body, .bbm-arc-body-v2, form) {
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2):is(.is-open, .open, [data-open="true"]) :is(.bbm-arc-body, .bbm-arc-body-v2, form) {
     position: relative !important;
     z-index: 2 !important;
     pointer-events: auto !important;
@@ -7816,35 +7820,28 @@ function openArcDrawer(title, formEl) {
     box-shadow: none !important;
     overflow: visible !important;
   }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) #bbm-ptg-ops-extra {
-    gap: 10px 12px !important;
-    margin: 6px 0 10px !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) textarea {
-    min-height: 64px !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(button[type="submit"], .btn-simpan, [class*="save"]) {
+  :is(#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2):is(.is-open, .open, [data-open="true"]) :is(button[type="submit"], .btn-simpan, [class*="save"]) {
     position: static !important;
     bottom: auto !important;
-    width: 100% !important;
     margin-top: 12px !important;
     border-radius: 12px !important;
   }
 </style>
-<script id="bbm-ptg-close-guard">
+<script id="bbm-all-drawer-close-guard">
 (() => {
-  if (window.__BBM_PTG_CLOSE_GUARD__) return;
-  window.__BBM_PTG_CLOSE_GUARD__ = true;
+  if (window.__BBM_ALL_DRAWER_CLOSE_GUARD__) return;
+  window.__BBM_ALL_DRAWER_CLOSE_GUARD__ = true;
   document.addEventListener("click", (ev) => {
-    const drawer = document.getElementById("ptgDrawer");
-    if (!drawer || !drawer.classList.contains("is-open")) return;
+    const drawer = ev.target.closest('#ptgDrawer, [id$="Drawer"], .bbm-arc-drawer, .bbm-arc-drawer-v2');
+    if (!drawer) return;
     const btn = ev.target.closest("button");
     if (!btn || !drawer.contains(btn)) return;
     const label = (btn.textContent || "").trim().toLowerCase();
-    if (label === "tutup" || label === "close" || btn.matches("[data-close], .btn-close, .bbm-arc-close")) {
+    if (label === "tutup" || label === "close" || label === "batal" || btn.matches("[data-close], .btn-close, .bbm-arc-close")) {
       setTimeout(() => {
-        if (drawer.classList.contains("is-open")) {
-          drawer.classList.remove("is-open");
+        if (drawer.classList.contains("is-open") || drawer.classList.contains("open")) {
+          drawer.classList.remove("is-open", "open");
+          drawer.removeAttribute("data-open");
           drawer.style.display = "none";
           setTimeout(() => { drawer.style.removeProperty("display"); }, 120);
         }
