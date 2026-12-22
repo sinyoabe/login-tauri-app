@@ -7352,5 +7352,82 @@ function openArcDrawer(title, formEl) {
   }, true);
 })();
 </script>
+
+<style id="bbm-arc-global-sync">
+  /* Sinkronkan gaya Piutang ke drawer/panel menu lain; kecualikan #ptg-invoice-half-panel & #ptgDrawer */
+  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, [id*="Drawer"]:not(#ptgDrawer), [id*="drawer"]:not(#ptg-invoice-half-panel)).is-open,
+  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, [id*="Drawer"]:not(#ptgDrawer), [id*="drawer"]:not(#ptg-invoice-half-panel))[data-open="true"],
+  #bbmGlobalArcDrawer[style*="display: flex"],
+  #bbmGlobalArcDrawer[style*="display: block"] {
+    background: linear-gradient(155deg, rgba(89, 102, 242, 0.94), rgba(168, 74, 214, 0.92) 48%, rgba(235, 92, 138, 0.9) 84%, rgba(34, 211, 238, 0.85) 100%) !important;
+    backdrop-filter: blur(18px) !important;
+    border: 1.5px solid rgba(232, 121, 249, 0.82) !important;
+    border-radius: 280px 0px 0px 280px !important;
+    box-shadow:
+      -18px 0 48px rgba(168, 85, 247, 0.45),
+      -38px 0 92px rgba(56, 189, 248, 0.24),
+      0 0 36px rgba(236, 72, 153, 0.32),
+      inset 2px 0 18px rgba(255, 255, 255, 0.24) !important;
+    color: #fff !important;
+  }
+  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer) .bbm-arc-head-v2,
+  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer) .bbm-arc-body-v2,
+  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer) .bbm-arc-foot-v2 {
+    padding-left: 112px !important;
+  }
+</style>
+<script id="bbm-arc-global-resize">
+(() => {
+  if (window.__BBM_ARC_GLOBAL_RESIZE__) return;
+  window.__BBM_ARC_GLOBAL_RESIZE__ = true;
+  const KEY = "BBM_ARC_PANEL_WIDTH_V1";
+  const isTarget = (el) => {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.id === "ptg-invoice-half-panel" || el.id === "ptgDrawer") return false;
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return (cs.position === "fixed" || cs.position === "absolute")
+      && r.width >= 360 && r.height >= 280
+      && r.right >= window.innerWidth - 80
+      && cs.display !== "none" && cs.visibility !== "hidden";
+  };
+  let active = null, startX = 0, startW = 0;
+  document.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    const panel = [...document.querySelectorAll("aside, div, section")].find((el) => {
+      if (!isTarget(el)) return false;
+      const r = el.getBoundingClientRect();
+      return e.clientX >= r.left - 12 && e.clientX <= r.left + 44 && e.clientY >= r.top + 40 && e.clientY <= r.bottom - 40;
+    });
+    if (!panel) return;
+    active = panel;
+    startX = e.clientX;
+    startW = panel.getBoundingClientRect().width;
+    panel.classList.add("is-resizing");
+    panel.style.transition = "none";
+    document.body.style.cursor = "ew-resize";
+    e.preventDefault();
+  }, true);
+  window.addEventListener("pointermove", (e) => {
+    if (!active) return;
+    const maxW = Math.min(1180, window.innerWidth - 56);
+    const nextW = Math.max(460, Math.min(maxW, Math.round(startW + (startX - e.clientX))));
+    active.style.setProperty("width", nextW + "px", "important");
+    active.style.setProperty("max-width", maxW + "px", "important");
+  }, true);
+  const endDrag = () => {
+    if (!active) return;
+    const w = Math.round(active.getBoundingClientRect().width);
+    try { localStorage.setItem(KEY, String(w)); } catch (_) {}
+    active.classList.remove("is-resizing");
+    active.style.transition = "";
+    document.body.style.cursor = "";
+    active = null;
+  };
+  window.addEventListener("pointerup", endDrag, true);
+  window.addEventListener("pointercancel", endDrag, true);
+})();
+</script>
+
 </body>
 </html>
