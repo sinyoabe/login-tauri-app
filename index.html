@@ -7354,9 +7354,10 @@ function openArcDrawer(title, formEl) {
 </script>
 
 <style id="bbm-arc-global-sync">
-  /* Paksa gaya Piutang pada drawer/panel aktif selain Invoice & Piutang */
-  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, aside[id^="bbm"]:not(#ptg-invoice-half-panel):not(#ptgDrawer)):not([style*="display: none"]),
-  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, [id*="Drawer"]:not(#ptgDrawer), [id*="drawer"]:not(#ptg-invoice-half-panel)):is(.is-open, .open, .show, [data-open="true"]) {
+  /* Samakan drawer Biaya Operasional & modul lain dengan Piutang (kecuali Invoice & Piutang) */
+  aside:not(#ptg-invoice-half-panel):not(#ptgDrawer)[style*="display: block"],
+  aside:not(#ptg-invoice-half-panel):not(#ptgDrawer)[style*="display: flex"],
+  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer):not(#ptg-invoice-half-panel):not(#ptgDrawer) {
     background: linear-gradient(155deg, rgba(89, 102, 242, 0.94), rgba(168, 74, 214, 0.92) 48%, rgba(235, 92, 138, 0.9) 84%, rgba(34, 211, 238, 0.85) 100%) !important;
     backdrop-filter: blur(18px) !important;
     border: 1.5px solid rgba(232, 121, 249, 0.85) !important;
@@ -7368,16 +7369,13 @@ function openArcDrawer(title, formEl) {
       inset 2px 0 18px rgba(255, 255, 255, 0.26) !important;
     color: #fff !important;
   }
-  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, aside[id^="bbm"]:not(#ptg-invoice-half-panel):not(#ptgDrawer)) > :is(div, section, form) {
+  aside:not(#ptg-invoice-half-panel):not(#ptgDrawer) > div,
+  aside:not(#ptg-invoice-half-panel):not(#ptgDrawer) form {
     background: transparent !important;
     box-sizing: border-box !important;
   }
-  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer, aside[id^="bbm"]:not(#ptg-invoice-half-panel):not(#ptgDrawer)) :is(
-    .bbm-arc-head-v2, .bbm-arc-body-v2, .bbm-arc-foot-v2,
-    .ptg-drawer-head, .ptg-drawer-body, .ptg-drawer-foot,
-    [class*="head"], [class*="body"], [class*="foot"]
-  ) {
-    padding-left: 144px !important;
+  aside:not(#ptg-invoice-half-panel):not(#ptgDrawer) :is(header, [class*="head"], [class*="body"], [class*="foot"]) {
+    padding-left: 148px !important;
     box-sizing: border-box !important;
   }
 </style>
