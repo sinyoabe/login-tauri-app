@@ -7354,10 +7354,7 @@ function openArcDrawer(title, formEl) {
 </script>
 
 <style id="bbm-arc-global-sync">
-  /* Samakan drawer Biaya Operasional & modul lain dengan Piutang (kecuali Invoice & Piutang) */
-  aside:not(#ptg-invoice-half-panel):not(#ptgDrawer)[style*="display: block"],
-  aside:not(#ptg-invoice-half-panel):not(#ptgDrawer)[style*="display: flex"],
-  :is(#bbmGlobalArcDrawer, .bbm-arc-drawer-v2, .ptg-drawer):not(#ptg-invoice-half-panel):not(#ptgDrawer) {
+  #bbmGlobalArcDrawer:not(#ptg-invoice-half-panel):not(#ptgDrawer) {
     background: linear-gradient(155deg, rgba(89, 102, 242, 0.94), rgba(168, 74, 214, 0.92) 48%, rgba(235, 92, 138, 0.9) 84%, rgba(34, 211, 238, 0.85) 100%) !important;
     backdrop-filter: blur(18px) !important;
     border: 1.5px solid rgba(232, 121, 249, 0.85) !important;
@@ -7369,12 +7366,16 @@ function openArcDrawer(title, formEl) {
       inset 2px 0 18px rgba(255, 255, 255, 0.26) !important;
     color: #fff !important;
   }
-  aside:not(#ptg-invoice-half-panel):not(#ptgDrawer) > div,
-  aside:not(#ptg-invoice-half-panel):not(#ptgDrawer) form {
+  /* Buka lapisan anak yang menutupi gradien Piutang */
+  #bbmGlobalArcDrawer:not(#ptg-invoice-half-panel):not(#ptgDrawer) > *,
+  #bbmGlobalArcDrawer:not(#ptg-invoice-half-panel):not(#ptgDrawer) > * > div,
+  #bbmGlobalArcDrawer:not(#ptg-invoice-half-panel):not(#ptgDrawer) form {
     background: transparent !important;
+    background-image: none !important;
     box-sizing: border-box !important;
   }
-  aside:not(#ptg-invoice-half-panel):not(#ptgDrawer) :is(header, [class*="head"], [class*="body"], [class*="foot"]) {
+  /* Ruang aman kiri agar judul & label tidak terpotong lengkungan */
+  #bbmGlobalArcDrawer:not(#ptg-invoice-half-panel):not(#ptgDrawer) :is(header, [class*="head"], [class*="body"], [class*="foot"], form) {
     padding-left: 148px !important;
     box-sizing: border-box !important;
   }
