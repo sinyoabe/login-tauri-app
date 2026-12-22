@@ -7767,24 +7767,27 @@ function openArcDrawer(title, formEl) {
   }, true);
 })();
 </script>
-<style id="bbm-ptg-arc-fit">
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) {
+<style id="bbm-ptg-arc-fit-final">
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]),
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) > .bbm-arc-shell,
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) > div:first-child {
     position: fixed !important;
     top: 50% !important;
-    right: 12px !important;
+    right: 16px !important;
+    left: auto !important;
     transform: translateY(-50%) !important;
     width: min(640px, 52vw) !important;
     height: min(620px, 84vh) !important;
     max-height: 86vh !important;
-    border-radius: 320px 140px 140px 320px !important;
+    border-radius: 320px 180px 180px 320px / 310px 220px 220px 310px !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
-    padding: 28px 26px 26px 0 !important;
+    padding: 26px 26px 24px 0 !important;
     display: block !important;
     box-sizing: border-box !important;
     z-index: 10050 !important;
     pointer-events: auto !important;
-    background: linear-gradient(155deg, rgba(89, 102, 242, 0.95), rgba(168, 74, 214, 0.93) 48%, rgba(235, 92, 138, 0.91) 84%, rgba(34, 211, 238, 0.86) 100%) !important;
+    background: linear-gradient(155deg, rgba(89, 102, 242, 0.96), rgba(168, 74, 214, 0.94) 48%, rgba(235, 92, 138, 0.92) 84%, rgba(34, 211, 238, 0.88) 100%) !important;
     border: 1.5px solid rgba(244, 114, 182, 0.85) !important;
     box-shadow:
       -18px 0 48px rgba(168, 85, 247, 0.45),
@@ -7793,15 +7796,11 @@ function openArcDrawer(title, formEl) {
     scrollbar-width: thin !important;
     scrollbar-color: rgba(255, 255, 255, 0.32) transparent !important;
   }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"])::-webkit-scrollbar {
-    width: 6px !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"])::-webkit-scrollbar-track {
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-head, .bbm-arc-head-v2, .bbm-arc-body, .bbm-arc-body-v2, .bbm-arc-foot, .bbm-arc-foot-v2, form) {
     background: transparent !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"])::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.3) !important;
-    border-radius: 999px !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) {
     position: relative !important;
@@ -7811,14 +7810,13 @@ function openArcDrawer(title, formEl) {
     align-items: center !important;
     justify-content: space-between !important;
     gap: 10px !important;
-    padding: 4px 18px 12px 132px !important;
-    background: transparent !important;
+    padding: 4px 22px 12px 156px !important;
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) :is(h1, h2, h3, h4, [class*="title"]) {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     margin: 0 !important;
-    font-size: 14.5px !important;
+    font-size: 13.5px !important;
     font-weight: 600 !important;
     line-height: 1.25 !important;
     white-space: nowrap !important;
@@ -7837,8 +7835,7 @@ function openArcDrawer(title, formEl) {
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-body, .bbm-arc-body-v2, form) {
     overflow: visible !important;
-    padding: 4px 20px 12px 144px !important;
-    background: transparent !important;
+    padding: 4px 28px 14px 152px !important;
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(button[type="submit"], .btn-simpan, [class*="save"]) {
     position: static !important;
