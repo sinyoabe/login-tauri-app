@@ -7753,13 +7753,15 @@ function openArcDrawer(title, formEl) {
     transform: translateY(-50%) !important;
     width: min(560px, 46vw) !important;
     height: min(540px, 76vh) !important;
-    max-height: 80vh !important;
+    max-height: 82vh !important;
     border-radius: 280px 18px 18px 280px !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
-    padding: 24px 20px 22px 0 !important;
+    padding: 22px 18px 20px 0 !important;
     display: block !important;
     box-sizing: border-box !important;
+    z-index: 10050 !important;
+    pointer-events: auto !important;
     background: linear-gradient(155deg, rgba(89, 102, 242, 0.95), rgba(168, 74, 214, 0.93) 48%, rgba(235, 92, 138, 0.91) 84%, rgba(34, 211, 238, 0.86) 100%) !important;
     border: 1.5px solid rgba(244, 114, 182, 0.85) !important;
     box-shadow:
@@ -7769,57 +7771,63 @@ function openArcDrawer(title, formEl) {
     scrollbar-width: thin !important;
     scrollbar-color: rgba(255, 255, 255, 0.35) transparent !important;
   }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"])::-webkit-scrollbar {
-    width: 6px !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"])::-webkit-scrollbar-track {
-    background: transparent !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"])::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.32) !important;
-    border-radius: 999px !important;
-  }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) {
+    position: relative !important;
+    z-index: 2 !important;
+    pointer-events: auto !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 8px !important;
-    padding: 0 12px 10px 132px !important;
+    gap: 10px !important;
+    padding: 0 12px 10px 148px !important;
     background: transparent !important;
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) :is(h1, h2, h3, h4, [class*="title"]) {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     margin: 0 !important;
-    font-size: 14px !important;
+    font-size: 13.5px !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+  }
+  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-head, .bbm-arc-head-v2, header) button,
+  #ptgDrawer.is-open [data-close],
+  #ptgDrawer.is-open .btn-close,
+  #ptgDrawer.is-open .bbm-arc-close {
+    position: relative !important;
+    z-index: 5 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    flex: 0 0 auto !important;
   }
   #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(.bbm-arc-body, .bbm-arc-body-v2, form) {
     overflow: visible !important;
     padding: 4px 12px 8px 148px !important;
     background: transparent !important;
   }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) #bbm-ptg-ops-extra {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px 10px !important;
-    margin: 6px 0 12px !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(input, select, textarea) {
-    min-height: 32px !important;
-    padding: 5px 9px !important;
-    font-size: 12.5px !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) textarea {
-    min-height: 54px !important;
-  }
-  #ptgDrawer.is-open:not([data-module="piutang"]):not([data-module="invoice"]) :is(button[type="submit"], .btn-simpan, [class*="save"]) {
-    position: static !important;
-    width: 100% !important;
-    margin-top: 8px !important;
-    border-radius: 12px !important;
-  }
 </style>
+<script id="bbm-ptg-close-guard">
+(() => {
+  if (window.__BBM_PTG_CLOSE_GUARD__) return;
+  window.__BBM_PTG_CLOSE_GUARD__ = true;
+  document.addEventListener("click", (ev) => {
+    const drawer = document.getElementById("ptgDrawer");
+    if (!drawer || !drawer.classList.contains("is-open")) return;
+    const btn = ev.target.closest("button");
+    if (!btn || !drawer.contains(btn)) return;
+    const label = (btn.textContent || "").trim().toLowerCase();
+    if (label === "tutup" || label === "close" || btn.matches("[data-close], .btn-close, .bbm-arc-close")) {
+      setTimeout(() => {
+        if (drawer.classList.contains("is-open")) {
+          drawer.classList.remove("is-open");
+          drawer.style.display = "none";
+          setTimeout(() => { drawer.style.removeProperty("display"); }, 120);
+        }
+      }, 60);
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
