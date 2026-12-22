@@ -6899,7 +6899,7 @@ function openArcDrawer(title, formEl) {
     return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
   };
 
-  const clampWidth = (w) => Math.max(460, Math.min(Math.min(680, window.innerWidth - 120), Math.round(w || 540)));
+  const clampWidth = (w) => Math.max(460, Math.min(Math.min(1180, window.innerWidth - 56), Math.round(w || 540)));
 
   function isInvoiceScreen() {
     const nodes = [...document.querySelectorAll("h1, h2, h3, header, [class*='title'], [class*='header']")].filter(
@@ -6941,6 +6941,7 @@ function openArcDrawer(title, formEl) {
           right: 28px !important;
           width: var(--ptg-w) !important;
           height: 577px !important;
+          max-width: calc(100vw - 56px) !important;
           max-height: calc(100vh - 140px) !important;
           transform: none !important;
           z-index: 99999 !important;
@@ -6989,7 +6990,7 @@ function openArcDrawer(title, formEl) {
         #${PANEL_ID} .ptg-panel-inner {
           height: 100% !important;
           width: 100% !important;
-          padding: 24px 28px 22px 132px !important;
+          padding: 24px 28px 22px 146px !important;
           overflow-y: auto !important;
           overflow-x: hidden !important;
           box-sizing: border-box !important;
@@ -7016,6 +7017,19 @@ function openArcDrawer(title, formEl) {
         #${PANEL_ID} th, #${PANEL_ID} td { padding: 5px; border-bottom: 1px solid rgba(255,255,255,0.16); text-align: left; }
         #${PANEL_ID} .ptg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
         #${PANEL_ID} button { padding: 7px 12px; border-radius: 7px; border: 0; cursor: pointer; font-weight: 600; font-size: 12px; }
+      
+        #${PANEL_ID}.is-resizing {
+          transition: none !important;
+          user-select: none !important;
+        }
+        #${PANEL_ID} .ptg-panel-inner > div:first-child,
+        #${PANEL_ID} .ptg-panel-inner > h1:first-child,
+        #${PANEL_ID} .ptg-panel-inner > h2:first-child,
+        #${PANEL_ID} .ptg-panel-inner > h3:first-child {
+          padding-left: 24px !important;
+          scroll-margin-left: 24px;
+        }
+
       `;
       document.head.appendChild(st);
     }
